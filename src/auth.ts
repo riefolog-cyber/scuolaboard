@@ -31,11 +31,26 @@ var MSG_LOGIN_SILENT =
   "Il login con Google non è tornato correttamente all'app. " +
   'Riprova; se il problema persiste, disattiva le estensioni del browser o cambia rete.';
 var LS_LOGIN_PENDING = 'sb_login_pending';
+var LS_POPUP_ERR = 'sb_last_popup_err';
 var LOGIN_PENDING_MAX_AGE_MS = 10 * 60 * 1000; // 10 minuti
 function setLoginPending(): void {
   try {
     localStorage.setItem(LS_LOGIN_PENDING, String(Date.now()));
   } catch (e) {}
+}
+function setPopupErr(code: string): void {
+  try {
+    if (code) localStorage.setItem(LS_POPUP_ERR, code);
+  } catch (e) {}
+}
+function consumePopupErr(): string {
+  try {
+    var val = localStorage.getItem(LS_POPUP_ERR) || '';
+    localStorage.removeItem(LS_POPUP_ERR);
+    return val;
+  } catch (e) {
+    return '';
+  }
 }
 function clearLoginPending(): void {
   try {
@@ -57,6 +72,11 @@ function isLoginPendingRecent(): boolean {
 // autorizzato in Firebase Console) — mostrarlo come "database" confonde.
 function msgAuth(e: any): string {
   var code = (e && e.code) || '';
+  if (code === 'auth/popup-blocked')
+    return (
+      "Il browser o un'estensione ha bloccato il popup di accesso Google. " +
+      'Consenti i popup per questo sito (icona nella barra degli indirizzi) e clicca di nuovo «Accedi con Google».'
+    );
   if (code === 'auth/unauthorized-domain')
     return (
       'Accesso Google bloccato: dominio non autorizzato (' +
@@ -279,9 +299,10 @@ export function useAuth(_annoScolastico: string) {
       // flag (serve al prossimo giro, quando il tentativo sarà finito).
       if (loginInCorso) return;
       var recent = isLoginPendingRecent();
+      var lastErr = consumePopupErr();
       clearLoginPending();
       if (recent) {
-        setAuthErr(MSG_LOGIN_SILENT);
+        setAuthErr(MSG_LOGIN_SILENT + (lastErr ? ' (dettaglio: ' + lastErr + ')' : ''));
         setAuthLoad(false);
         clearInterval(silentLoginTimer);
       }
@@ -501,6 +522,7 @@ export function useAuth(_annoScolastico: string) {
       clearTimeout(loginWatchdog);
     }
     setAuthErr(null); // nuovo tentativo → l'errore precedente non vale più
+    consumePopupErr();
     var provider: any;
     try {
       provider = new firebase.auth.GoogleAuthProvider();
@@ -544,6 +566,16 @@ export function useAuth(_annoScolastico: string) {
           fineLogin();
           return;
         }
+        if (code === 'auth/popup-blocked') {
+          // Popup bloccato da browser/estensione: evita il fallback al
+          // redirect cross-site (che su Chrome/Edge moderni entra in loop su
+          // accountchooser) e spiega subito come sbloccare il popup.
+          clearLoginPending();
+          setAuthErr(msgAuth(e));
+          fineLogin();
+          return;
+        }
+        setPopupErr(code);
         console.error('[auth] signInWithPopup fallito, fallback a redirect:', code, e && e.message);
         // Continua al redirect (non return): unauthorized-domain su popup
         // quasi sempre fallirebbe anche in redirect, ma il redirect mostra

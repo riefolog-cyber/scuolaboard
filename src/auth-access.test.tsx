@@ -282,6 +282,30 @@ describe('useAuth — filtro d\'accesso e ciclo di vita', () => {
     expect(fake.calls.signInWithRedirect).toBe(0);
   });
 
+  it('loginGoogle: popup bloccato (auth/popup-blocked) → errore esplicito, NESSUN redirect', async () => {
+    const errProbe = () => {
+      const { authErr, loginGoogle } = useAuth('2026/2027');
+      return React.createElement(
+        'div',
+        null,
+        React.createElement('span', { 'data-testid': 'autherr' }, authErr || ''),
+        React.createElement('button', { onClick: () => loginGoogle() }, 'login')
+      );
+    };
+    const fake = makeFakeAuth({ popupError: { code: 'auth/popup-blocked' } });
+    const db = makeStatefulDb();
+    (window as any).firebase = { auth: fake.authFn, firestore: () => db };
+    (window as any).db = db;
+    render(React.createElement(errProbe));
+
+    fireEvent.click(screen.getByText('login'));
+    await waitFor(() => {
+      expect(screen.getByTestId('autherr').textContent).toContain('bloccato il popup');
+    });
+    expect(fake.calls.popup).toBe(1);
+    expect(fake.calls.signInWithRedirect).toBe(0);
+  });
+
   it('loginGoogle: Firestore giù dopo popup ok → authErr DB, NESSUN redirect', async () => {
     const errProbe = () => {
       const { authErr, loginGoogle } = useAuth('2026/2027');
