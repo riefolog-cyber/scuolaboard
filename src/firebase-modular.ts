@@ -8,7 +8,17 @@
 // invariati e i test di integrazione (che iniettano il proprio fake via
 // harness.ts) non vengono toccati.
 import { initializeApp, getApp, getApps } from 'firebase/app';
-import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider } from 'firebase/auth';
+import {
+  getAuth,
+  initializeAuth,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  browserPopupRedirectResolver,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  GoogleAuthProvider,
+} from 'firebase/auth';
 import {
   initializeFirestore,
   persistentLocalCache,
@@ -192,7 +202,21 @@ function compatDb() {
 // ricevere la stessa istanza (gli metodi compat vengono attaccati una sola volta).
 function compatAuth() {
   if (!_auth) {
-    const auth: any = getAuth(_app);
+    // Usa localStorage (browserLocalPersistence) al posto di IndexedDB:
+    // su Chrome/Edge Windows IndexedDB può chiudersi durante il popup OAuth
+    // lanciando "Database is closing/hidden" e facendo fallire signInWithPopup.
+    let auth: any;
+    try {
+      const authOpts: any = {
+        persistence: [browserLocalPersistence, browserSessionPersistence],
+      };
+      if (typeof browserPopupRedirectResolver === 'function') {
+        authOpts.popupRedirectResolver = browserPopupRedirectResolver;
+      }
+      auth = initializeAuth(_app, authOpts);
+    } catch (e) {
+      auth = getAuth(_app);
+    }
     auth.signInWithPopup = (p: any) => signInWithPopup(auth, p);
     auth.signInWithRedirect = (p: any) => signInWithRedirect(auth, p);
     auth.getRedirectResult = () => getRedirectResult(auth);
