@@ -61,7 +61,9 @@ function PrintModal(props: any) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,.78)',
+        background: 'var(--sb-overlay-bg)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         zIndex: 400,
         display: 'flex',
         flexDirection: 'column',
@@ -76,7 +78,8 @@ function PrintModal(props: any) {
           alignItems: 'center',
           gap: 10,
           padding: '12px 18px',
-          borderBottom: '1px solid rgba(255,255,255,.1)',
+          background: 'var(--sb-dialog-bg)',
+          borderBottom: '1px solid var(--sb-line)',
         }}
         onClick={function (e: any) {
           e.stopPropagation();
@@ -84,8 +87,8 @@ function PrintModal(props: any) {
       >
         <span style={{ fontSize: 18 }}>🖨️</span>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 14, fontWeight: 900, color: '#f1f5f9', letterSpacing: 0.3 }}>ANTEPRIMA STAMPA</div>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,.45)' }}>
+          <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--sb-text-1)', letterSpacing: 0.3 }}>ANTEPRIMA STAMPA</div>
+          <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
             {cards.length + ' card · ' + (props.annoScolastico || '') + (filtri.length ? ' · ' + filtri.join(', ') : '')}
           </div>
         </div>
@@ -95,13 +98,13 @@ function PrintModal(props: any) {
             props.setShowStampa(false);
           }}
           style={{
-            background: 'rgba(255,255,255,.06)',
-            border: '1px solid rgba(255,255,255,.12)',
+            background: 'var(--sb-btn-soft-bg)',
+            border: '1px solid var(--sb-btn-soft-border)',
             borderRadius: 8,
             padding: '5px 10px',
             cursor: 'pointer',
             fontSize: 13,
-            color: 'rgba(255,255,255,.7)',
+            color: 'var(--sb-text-2)',
           }}
         >
           ✕
@@ -182,7 +185,7 @@ function PrintModal(props: any) {
                       {(i + 1) + '. ' + c.titolo}
                     </div>
                     <div style={{ fontSize: 11, marginTop: 3 }}>
-                      <span style={{ fontWeight: 800, color: '#4f46e5' }}>
+                      <span style={{ fontWeight: 800, color: '#9f3a1e' }}>
                         {(props.tipoIcon ? props.tipoIcon(c.tipo) : '') + ' ' + (c.tipo || '').toUpperCase()}
                       </span>
                       <span style={{ color: '#64748b' }}>{' · ' + cc}</span>
@@ -217,7 +220,8 @@ function PrintModal(props: any) {
           justifyContent: 'center',
           gap: 10,
           padding: '12px 18px',
-          borderTop: '1px solid rgba(255,255,255,.1)',
+          background: 'var(--sb-dialog-bg)',
+          borderTop: '1px solid var(--sb-line)',
         }}
         onClick={function (e: any) {
           e.stopPropagation();
@@ -230,13 +234,13 @@ function PrintModal(props: any) {
           className="print-hide"
           style={{
             padding: '10px 20px',
-            background: 'rgba(255,255,255,.07)',
-            border: '1px solid rgba(255,255,255,.15)',
+            background: 'var(--sb-btn-soft-bg)',
+            border: '1px solid var(--sb-btn-soft-border)',
             borderRadius: 11,
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 700,
-            color: 'rgba(255,255,255,.75)',
+            color: 'var(--sb-text-2)',
           }}
         >
           Annulla
@@ -248,7 +252,7 @@ function PrintModal(props: any) {
           className="print-hide"
           style={{
             padding: '10px 22px',
-            background: 'linear-gradient(135deg,var(--c-primary, #6366f1),#a855f7)',
+            background: 'var(--sb-accent-grad)',
             border: 'none',
             borderRadius: 11,
             cursor: 'pointer',

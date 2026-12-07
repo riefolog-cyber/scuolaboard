@@ -24,7 +24,6 @@ import AIPanel from './carddetail/AIPanel.tsx';
 import PartecipazionePanel from './carddetail/PartecipazionePanel.tsx';
 import DomandeLiberePanel from './carddetail/DomandeLiberePanel.tsx';
 import CommentsSection from './carddetail/CommentsSection.tsx';
-import RifiutaModal from './carddetail/RifiutaModal.tsx';
 import AllegatoHtmlPreview from './carddetail/AllegatoHtmlPreview.tsx';
 import { chiaveAllegato, giaCompletato, leggiConsegne, registraConsegna } from './allegato-consegna-servizio.ts';
 
@@ -220,8 +219,8 @@ function CardDetail__({ $: props$ }: any) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,.7)',
-        backdropFilter: 'blur(6px)',
+        background: 'var(--sb-overlay-bg)',
+        backdropFilter: 'blur(8px)',
         zIndex: 200,
         display: 'flex',
         alignItems: 'flex-end',
@@ -262,7 +261,7 @@ function CardDetail__({ $: props$ }: any) {
         onScroll={function () {
           var root = scrollRef.current;
           if (!root) return;
-          var ids = ['cd-testo', 'cd-allegati', 'cd-interattivo', 'cd-commenti'];
+          var ids = ['cd-testo', 'cd-allegati', 'cd-interattivo', 'cd-ai', 'cd-commenti'];
           var current = activeSection;
           var top = root.scrollTop + 120;
           for (var i = 0; i < ids.length; i++) {
@@ -375,7 +374,7 @@ function CardDetail__({ $: props$ }: any) {
                   transition: 'filter .4s ease, transform .4s ease, opacity .4s ease',
                 }}
               />
-              <div style={{ position: 'absolute', left: 16, bottom: 14, zIndex: 2, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 999, background: 'rgba(15,23,42,.72)', border: '1px solid rgba(255,255,255,.18)', color: '#fff', backdropFilter: 'blur(8px)', fontWeight: 800, fontSize: 12 }}>
+              <div style={{ position: 'absolute', left: 16, bottom: 14, zIndex: 2, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 999, background: 'rgba(15,23,42,.72)', border: '1px solid var(--sb-line-strong)', color: '#fff', backdropFilter: 'blur(8px)', fontWeight: 800, fontSize: 12 }}>
                 <span>{tema.icon}</span><span>{etichettaTipo(c.tipo)}</span>
               </div>
             </div>
@@ -398,8 +397,7 @@ function CardDetail__({ $: props$ }: any) {
                 fontSize: 11,
                 fontWeight: 800,
                 letterSpacing: 0.6,
-                boxShadow: '0 6px 16px ' + tema.glow,
-                border: '1px solid rgba(255,255,255,.14)',
+                boxShadow: '0 4px 14px ' + tema.glow,
               }}
             >
               {tema.icon + ' ' + etichettaTipo(c.tipo)}
@@ -411,8 +409,9 @@ function CardDetail__({ $: props$ }: any) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 3,
-                  background: 'rgba(255,255,255,.07)',
-                  color: 'rgba(255,255,255,.7)',
+                  background: 'var(--sb-btn-soft-bg)',
+                  border: '1px solid var(--sb-line)',
+                  color: 'var(--sb-text-2)',
                 }}
               >
                 {cc.slice(0, 3).map(function (cl: any, i: any) {
@@ -479,9 +478,10 @@ function CardDetail__({ $: props$ }: any) {
           </div>
           <nav className="detail-nav" aria-label="Sezioni card">
             {c.testo ? <button type="button" className={activeSection === 'cd-testo' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-testo'); if(el) scrollInVista(el); }}>Contenuto</button> : null}
-            {c.allegati && c.allegati.length ? <button type="button" className={activeSection === 'cd-allegati' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-allegati'); if(el) scrollInVista(el); }}>Allegati</button> : null}
-            {(c.tipo === 'sondaggio' || c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length)) ? <button type="button" className={activeSection === 'cd-interattivo' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-interattivo'); if(el) scrollInVista(el); }}>Attività</button> : null}
-            <button type="button" className={activeSection === 'cd-commenti' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-commenti'); if(el) scrollInVista(el); }}>Commenti</button>
+            {c.allegati && c.allegati.length ? <button type="button" className={activeSection === 'cd-allegati' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-allegati'); if(el) scrollInVista(el); }}>{'Allegati (' + c.allegati.length + ')'}</button> : null}
+            {(c.tipo === 'sondaggio' || c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length)) ? <button type="button" className={activeSection === 'cd-interattivo' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-interattivo'); if(el) scrollInVista(el); }}>{c.tipo === 'sondaggio' ? 'Sondaggio' : 'Quiz'}</button> : null}
+            {$.isProf && !$.simulaSt ? <button type="button" className={activeSection === 'cd-ai' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-ai'); if(el) scrollInVista(el); }}>Strumenti AI</button> : null}
+            <button type="button" className={activeSection === 'cd-commenti' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-commenti'); if(el) scrollInVista(el); }}>{'Commenti' + ((c.commenti || []).length > 0 ? ' (' + c.commenti.length + ')' : '')}</button>
           </nav>
 
           {/* Testo */}
@@ -525,7 +525,7 @@ function CardDetail__({ $: props$ }: any) {
                         height: 80,
                         objectFit: 'cover',
                         borderRadius: 10,
-                        border: '1px solid rgba(255,255,255,.1)',
+                        border: '1px solid var(--sb-line)',
                         cursor: 'pointer',
                         display: 'block',
                       }}
@@ -537,7 +537,7 @@ function CardDetail__({ $: props$ }: any) {
                       <div
                         style={{
                           fontSize: 10,
-                          color: 'rgba(255,255,255,.5)',
+                          color: 'var(--sb-text-3)',
                           marginTop: 3,
                           textAlign: 'center',
                           overflow: 'hidden',
@@ -582,15 +582,15 @@ function CardDetail__({ $: props$ }: any) {
                   display: 'flex' as const,
                   alignItems: 'center' as const,
                   gap: 6,
-                  padding: '6px 10px',
-                  background: 'rgba(255,255,255,.04)',
-                  borderRadius: 8,
-                  marginBottom: 4,
-                  color: urlSicuro ? '#60a5fa' : 'rgba(255,255,255,.35)',
-                  fontSize: 12,
+                  padding: '7px 11px',
+                  background: 'var(--sb-surface)',
+                  borderRadius: 9,
+                  marginBottom: 5,
+                  color: urlSicuro ? 'var(--sb-info-fg)' : 'var(--sb-text-3)',
+                  fontSize: 12.5,
                   fontWeight: 600,
                   textDecoration: 'none',
-                  border: '1px solid rgba(255,255,255,.06)',
+                  border: '1px solid var(--sb-line)',
                 };
                 if (!url) {
                   // Riga senza contenuto: si mostra il nome invece di far sparire
@@ -613,19 +613,19 @@ function CardDetail__({ $: props$ }: any) {
                 }
                 if (!urlSicuro) {
                   return (
-                    <div key={i} data-testid="allegato-non-cliccabile" title="Allegato non apribile: link non sicuro">
+                    <div
+                      key={i}
+                      data-testid="allegato-non-cliccabile"
+                      title="Allegato non apribile: link non sicuro"
+                      style={stileFile}
+                    >
                       {allegatoIcona(al)} {nome} 🔒
                     </div>
                   );
                 }
                 // HTML: nessun link verso la data URL (i browser bloccano la navigazione
                 // top-level verso data:), quindi pulsante di anteprima sabbiata + download.
-if (isHtmlAllegato(al)) {
-                  // Già consegnato da questo studente: la riga resta visibile (il
-                  // docente ha pubblicato quell'allegato, nasconderlo sarebbe una
-                  // sorpresa) ma non si riapre. È il "non poterlo ripetere" che vale
-                  // DENTRO l'app: fuori il file resta scaricabile e apribile, perché
-                  // è un file e non c'è modo di metterlo sotto chiave.
+                if (isHtmlAllegato(al)) {
                   if (giaCompletato(consegne, chiaveAllegato(c.id, i))) {
                     return (
                       <div
@@ -633,11 +633,12 @@ if (isHtmlAllegato(al)) {
                         data-testid="allegato-gia-completato"
                         title="Già completato: non si riapre"
                         style={Object.assign({}, stileFile, {
-                          color: 'rgba(255,255,255,.38)',
-                          borderColor: 'rgba(255,255,255,.05)',
+                          color: 'var(--sb-text-3)',
+                          borderColor: 'var(--sb-line)',
+                          opacity: 0.85,
                         })}
                       >
-                        {allegatoIcona(al)} {nome} <span style={{ color: '#34d399' }}>✓ completato</span>
+                        {allegatoIcona(al)} {nome} <span style={{ color: 'var(--sb-success-fg)' }}>✓ completato</span>
                       </div>
                     );
                   }
@@ -767,24 +768,24 @@ if (isHtmlAllegato(al)) {
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
-                        fontSize: 12,
-                        color: 'rgba(255,255,255,.65)',
+                        fontSize: 12.5,
+                        color: 'var(--sb-text-2)',
                         marginBottom: 4,
                       }}
                     >
                       <span>{o.testo}</span>
-                      <span style={{ fontWeight: 700 }}>{pct + '%'}</span>
+                      <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{pct + '%'}</span>
                     </div>
                     <div
-                      style={{ height: 8, background: 'rgba(255,255,255,.08)', borderRadius: 4, overflow: 'hidden' }}
+                      style={{ height: 8, background: 'var(--sb-track-bg)', borderRadius: 999, overflow: 'hidden' }}
                     >
                       <div
                         style={{
                           height: 8,
-                          background: hasVoted ? 'linear-gradient(90deg,var(--c-primary, #6366f1),#a855f7)' : 'var(--c-primary, #6366f1)',
-                          borderRadius: 4,
+                          background: hasVoted ? 'var(--sb-accent-grad)' : 'var(--sb-accent-solid)',
+                          borderRadius: 999,
                           width: pct + '%',
-                          transition: 'width .3s',
+                          transition: 'width .3s ease',
                         }}
                       />
                     </div>
@@ -794,14 +795,14 @@ if (isHtmlAllegato(al)) {
                           $.vote(c.id, o.id);
                         }}
                         style={{
-                          marginTop: 4,
-                          background: 'rgba(var(--c-primary-rgb),.2)',
-                          border: '1px solid rgba(var(--c-primary-rgb),.4)',
-                          borderRadius: 8,
-                          padding: '3px 10px',
+                          marginTop: 5,
+                          background: 'var(--sb-primary-soft-bg)',
+                          border: '1px solid var(--sb-primary-soft-border)',
+                          borderRadius: 9,
+                          padding: '4px 11px',
                           cursor: 'pointer',
-                          fontSize: 11,
-                          color: '#a5b4fc',
+                          fontSize: 11.5,
+                          color: 'var(--sb-primary-fg)',
                           fontWeight: 700,
                         }}
                       >
@@ -830,11 +831,11 @@ if (isHtmlAllegato(al)) {
               }}
               className="cd-pill"
               style={{
-                background: liked ? 'rgba(var(--c-primary-rgb),.3)' : 'rgba(255,255,255,.08)',
-                border: '1px solid ' + (liked ? 'rgba(var(--c-primary-rgb),.5)' : 'rgba(255,255,255,.1)'),
-                padding: '4px 10px',
+                background: liked ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                border: '1px solid ' + (liked ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+                padding: '5px 11px',
                 fontSize: 12,
-                color: liked ? '#a5b4fc' : 'rgba(255,255,255,.65)',
+                color: liked ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                 gap: 4,
               }}
             >
@@ -849,9 +850,9 @@ if (isHtmlAllegato(al)) {
                 }}
                 className="cd-pill"
                 style={{
-                  background: 'rgba(245,158,11,.15)',
-                  border: '1px solid rgba(245,158,11,.3)',
-                  color: 'var(--c-warn, #fbbf24)',
+                  background: 'var(--sb-warn-soft-bg)',
+                  border: '1px solid var(--sb-warn-soft-border)',
+                  color: 'var(--sb-warn-fg)',
                 }}
               >
                 ⏰ Timer
@@ -871,11 +872,11 @@ if (isHtmlAllegato(al)) {
                   aria-label={'Reagisci ' + emoji}
                   className="cd-pill"
                   style={{
-                    background: hasMe ? 'rgba(var(--c-primary-rgb),.25)' : 'rgba(255,255,255,.06)',
-                    border: '1px solid ' + (hasMe ? 'rgba(var(--c-primary-rgb),.4)' : 'rgba(255,255,255,.1)'),
-                    padding: '4px 8px',
+                    background: hasMe ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                    border: '1px solid ' + (hasMe ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+                    padding: '5px 9px',
                     fontSize: 12,
-                    color: hasMe ? '#a5b4fc' : 'rgba(255,255,255,.65)',
+                    color: hasMe ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                     gap: 3,
                   }}
                 >
@@ -893,9 +894,9 @@ if (isHtmlAllegato(al)) {
                 }}
                 className="cd-pill"
                 style={{
-                  background: 'rgba(59,130,246,.2)',
-                  border: '1px solid rgba(59,130,246,.4)',
-                  color: '#60a5fa',
+                  background: 'var(--sb-info-soft-bg)',
+                  border: '1px solid var(--sb-info-soft-border)',
+                  color: 'var(--sb-info-fg)',
                 }}
               >
                 ✏️ Modifica
@@ -905,16 +906,13 @@ if (isHtmlAllegato(al)) {
               <button
                 onClick={function (e: any) {
                   e.stopPropagation();
-                  // chiediEliminazione, non delCardWithUndo diretto: è lui
-                  // che distingue "cancella ovunque" da "togli da questa
-                  // classe" quando il filtro classe è attivo.
                   $.chiediEliminazione(c.id);
                 }}
                 className="cd-pill"
                 style={{
-                  background: 'rgba(239,68,68,.15)',
-                  border: '1px solid rgba(239,68,68,.3)',
-                  color: 'var(--c-danger, #f87171)',
+                  background: 'var(--sb-danger-soft-bg)',
+                  border: '1px solid var(--sb-danger-soft-border)',
+                  color: 'var(--sb-danger-fg)',
                 }}
               >
                 🗑️ Elimina
@@ -934,45 +932,53 @@ if (isHtmlAllegato(al)) {
               }}
               className="cd-pill"
               style={{
-                background: 'rgba(var(--c-primary-rgb),.12)',
-                border: '1px solid rgba(var(--c-primary-rgb),.3)',
-                color: '#a5b4fc',
+                background: 'var(--sb-primary-soft-bg)',
+                border: '1px solid var(--sb-primary-soft-border)',
+                color: 'var(--sb-primary-fg)',
                 marginBottom: 8,
               }}
             >
               🤖 Analizza sondaggio
             </button>
           )}
-{$.isProf && c.tipo === 'sondaggio' && $.sondaggioAiResult[c.id] && (
+          {$.isProf && c.tipo === 'sondaggio' && $.sondaggioAiResult[c.id] && (
             <div
               style={{
-                background: 'rgba(var(--c-primary-rgb),.08)',
-                border: '1px solid rgba(var(--c-primary-rgb),.2)',
-                borderRadius: 8,
-                padding: '8px 12px',
+                background: 'var(--sb-primary-soft-bg)',
+                border: '1px solid var(--sb-primary-soft-border)',
+                borderRadius: 10,
+                padding: '10px 13px',
                 marginBottom: 12,
-                fontSize: 12,
+                fontSize: 12.5,
+                color: 'var(--sb-text-2)',
               }}
             >
               {$.sondaggioAiResult[c.id]}
-              {/* Output IA senza badge: la PrivacyModal promette che ogni contenuto
-                  generato è contrassegnato (regola 3). */}
               <BadgeAi separatore={false} />
             </div>
           )}
 
-          {/* Sezione domande libere AI — SOLO PROF (le chiamate AI costano e sono riservate al docente) */}
-          <DomandeLiberePanel $={$} c={c} />
+          {/* Sezione domande libere AI — SOLO PROF */}
+          <div id="cd-ai">
+            <DomandeLiberePanel $={$} c={c} />
+          </div>
         </div>
 
         {/* Comments section */}
-        <div id="cd-commenti"><CommentsSection $={$} c={c} /></div>
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 10 }}>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={function () { scrollInCima(scrollRef.current); }}>? Torna su</button>
-        </div>
-
-        {/* Rifiuta proposta modal */}
-        <RifiutaModal $={$} c={c} />
+        <div id="cd-commenti">
+          <CommentsSection $={$} c={c} />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 18px 18px' }}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={function () {
+              scrollInCima(scrollRef.current);
+            }}
+          >
+            ↑ Torna su
+          </button>
+        </div>
       </div>
     </div>
   );

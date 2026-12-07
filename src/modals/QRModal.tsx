@@ -1,87 +1,58 @@
 // QRModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
+import ModalShell from './ModalShell.tsx';
 
 function QRModal(props: any) {
   if (!props.showQR) return null;
   var qrUrl = props.qrUrl;
   var setShowQR = props.setShowQR;
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,.85)',
-        zIndex: 500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={function () {
+    <ModalShell
+      open={true}
+      onClose={function () {
         setShowQR(false);
       }}
+      labelledBy="qr-modal-title"
+      maxWidth={380}
+      style={{ padding: 28, textAlign: 'center' }}
     >
-      {
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="qr-modal-title"
-          style={{
-            background: '#1c1a2e',
-            border: '1px solid rgba(var(--c-primary-rgb),.3)',
-            borderRadius: 20,
-            padding: 28,
-            maxWidth: 380,
-            width: '100%',
-            textAlign: 'center',
-          }}
-          onClick={function (e: any) {
-            e.stopPropagation();
-          }}
-        >
-          {<div style={{ fontSize: 40, marginBottom: 12 }}>◆</div>}
-          {<h3 id="qr-modal-title" style={{ margin: '0 0 4px', color: '#f1f5f9', fontSize: 16, fontWeight: 800 }}>QR Code Bacheca</h3>}
-          {
-            <p style={{ color: 'rgba(255,255,255,.52)', fontSize: 12, margin: '0 0 20px' }}>
-              Scannerizza per accedere alla bacheca dal tuo dispositivo
-            </p>
-          }
-          {
-            <div
-              style={{
-                background: '#fff',
-                borderRadius: 16,
-                padding: 14,
-                display: 'inline-block',
-                boxShadow: '0 8px 40px rgba(0,0,0,.4)',
-              }}
-            >
-              {<img src={qrUrl} alt="QR Code" style={{ width: 220, height: 220, display: 'block' }} />}
-            </div>
-          }
-          {
-            <button
-              onClick={function () {
-                setShowQR(false);
-              }}
-              style={{
-                marginTop: 20,
-                padding: '10px 24px',
-                background: 'linear-gradient(135deg,var(--c-primary, #6366f1),#8b5cf6)',
-                color: '#fff',
-                border: 'none',
-                borderRadius: 11,
-                fontSize: 14,
-                fontWeight: 800,
-                cursor: 'pointer',
-                width: '100%',
-              }}
-            >
-              Chiudi
-            </button>
-          }
-        </div>
-      }
-    </div>
+      <div style={{ fontSize: 40, marginBottom: 12 }}>◆</div>
+      <h3 id="qr-modal-title" className="sb-modal-title" style={{ margin: '0 0 4px' }}>
+        QR Code Bacheca
+      </h3>
+      <p style={{ color: 'var(--sb-text-3)', fontSize: 12, margin: '0 0 20px' }}>
+        Scannerizza per accedere alla bacheca dal tuo dispositivo
+      </p>
+      <div
+        style={{
+          background: '#fff',
+          borderRadius: 16,
+          padding: 14,
+          display: 'inline-block',
+          boxShadow: '0 8px 40px rgba(0,0,0,.4)',
+        }}
+      >
+        <img src={qrUrl} alt="QR Code" style={{ width: 220, height: 220, display: 'block' }} />
+      </div>
+      <button
+        onClick={function () {
+          setShowQR(false);
+        }}
+        style={{
+          marginTop: 20,
+          padding: '10px 24px',
+          background: 'var(--sb-accent-grad)',
+          color: '#fff',
+          border: 'none',
+          borderRadius: 11,
+          fontSize: 14,
+          fontWeight: 800,
+          cursor: 'pointer',
+          width: '100%',
+        }}
+      >
+        Chiudi
+      </button>
+    </ModalShell>
   );
 }
 

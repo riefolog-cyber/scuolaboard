@@ -1,7 +1,6 @@
-// CercaModal.tsx  ·  Ricerca card per parole chiave
+// CercaModal.tsx  ·  Ricerca card & Command Palette (Ctrl+K)
 // PROF: cerca tra TUTTE le card (tutte le classi, incluse le "Solo prof") in
-// titolo, testo, commenti, domande quiz e opzioni sondaggio. Scopo: verificare
-// che un argomento esista già prima di creare una nuova card.
+// titolo, testo, commenti, domande quiz e opzioni sondaggio, + azioni rapide.
 // STUDENTE (o prof in vista studente): cerca SOLO le card visibili alla sua
 // classe (mai "Solo prof", proposte o card nascoste), nell'anno in bacheca.
 import { useState, useEffect, useMemo, createElement } from 'react';
@@ -9,9 +8,17 @@ import { norm, hilite } from '../utils/search.ts';
 import { classiDi, etichettaClassi, visibileAClasse } from '../card-classi.ts';
 import { commentiVisibili } from '../commenti-classe.ts';
 
+interface AzioneRapida {
+  id: string;
+  icona: string;
+  titolo: string;
+  sottotitolo: string;
+  chiavi: string;
+  esegui: () => void;
+}
+
 function CercaModal(props: any) {
   if (!props.showCerca) return null;
-  var isLight = !!props.isLight;
   var setShowCerca = props.setShowCerca;
   var cards = props.cards || [];
   var allCards = props.allCards || cards;
@@ -25,9 +32,10 @@ function CercaModal(props: any) {
   // `debounceMs` è configurabile per i test (0 = immediato).
   var debounceMs = props.debounceMs == null ? 300 : props.debounceMs;
   var [debouncedQ, setDebouncedQ] = useState('');
+  var [activeIdx, setActiveIdx] = useState(0);
+
   useEffect(
     function () {
-      // debounceMs <= 0 (test): aggiorna subito, senza rimandare al macrotask.
       if (debounceMs <= 0) {
         setDebouncedQ(q);
         return;
@@ -41,33 +49,21 @@ function CercaModal(props: any) {
     },
     [q, debounceMs]
   );
+
   var [tuttiAnni, setTuttiAnni] = useState(false);
-  // Anno scolastico scelto per la ricerca (default: quello attivo in bacheca).
-  // Il pulsante 📅 apre un menu con gli anni disponibili per la ricerca.
   var annoCorrente = props.annoScolastico || '';
   var [annoScelto, setAnnoScelto] = useState(annoCorrente);
   var [annoMenuOpen, setAnnoMenuOpen] = useState(false);
-
-  // ⚠️ "Tutti gli anni" deve cercare DAVVERO in tutti gli anni. Il dataset in
-  // bacheca (allCards) contiene SOLO l'anno selezionato: firestore-sync carica
-  // le card con filtro server-side .where('annoScolastico','==', anno). Quando
-  // l'utente attiva il toggle carichiamo qui (fetch singolo, senza filtro)
-  // tutte le card di tutti gli anni e le uniamo a quelle già in memoria.
-  // any: null = caricamento in corso, poi array di card (di tutti gli anni)
   var [allYears, setAllYears] = useState<any>(null);
   var [allYearsErr, setAllYearsErr] = useState(false);
 
-  // Serve il dataset di tutti gli anni quando si cerca in "Tutti gli anni" o in
-  // un anno diverso da quello attivo in bacheca (l'unico già in memoria).
   var needsAll = tuttiAnni || annoScelto !== annoCorrente;
 
   useEffect(
     function () {
-      // Non serve, oppure già caricato in questa apertura della modale: niente re-fetch.
       if (!needsAll || allYears !== null) return;
       setAllYearsErr(false);
       var db = (typeof window !== 'undefined' && window.db) || null;
-      // Senza db (es. test unitari) resta props.allCards: è l'unica fonte.
       if (!db || !db.collection) {
         setAllYears([]);
         return;
@@ -95,8 +91,6 @@ function CercaModal(props: any) {
     [needsAll, allYears]
   );
 
-  // Unisce le card scaricate (tutti gli anni) con quelle già in memoria
-  // (props.allCards), senza duplicati per id.
   var mergedAll = useMemo(
     function () {
       var map: any = {};
@@ -113,7 +107,6 @@ function CercaModal(props: any) {
     [allYears, allCards]
   );
 
-  // Anni selezionabili: lista config + eventuali anni presenti nei dati caricati.
   var ANNI = useMemo(
     function () {
       var cfg = (typeof window !== 'undefined' && window.SB_CONFIG) || null;
@@ -139,7 +132,6 @@ function CercaModal(props: any) {
     [props.ANNI_DISPONIBILI, mergedAll]
   );
 
-  // Chiude il menu anni cliccando fuori di esso (capture sul document).
   useEffect(
     function () {
       if (!annoMenuOpen) return;
@@ -159,29 +151,16 @@ function CercaModal(props: any) {
     [annoMenuOpen]
   );
 
-  // Nella vista studente una card è cercabile solo se è visibile alla classe
-  // corrente (stesso filtro di cards.ts per la griglia): mai proposte, card
-  // nascoste, "Solo prof" (classi vuote) o card di altre classi.
   function studentVisible(c: any) {
     if (c.proposta || c.visibile === false) return false;
-    // Stesso criterio della griglia (card-classi.ts): niente terza copia della
-    // regola, così la ricerca non può mostrare una card che la bacheca nasconde.
     return visibileAClasse(c, stClasse);
   }
 
-  // I commenti sono indipendenti per classe (vedi src/commenti-classe.ts): in
-  // vista studente la ricerca fruga SOLO nei commenti della sua classe + i
-  // legacy senza classe. Senza questo, uno studente trovava col cerca il testo
-  // dei commenti di un'altra classe (stesso difetto dei commenti condivisi).
-  // Il docente cerca in tutto.
   function commentiCercabili(c: any) {
     if (!isStudentView) return c.commenti || [];
     return commentiVisibili(c.commenti, stClasse || null, false);
   }
 
-  // Base della ricerca: tutti gli anni, un anno specifico (diverso da quello in
-  // bacheca → filtrato dal dataset di tutti gli anni), oppure l'anno attivo già
-  // in memoria (cards). Nella vista studente si filtra per visibilità classe.
   var base = useMemo(
     function () {
       var list: any[];
@@ -231,13 +210,161 @@ function CercaModal(props: any) {
     [base, debouncedQ]
   );
 
+  // ── Azioni rapide della Command Palette (esposte solo se i relativi handler esistono) ──
+  var azioniRapide = useMemo(
+    function () {
+      var list: AzioneRapida[] = [];
+      if (!isStudentView && (props.apriNuovaCard || (props.setShowModal && props.setForm && props.setEditMode))) {
+        list.push({
+          id: 'cmd-nuova',
+          icona: '➕',
+          titolo: 'Nuova card',
+          sottotitolo: 'Crea nota, domanda, sondaggio o quiz',
+          chiavi: 'nuova crea aggiungi card nota quiz sondaggio',
+          esegui: function () {
+            setShowCerca(false);
+            if (props.apriNuovaCard) {
+              props.apriNuovaCard();
+              return;
+            }
+            props.setEditMode(null);
+            props.setForm(
+              Object.assign({}, props.EMPTY_FORM || {}, {
+                classi:
+                  props.filterClasse && props.filterClasse !== 'tutte' && props.filterClasse !== '_solo'
+                    ? [props.filterClasse]
+                    : [],
+              })
+            );
+            props.setShowModal(true);
+          },
+        });
+      }
+      if (!isStudentView && props.setView) {
+        [
+          { k: 'bacheca', icona: '📌', titolo: 'Vai a Bacheca', sub: 'Torna alla griglia delle card' },
+          { k: 'analisi', icona: '🤖', titolo: 'Vai ad Analisi AI', sub: 'Report e sintesi dei commenti' },
+          { k: 'studenti', icona: '👥', titolo: 'Vai a Studenti', sub: 'Elenco classi e assegnazioni' },
+        ].forEach(function (v) {
+          if (props.view === v.k) return;
+          list.push({
+            id: 'cmd-view-' + v.k,
+            icona: v.icona,
+            titolo: v.titolo,
+            sottotitolo: v.sub,
+            chiavi: 'vai vista ' + v.k + ' ' + v.titolo,
+            esegui: function () {
+              setShowCerca(false);
+              props.setView(v.k);
+            },
+          });
+        });
+      }
+      if (!isStudentView && props.setAulaMode) {
+        list.push({
+          id: 'cmd-aula',
+          icona: '🏫',
+          titolo: props.aulaMode ? 'Disattiva Modalità Aula' : 'Attiva Modalità Aula',
+          sottotitolo: 'Proiezione su LIM con testo ingrandito',
+          chiavi: 'aula lim proiezione schermo intero',
+          esegui: function () {
+            setShowCerca(false);
+            props.setAulaMode(function (v: any) {
+              return !v;
+            });
+          },
+        });
+      }
+      if (props.toggleTheme) {
+        list.push({
+          id: 'cmd-tema',
+          icona: props.isLight ? '🌙' : '☀️',
+          titolo: props.isLight ? 'Passa al tema scuro' : 'Passa al tema chiaro',
+          sottotitolo: props.isLight ? 'Lavagna Notturna' : 'Carta & Inchiostro',
+          chiavi: 'tema scuro chiaro dark light colore aspetto',
+          esegui: function () {
+            setShowCerca(false);
+            props.toggleTheme();
+          },
+        });
+      }
+      if (!isStudentView && props.setFilterClasse && props.filterClasse && props.filterClasse !== 'tutte') {
+        list.push({
+          id: 'cmd-reset-classe',
+          icona: '🏫',
+          titolo: 'Mostra tutte le classi',
+          sottotitolo: 'Rimuovi filtro attivo (' + props.filterClasse + ')',
+          chiavi: 'tutte classi reset filtro rimuovi',
+          esegui: function () {
+            setShowCerca(false);
+            props.setFilterClasse('tutte');
+          },
+        });
+      }
+      if (props.setShowScorciatoie) {
+        list.push({
+          id: 'cmd-scorciatoie',
+          icona: '⌨️',
+          titolo: 'Scorciatoie da tastiera',
+          sottotitolo: 'Guida rapida ai tasti (premi ?)',
+          chiavi: 'scorciatoie tastiera aiuto guida tasti rapidi ?',
+          esegui: function () {
+            setShowCerca(false);
+            props.setShowScorciatoie(true);
+          },
+        });
+      }
+      return list;
+    },
+    [
+      isStudentView,
+      props.apriNuovaCard,
+      props.setShowModal,
+      props.setForm,
+      props.setEditMode,
+      props.EMPTY_FORM,
+      props.filterClasse,
+      props.setFilterClasse,
+      props.setView,
+      props.view,
+      props.setAulaMode,
+      props.aulaMode,
+      props.toggleTheme,
+      props.isLight,
+      props.setShowScorciatoie,
+      setShowCerca,
+    ]
+  );
+
+  // Filtra le azioni rapide quando l'utente digita una query.
+  var azioniFiltrate = useMemo(
+    function () {
+      var query = norm(debouncedQ).trim();
+      if (!query) return azioniRapide;
+      var terms = query.split(/\s+/);
+      return azioniRapide.filter(function (a) {
+        var hay = norm(a.titolo + ' ' + a.sottotitolo + ' ' + a.chiavi);
+        return terms.every(function (t) {
+          return t && hay.indexOf(t) >= 0;
+        });
+      });
+    },
+    [azioniRapide, debouncedQ]
+  );
+
+  // Reset dell'indice attivo quando cambiano i risultati.
+  useEffect(
+    function () {
+      setActiveIdx(0);
+    },
+    [debouncedQ, results.length, azioniFiltrate.length]
+  );
+
   function open(c: any) {
     setShowCerca(false);
     if (props.openCard) props.openCard(c);
   }
 
-  // Snippet che privilegia il campo dove il match è AVVENUTO (testo, commento,
-  // domanda quiz o opzione): così l'evidenziazione cade sempre nel testo visibile.
   function matchedSnippet(c: any, terms: string[]) {
     var candidates: string[] = [];
     if (c.testo) candidates.push(c.testo);
@@ -264,14 +391,47 @@ function CercaModal(props: any) {
     return qn ? qn.split(/\s+/) : [];
   })();
 
-  // Escape: chiude SOLO la ricerca (capture + stopPropagation, così il handler
-  // globale non chiude anche la card sottostante).
+  // Elementi navigabili con ↑ / ↓ / Enter: prima le card trovate, poi le azioni rapide.
+  var navigabili = useMemo(
+    function () {
+      var items: Array<{ tipo: 'card'; card: any } | { tipo: 'cmd'; cmd: AzioneRapida }> = [];
+      results.forEach(function (c: any) {
+        items.push({ tipo: 'card', card: c });
+      });
+      azioniFiltrate.forEach(function (cmd) {
+        items.push({ tipo: 'cmd', cmd: cmd });
+      });
+      return items;
+    },
+    [results, azioniFiltrate]
+  );
+
+  // Escape chiude la ricerca; ↑ / ↓ / Enter navigano nella Command Palette.
   useEffect(
     function () {
       function onKey(e: any) {
         if (e.key === 'Escape') {
           e.stopPropagation();
           setShowCerca(false);
+          return;
+        }
+        if (!navigabili.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setActiveIdx(function (i) {
+            return (i + 1) % navigabili.length;
+          });
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setActiveIdx(function (i) {
+            return (i - 1 + navigabili.length) % navigabili.length;
+          });
+        } else if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'INPUT') {
+          var sel = navigabili[activeIdx];
+          if (!sel) return;
+          e.preventDefault();
+          if (sel.tipo === 'card') open(sel.card);
+          else sel.cmd.esegui();
         }
       }
       document.addEventListener('keydown', onKey, true);
@@ -279,7 +439,7 @@ function CercaModal(props: any) {
         document.removeEventListener('keydown', onKey, true);
       };
     },
-    [setShowCerca]
+    [setShowCerca, navigabili, activeIdx]
   );
 
   return (
@@ -287,17 +447,16 @@ function CercaModal(props: any) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: isLight ? 'rgba(15,23,42,.45)' : 'rgba(0,0,0,.72)',
-        backdropFilter: 'blur(6px)',
+        background: 'var(--sb-overlay-bg)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         zIndex: 520,
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        padding: '10vh 16px 20px',
+        padding: '9vh 16px 20px',
       }}
       onPointerDown={function (e: any) {
-        // Chiude SOLO se il click PARTE dal backdrop: una selezione testo / drag
-        // che inizia dentro la modale non deve chiuderla (vedi NuovaCardModal).
         if (e.target === e.currentTarget) e.currentTarget.dataset.sbDismiss = '1';
         else delete e.currentTarget.dataset.sbDismiss;
       }}
@@ -307,503 +466,500 @@ function CercaModal(props: any) {
         setShowCerca(false);
       }}
     >
-      {
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Cerca nelle card"
+        style={{
+          background: 'var(--sb-dialog-bg)',
+          border: '1px solid var(--sb-line-strong)',
+          borderRadius: 18,
+          width: '100%',
+          maxWidth: 600,
+          maxHeight: '80vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          boxShadow: 'var(--sb-menu-shadow)',
+        }}
+        onClick={function (e: any) {
+          e.stopPropagation();
+        }}
+      >
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Cerca nelle card"
           style={{
-            background: isLight ? '#ffffff' : 'rgba(15,23,42,.98)',
-            border: isLight ? '1px solid rgba(15,23,42,.12)' : '1px solid rgba(var(--c-primary-rgb),.35)',
-            borderRadius: 18,
-            width: '100%',
-            maxWidth: 580,
-            maxHeight: '78vh',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            boxShadow: isLight ? '0 20px 60px rgba(15,23,42,.15)' : '0 20px 80px rgba(0,0,0,.7)',
-          }}
-          onClick={function (e: any) {
-            e.stopPropagation();
+            padding: '14px 16px 12px',
+            borderBottom: '1px solid var(--sb-line)',
           }}
         >
-          {
-            <div
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <span
               style={{
-                padding: '16px 18px 12px',
-                borderBottom: isLight ? '1px solid rgba(15,23,42,.08)' : '1px solid rgba(255,255,255,.08)',
+                fontSize: 14.5,
+                fontWeight: 800,
+                color: 'var(--sb-text-1)',
+                letterSpacing: 0.2,
               }}
             >
-              {
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                  {
-                    <span
-                      style={{
-                        fontSize: 15,
-                        fontWeight: 900,
-                        color: isLight ? '#0f172a' : '#f1f5f9',
-                        letterSpacing: 0.5,
-                      }}
-                    >
-                      🔍 Cerca nelle card
-                    </span>
-                  }
-                  {!isStudentView && (
-                    <span
+              🔍 Cerca nelle card
+            </span>
+            {!isStudentView && (
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 800,
+                  background: 'var(--sb-primary-soft-bg)',
+                  color: 'var(--sb-primary-fg)',
+                  border: '1px solid var(--sb-primary-soft-border)',
+                  borderRadius: 999,
+                  padding: '2px 8px',
+                  letterSpacing: 0.8,
+                }}
+              >
+                SOLO PROF
+              </span>
+            )}
+            <span style={{ flex: 1 }} />
+            <button
+              aria-label="Chiudi ricerca"
+              onClick={function () {
+                setShowCerca(false);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--sb-text-3)',
+                fontSize: 16,
+                cursor: 'pointer',
+                padding: '2px 6px',
+                lineHeight: 1,
+                borderRadius: 8,
+              }}
+            >
+              ✕
+            </button>
+          </div>
+          {!isStudentView && (
+            <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+              <div data-anno-picker="1" style={{ position: 'relative' }}>
+                <button
+                  aria-label="Scegli anno scolastico"
+                  aria-haspopup="menu"
+                  aria-expanded={annoMenuOpen}
+                  onClick={function (e: any) {
+                    e.stopPropagation();
+                    setAnnoMenuOpen(function (v: any) {
+                      return !v;
+                    });
+                  }}
+                  style={{
+                    background: !tuttiAnni ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                    border: '1px solid ' + (!tuttiAnni ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+                    borderRadius: 8,
+                    padding: '4px 10px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: !tuttiAnni ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  📅 {annoScelto || annoCorrente || 'Anno corrente'} ▾
+                </button>
+                {annoMenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 6px)',
+                      left: 0,
+                      background: 'var(--sb-menu-bg)',
+                      border: '1px solid var(--sb-menu-border)',
+                      borderRadius: 14,
+                      padding: '8px 6px',
+                      zIndex: 600,
+                      minWidth: 190,
+                      boxShadow: 'var(--sb-menu-shadow)',
+                    }}
+                  >
+                    <div
                       style={{
                         fontSize: 10,
                         fontWeight: 800,
-                        background: isLight ? 'rgba(79,70,229,.08)' : 'rgba(var(--c-primary-rgb),.2)',
-                        color: isLight ? '#4f46e5' : '#a5b4fc',
-                        borderRadius: 20,
-                        padding: '2px 8px',
-                        letterSpacing: 1,
+                        color: 'var(--sb-text-3)',
+                        letterSpacing: 1.1,
+                        padding: '2px 10px 8px',
                       }}
                     >
-                      SOLO PROF
-                    </span>
-                  )}
-                  {<span style={{ flex: 1 }} />}
-                  {
-                    <button
-                      aria-label="Chiudi ricerca"
-                      onClick={function () {
-                        setShowCerca(false);
-                      }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: isLight ? '#64748b' : 'rgba(255,255,255,.5)',
-                        fontSize: 16,
-                        cursor: 'pointer',
-                        padding: '2px 6px',
-                        lineHeight: 1,
-                      }}
-                    >
-                      ✕
-                    </button>
-                  }
-                </div>
-              }
-              {!isStudentView && (
-                <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-                  {
-                    <div data-anno-picker="1" style={{ position: 'relative' }}>
-                      {
+                      CERCA NELL&apos;ANNO
+                    </div>
+                    {ANNI.map(function (anno: string) {
+                      var sel = !tuttiAnni && anno === annoScelto;
+                      return (
                         <button
-                          aria-label="Scegli anno scolastico"
-                          aria-haspopup="menu"
-                          aria-expanded={annoMenuOpen}
-                          onClick={function (e: any) {
-                            e.stopPropagation();
-                            setAnnoMenuOpen(function (v: any) {
-                              return !v;
-                            });
+                          key={anno}
+                          onClick={function () {
+                            setAnnoScelto(anno);
+                            setTuttiAnni(false);
+                            setAnnoMenuOpen(false);
                           }}
                           style={{
-                            background: !tuttiAnni
-                              ? isLight
-                                ? 'rgba(79,70,229,.12)'
-                                : 'rgba(var(--c-primary-rgb),.3)'
-                              : isLight
-                                ? 'rgba(15,23,42,.05)'
-                                : 'rgba(255,255,255,.05)',
-                            border:
-                              '1px solid ' +
-                              (!tuttiAnni
-                                ? isLight
-                                  ? 'rgba(79,70,229,.22)'
-                                  : 'rgba(var(--c-primary-rgb),.55)'
-                                : isLight
-                                  ? 'rgba(15,23,42,.10)'
-                                  : 'rgba(255,255,255,.12)'),
-                            borderRadius: 8,
-                            padding: '4px 10px',
-                            fontSize: 11,
-                            fontWeight: 700,
-                            color: !tuttiAnni
-                              ? isLight
-                                ? '#4338ca'
-                                : '#e0e7ff'
-                              : isLight
-                                ? '#475569'
-                                : 'rgba(255,255,255,.6)',
-                            cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 4,
-                            whiteSpace: 'nowrap',
+                            gap: 8,
+                            width: '100%',
+                            textAlign: 'left',
+                            background: sel ? 'var(--sb-primary-soft-bg)' : 'transparent',
+                            border: 'none',
+                            borderRadius: 9,
+                            padding: '7px 12px',
+                            cursor: 'pointer',
+                            fontSize: 13,
+                            fontWeight: sel ? 800 : 500,
+                            color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
+                            marginBottom: 1,
                           }}
                         >
-                          📅 {annoScelto || annoCorrente || 'Anno corrente'} ▾
+                          <span style={{ width: 16, textAlign: 'center', fontSize: 12 }}>{sel ? '✓' : ''}</span>
+                          {anno}
                         </button>
-                      }
-                      {annoMenuOpen && (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: 'calc(100% + 6px)',
-                            left: 0,
-                            background: isLight ? '#ffffff' : 'rgba(13,13,30,.98)',
-                            border: isLight ? '1px solid rgba(15,23,42,.12)' : '1px solid rgba(var(--c-primary-rgb),.4)',
-                            borderRadius: 14,
-                            padding: '8px 6px',
-                            zIndex: 600,
-                            minWidth: 190,
-                            boxShadow: isLight ? '0 12px 32px rgba(15,23,42,.12)' : '0 12px 40px rgba(0,0,0,.7)',
-                          }}
-                        >
-                          {
-                            <div
-                              style={{
-                                fontSize: 10,
-                                fontWeight: 800,
-                                color: 'rgba(255,255,255,.38)',
-                                letterSpacing: 1.2,
-                                padding: '2px 10px 8px',
-                              }}
-                            >
-                              CERCA NELL'ANNO
-                            </div>
-                          }
-                          {ANNI.map(function (anno: string) {
-                            var sel = !tuttiAnni && anno === annoScelto;
-                            return (
-                              <button
-                                key={anno}
-                                onClick={function () {
-                                  setAnnoScelto(anno);
-                                  setTuttiAnni(false);
-                                  setAnnoMenuOpen(false);
-                                }}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: 8,
-                                  width: '100%',
-                                  textAlign: 'left',
-                                  background: sel ? 'rgba(var(--c-primary-rgb),.25)' : 'transparent',
-                                  border: 'none',
-                                  borderRadius: 9,
-                                  padding: '7px 12px',
-                                  cursor: 'pointer',
-                                  fontSize: 13,
-                                  fontWeight: sel ? 800 : 500,
-                                  color: sel ? '#e0e7ff' : 'rgba(255,255,255,.72)',
-                                  marginBottom: 1,
-                                }}
-                              >
-                                {<span style={{ width: 16, textAlign: 'center', fontSize: 12 }}>{sel ? '✓' : ''}</span>}
-                                {anno}
-                              </button>
-                            );
-                          })}
-                          {
-                            <div
-                              style={{
-                                margin: '8px 10px 4px',
-                                padding: '6px 0 0',
-                                borderTop: '1px solid rgba(255,255,255,.07)',
-                                fontSize: 10,
-                                color: 'rgba(255,255,255,.3)',
-                                lineHeight: 1.5,
-                              }}
-                            >
-                              Scegli l'anno in cui cercare.{<br />}Le card degli anni passati restano archiviate.
-                            </div>
-                          }
-                        </div>
-                      )}
+                      );
+                    })}
+                    <div
+                      style={{
+                        margin: '8px 10px 4px',
+                        padding: '6px 0 0',
+                        borderTop: '1px solid var(--sb-line)',
+                        fontSize: 10,
+                        color: 'var(--sb-text-3)',
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      Scegli l&apos;anno in cui cercare.
+                      <br />
+                      Le card degli anni passati restano archiviate.
                     </div>
-                  }
-                  {
-                    <button
-                      onClick={function () {
-                        setTuttiAnni(true);
-                        setAnnoMenuOpen(false);
-                      }}
-                      style={{
-                        background: tuttiAnni
-                          ? isLight
-                            ? 'rgba(79,70,229,.12)'
-                            : 'rgba(var(--c-primary-rgb),.3)'
-                          : isLight
-                            ? 'rgba(15,23,42,.05)'
-                            : 'rgba(255,255,255,.05)',
-                        border:
-                          '1px solid ' +
-                          (tuttiAnni
-                            ? isLight
-                              ? 'rgba(79,70,229,.22)'
-                              : 'rgba(var(--c-primary-rgb),.55)'
-                            : isLight
-                              ? 'rgba(15,23,42,.10)'
-                              : 'rgba(255,255,255,.12)'),
-                        borderRadius: 8,
-                        padding: '4px 10px',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: tuttiAnni
-                          ? isLight
-                            ? '#4338ca'
-                            : '#e0e7ff'
-                          : isLight
-                            ? '#475569'
-                            : 'rgba(255,255,255,.6)',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      🗂 Tutti gli anni
-                    </button>
-                  }
-                </div>
-              )}
-              {
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    background: isLight ? '#f8fafc' : 'rgba(255,255,255,.06)',
-                    border: isLight ? '1px solid rgba(15,23,42,.12)' : '1px solid rgba(var(--c-primary-rgb),.4)',
-                    borderRadius: 12,
-                    padding: '4px 10px',
-                  }}
-                >
-                  {
-                    <input
-                      aria-label="Cerca card"
-                      value={q}
-                      onInput={function (e: any) {
-                        setQ(e.target.value);
-                      }}
-                      placeholder="Cerca per titolo, testo, commenti…"
-                      autoFocus={true}
-                      style={{
-                        flex: 1,
-                        background: 'none',
-                        border: 'none',
-                        outline: 'none',
-                        color: isLight ? '#0f172a' : '#f1f5f9',
-                        fontSize: 14,
-                        padding: '7px 4px',
-                      }}
-                    />
-                  }
-                  {q && (
-                    <button
-                      aria-label="Svuota ricerca"
-                      onClick={function () {
-                        setQ('');
-                      }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: 'rgba(255,255,255,.45)',
-                        cursor: 'pointer',
-                        fontSize: 14,
-                        padding: '2px 4px',
-                      }}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-              }
-              {
-                <div style={{ fontSize: 11, color: 'rgba(255,255,255,.4)', marginTop: 8, lineHeight: 1.5 }}>
-                  {isStudentView
-                    ? 'Cerca tra le card visibili alla tua classe.'
-                    : 'Cerca tra tutte le classi, incluse le card «Solo prof», per verificare se un argomento esiste già.'}
-                </div>
-              }
-              {needsAll && allYears === null && (
-                <div style={{ fontSize: 11, color: '#a5b4fc', marginTop: 6, lineHeight: 1.5 }}>
-                  ⏳ Caricamento card di tutti gli anni…
-                </div>
-              )}
-              {needsAll && allYearsErr && (
-                <div style={{ fontSize: 11, color: 'var(--c-warn, #fbbf24)', marginTop: 6, lineHeight: 1.5 }}>
-                  ⚠️ Impossibile caricare gli anni passati: sto cercando solo nell'anno corrente.
-                </div>
-              )}
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={function () {
+                  setTuttiAnni(true);
+                  setAnnoMenuOpen(false);
+                }}
+                style={{
+                  background: tuttiAnni ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                  border: '1px solid ' + (tuttiAnni ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+                  borderRadius: 8,
+                  padding: '4px 10px',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: tuttiAnni ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
+                  cursor: 'pointer',
+                }}
+              >
+                🗂 Tutti gli anni
+              </button>
             </div>
-          }
-          {
+          )}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              background: 'var(--sb-input-bg)',
+              border: '1px solid var(--sb-input-border)',
+              borderRadius: 12,
+              padding: '4px 10px',
+            }}
+          >
+            <input
+              aria-label="Cerca card"
+              value={q}
+              onInput={function (e: any) {
+                setQ(e.target.value);
+              }}
+              placeholder="Cerca card, commenti o comandi rapidi…"
+              autoFocus={true}
+              style={{
+                flex: 1,
+                background: 'none',
+                border: 'none',
+                outline: 'none',
+                color: 'var(--sb-text-1)',
+                fontSize: 14,
+                padding: '7px 4px',
+              }}
+            />
+            {q && (
+              <button
+                aria-label="Svuota ricerca"
+                onClick={function () {
+                  setQ('');
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--sb-text-3)',
+                  cursor: 'pointer',
+                  fontSize: 14,
+                  padding: '2px 4px',
+                }}
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginTop: 8, lineHeight: 1.5 }}>
+            {isStudentView
+              ? 'Cerca tra le card visibili alla tua classe.'
+              : 'Cerca tra tutte le classi, incluse le card «Solo prof», o lancia un comando rapido.'}
+          </div>
+          {needsAll && allYears === null && (
+            <div style={{ fontSize: 11, color: 'var(--sb-primary-fg)', marginTop: 6, lineHeight: 1.5 }}>
+              ⏳ Caricamento card di tutti gli anni…
+            </div>
+          )}
+          {needsAll && allYearsErr && (
+            <div style={{ fontSize: 11, color: 'var(--sb-warn-fg)', marginTop: 6, lineHeight: 1.5 }}>
+              ⚠️ Impossibile caricare gli anni passati: sto cercando solo nell&apos;anno corrente.
+            </div>
+          )}
+        </div>
+
+        <div style={{ flex: 1, overflow: 'auto', padding: '6px 0' }}>
+          {!q.trim() && azioniFiltrate.length === 0 && (
+            <div style={{ padding: '34px 20px', textAlign: 'center' }}>
+              <div style={{ fontSize: 34, marginBottom: 8, opacity: 0.7 }}>🔎</div>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: 'var(--sb-text-2)',
+                  marginBottom: 4,
+                }}
+              >
+                Digita una parola chiave
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+                Es. «equazioni», «Roma», «quiz frazioni»
+              </div>
+            </div>
+          )}
+          {debouncedQ.trim() && results.length === 0 && azioniFiltrate.length === 0 && !(needsAll && allYears === null) && (
+            <div style={{ padding: '34px 20px', textAlign: 'center' }}>
+              <div style={{ fontSize: 30, marginBottom: 8, opacity: 0.6 }}>🕳️</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--sb-text-2)' }}>
+                Nessuna card trovata per «{debouncedQ.trim()}»
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginTop: 4 }}>
+                Prova con parole diverse o controlla un altro anno scolastico.
+              </div>
+            </div>
+          )}
+          {results.length > 0 && (
             <div
-              style={{ flex: 1, overflow: 'auto', padding: '6px 0', background: isLight ? '#ffffff' : 'transparent' }}
+              style={{
+                padding: '8px 14px',
+                fontSize: 10.5,
+                fontWeight: 800,
+                color: 'var(--sb-text-3)',
+                letterSpacing: 1,
+              }}
             >
-              {!q.trim() && (
-                <div style={{ padding: '34px 20px', textAlign: 'center' }}>
-                  {<div style={{ fontSize: 34, marginBottom: 8, opacity: 0.7 }}>🔎</div>}
-                  {
-                    <div
-                      style={{
-                        fontSize: 13,
-                        fontWeight: 700,
-                        color: isLight ? '#334155' : 'rgba(255,255,255,.55)',
-                        marginBottom: 4,
-                      }}
-                    >
-                      Digita una parola chiave
-                    </div>
-                  }
-                  {
-                    <div style={{ fontSize: 11, color: isLight ? '#64748b' : 'rgba(255,255,255,.35)' }}>
-                      Es. «equazioni», «Roma», «quiz frazioni»
-                    </div>
-                  }
-                </div>
-              )}
-              {debouncedQ.trim() && results.length === 0 && !(needsAll && allYears === null) && (
-                <div style={{ padding: '34px 20px', textAlign: 'center' }}>
-                  {<div style={{ fontSize: 30, marginBottom: 8, opacity: 0.6 }}>🕳️</div>}
-                  {
-                    <div
-                      style={{ fontSize: 13, fontWeight: 700, color: isLight ? '#334155' : 'rgba(255,255,255,.55)' }}
-                    >
-                      Nessuna card trovata per «{debouncedQ.trim()}»
-                    </div>
-                  }
-                  {
-                    <div style={{ fontSize: 11, color: isLight ? '#64748b' : 'rgba(255,255,255,.35)', marginTop: 4 }}>
-                      Prova con parole diverse o controlla un altro anno scolastico.
-                    </div>
-                  }
-                </div>
-              )}
-              {results.length > 0 && (
-                <div
-                  style={{
-                    padding: '8px 14px',
-                    fontSize: 11,
-                    fontWeight: 800,
-                    color: isLight ? '#475569' : 'rgba(255,255,255,.42)',
-                    letterSpacing: 1,
-                  }}
-                >
-                  {results.length + (results.length === 1 ? ' RISULTATO' : ' RISULTATI')}
-                </div>
-              )}
-              {results.map(function (c: any) {
-                var cc = classiDi(c);
-                var destinazione = etichettaClassi(c);
-                var nascosta = c.visibile === false;
-                var snip = matchedSnippet(c, normTerms);
-                return (
-                  <div
-                    key={String(c.id)}
-                    role="button"
-                    tabIndex={0}
-                    onClick={function () {
-                      open(c);
-                    }}
-                    onKeyDown={function (e: any) {
-                      if (e.key === 'Enter') open(c);
-                    }}
+              {results.length + (results.length === 1 ? ' RISULTATO' : ' RISULTATI')}
+            </div>
+          )}
+          {results.map(function (c: any, idx: number) {
+            var cc = classiDi(c);
+            var destinazione = etichettaClassi(c);
+            var nascosta = c.visibile === false;
+            var snip = matchedSnippet(c, normTerms);
+            var sel = idx === activeIdx;
+            return (
+              <div
+                key={String(c.id)}
+                role="button"
+                tabIndex={0}
+                onMouseEnter={function () {
+                  setActiveIdx(idx);
+                }}
+                onClick={function () {
+                  open(c);
+                }}
+                onKeyDown={function (e: any) {
+                  if (e.key === 'Enter') open(c);
+                }}
+                style={{
+                  margin: '2px 12px 8px',
+                  padding: '10px 12px',
+                  background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface)',
+                  border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
+                  borderRadius: 12,
+                  cursor: 'pointer',
+                  transition: 'background .15s, border-color .15s',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                  <span
+                    className="badge-chip"
                     style={{
-                      margin: '2px 12px 8px',
-                      padding: '10px 12px',
-                      background: isLight ? '#ffffff' : 'rgba(255,255,255,.035)',
-                      border: isLight ? '1px solid rgba(15,23,42,.08)' : '1px solid rgba(255,255,255,.08)',
-                      borderRadius: 12,
-                      cursor: 'pointer',
-                      transition: 'background .15s, border-color .15s, transform .1s',
-                      boxShadow: isLight ? '0 1px 6px rgba(15,23,42,.06)' : 'none',
+                      background: props.badgeBg ? props.badgeBg(c.tipo) : 'var(--c-primary, #6366f1)',
+                      color: '#fff',
+                      padding: '2px 8px',
+                      fontSize: 10,
+                      fontWeight: 800,
+                      letterSpacing: 0.5,
                     }}
                   >
-                    {
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-                        {
-                          <span
-                            className="badge-chip"
-                            style={{
-                              background: props.badgeBg ? props.badgeBg(c.tipo) : 'var(--c-primary, #6366f1)',
-                              color: '#fff',
-                              padding: '2px 8px',
-                              fontSize: 10,
-                              fontWeight: 800,
-                              letterSpacing: 0.5,
-                            }}
-                          >
-                            {(props.tipoIcon ? props.tipoIcon(c.tipo) : '') + ' ' + (c.tipo || '').toUpperCase()}
-                          </span>
-                        }
-                        <span
-                          className="badge-chip"
-                          title={destinazione}
-                          style={{
-                            background: cc.length === 0 ? 'rgba(239,68,68,.2)' : 'rgba(255,255,255,.07)',
-                            color: cc.length === 0 ? 'var(--c-danger, #f87171)' : 'rgba(255,255,255,.7)',
-                            padding: '2px 7px',
-                            fontSize: 10,
-                            fontWeight: 800,
-                          }}
-                        >
-                          {destinazione}
-                        </span>
-                        {needsAll && c.annoScolastico && (
-                          <span
-                            className="badge-chip"
-                            style={{
-                              background: 'rgba(139,92,246,.2)',
-                              color: '#a78bfa',
-                              padding: '2px 7px',
-                              fontSize: 10,
-                              fontWeight: 700,
-                            }}
-                          >
-                            📅 {c.annoScolastico}
-                          </span>
-                        )}
-                        {nascosta && (
-                          <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--c-danger, #f87171)' }}>🚫 nascosta</span>
-                        )}
-                        {c.proposta === true && (
-                          <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--c-warn, #fbbf24)' }}>⏳ proposta</span>
-                        )}
-                        {commentiCercabili(c).length > 0 && (
-                          <span style={{ fontSize: 10, color: 'rgba(255,255,255,.4)' }}>
-                            💬 {commentiCercabili(c).length}
-                          </span>
-                        )}
-                      </div>
-                    }
-                    {
-                      <div
-                        style={{
-                          fontWeight: 800,
-                          fontSize: 13,
-                          color: isLight ? '#0f172a' : '#f1f5f9',
-                          marginBottom: 2,
-                        }}
-                      >
-                        {hilite(c.titolo, rawTerms, createElement)}
-                      </div>
-                    }
-                    {snip && (
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: isLight ? '#475569' : 'rgba(255,255,255,.55)',
-                          overflow: 'hidden',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          lineHeight: 1.5,
-                        }}
-                      >
-                        {hilite(snip, rawTerms, createElement)}
-                      </div>
-                    )}
+                    {(props.tipoIcon ? props.tipoIcon(c.tipo) : '') + ' ' + (c.tipo || '').toUpperCase()}
+                  </span>
+                  <span
+                    className="badge-chip"
+                    title={destinazione}
+                    style={{
+                      background: cc.length === 0 ? 'var(--sb-danger-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                      color: cc.length === 0 ? 'var(--sb-danger-fg)' : 'var(--sb-text-2)',
+                      padding: '2px 7px',
+                      fontSize: 10,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {destinazione}
+                  </span>
+                  {needsAll && c.annoScolastico && (
+                    <span
+                      className="badge-chip"
+                      style={{
+                        background: 'var(--sb-primary-soft-bg)',
+                        color: 'var(--sb-primary-fg)',
+                        padding: '2px 7px',
+                        fontSize: 10,
+                        fontWeight: 700,
+                      }}
+                    >
+                      📅 {c.annoScolastico}
+                    </span>
+                  )}
+                  {nascosta && (
+                    <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--sb-danger-fg)' }}>🚫 nascosta</span>
+                  )}
+                  {c.proposta === true && (
+                    <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--sb-warn-fg)' }}>⏳ proposta</span>
+                  )}
+                  {commentiCercabili(c).length > 0 && (
+                    <span style={{ fontSize: 10, color: 'var(--sb-text-3)' }}>
+                      💬 {commentiCercabili(c).length}
+                    </span>
+                  )}
+                </div>
+                <div
+                  style={{
+                    fontWeight: 800,
+                    fontSize: 13,
+                    color: 'var(--sb-text-1)',
+                    marginBottom: 2,
+                  }}
+                >
+                  {hilite(c.titolo, rawTerms, createElement)}
+                </div>
+                {snip && (
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: 'var(--sb-text-2)',
+                      overflow: 'hidden',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {hilite(snip, rawTerms, createElement)}
                   </div>
+                )}
+              </div>
+            );
+          })}
+
+          {azioniFiltrate.length > 0 && (
+            <div style={{ padding: '4px 0 8px' }}>
+              <div
+                style={{
+                  padding: '6px 14px',
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  color: 'var(--sb-text-3)',
+                  letterSpacing: 1,
+                }}
+              >
+                AZIONI RAPIDE
+              </div>
+              {azioniFiltrate.map(function (cmd, idx) {
+                var navIndex = results.length + idx;
+                var sel = navIndex === activeIdx;
+                return (
+                  <button
+                    key={cmd.id}
+                    type="button"
+                    onMouseEnter={function () {
+                      setActiveIdx(navIndex);
+                    }}
+                    onClick={cmd.esegui}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      width: 'calc(100% - 24px)',
+                      margin: '2px 12px',
+                      padding: '8px 12px',
+                      textAlign: 'left',
+                      background: sel ? 'var(--sb-primary-soft-bg)' : 'transparent',
+                      border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'transparent'),
+                      borderRadius: 10,
+                      cursor: 'pointer',
+                      color: 'var(--sb-text-1)',
+                      transition: 'background .12s, border-color .12s',
+                    }}
+                  >
+                    <span style={{ fontSize: 15, flexShrink: 0 }} aria-hidden="true">
+                      {cmd.icona}
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--sb-text-1)' }}>
+                        {cmd.titolo}
+                      </span>
+                      <span style={{ display: 'block', fontSize: 11, color: 'var(--sb-text-3)' }}>
+                        {cmd.sottotitolo}
+                      </span>
+                    </span>
+                    <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>↵</span>
+                  </button>
                 );
               })}
             </div>
-          }
+          )}
         </div>
-      }
+
+        <div
+          style={{
+            padding: '7px 14px',
+            borderTop: '1px solid var(--sb-line)',
+            background: 'var(--sb-surface-2)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            fontSize: 10.5,
+            color: 'var(--sb-text-3)',
+          }}
+        >
+          <span>↑↓ naviga</span>
+          <span>↵ apri</span>
+          <span>Esc chiudi</span>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,4 @@
 // ScrollToTop.tsx — pulsante "torna in cima" per bacheche lunghe.
-//
-// Perché esiste: con 200+ card il ritorno in cima costa molti swipe su telefono.
-// Il pulsante appare solo dopo 600 px di scroll e si nasconde in cima. Lo
-// scroll rispetta "riduci movimento" tramite utils/scroll.ts (un solo punto per
-// tutte le chiamate programmatiche: il CSS non può fermare behavior:'smooth').
 import { useState, useEffect } from 'react';
 import { scrollInCima } from './utils/scroll.ts';
 
@@ -28,21 +23,21 @@ export default function ScrollToTop() {
       onClick={scrollInCima}
       style={{
         position: 'fixed',
-        right: 16,
-        bottom: 98,
+        right: 33,
+        bottom: 96,
         zIndex: 890,
         width: 44,
         height: 44,
-        borderRadius: 22,
-        border: '1px solid rgba(255, 255, 255, .18)',
-        background: 'rgba(15, 23, 42, .78)',
-        backdropFilter: 'blur(10px)',
-        color: '#fff',
-        fontSize: 18,
+        borderRadius: 14,
+        border: '1px solid var(--sb-line-strong)',
+        background: 'var(--sb-dialog-bg)',
+        backdropFilter: 'blur(12px)',
+        color: 'var(--sb-text-1)',
+        fontSize: 17,
         fontWeight: 800,
         cursor: 'pointer',
-        boxShadow: '0 10px 24px rgba(0, 0, 0, .32)',
-        transition: 'transform .16s ease, box-shadow .16s ease, background .16s ease',
+        boxShadow: 'var(--sb-card-shadow)',
+        transition: 'transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast)',
       }}
     >
       ↑

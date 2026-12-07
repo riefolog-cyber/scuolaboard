@@ -1,4 +1,4 @@
-// AIOverlay.jsx · ScuolaBoard
+// AIOverlay.tsx · ScuolaBoard
 
 function AIOverlay__({ $ }: any) {
   if (!($.aiRunning || $.cardAiLoad || $.cardQLoad || $.sommarioLoading || $.sondaggioAiLoading)) return null;
@@ -6,53 +6,46 @@ function AIOverlay__({ $ }: any) {
     <div
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(10,10,20,.45)',
-        backdropFilter: 'blur(2px)',
+        inset: 0,
+        background: 'var(--sb-overlay-bg)',
+        backdropFilter: 'blur(4px)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {
+      <div
+        className="glass-panel"
+        style={{
+          borderRadius: 20,
+          padding: '24px 32px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 12,
+          boxShadow: 'var(--sb-menu-shadow)',
+          border: '1px solid var(--sb-primary-soft-border)',
+        }}
+      >
         <div
-          className="glass-panel"
           style={{
-            borderRadius: 18,
-            padding: '22px 30px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 12,
-            boxShadow: '0 24px 70px rgba(0,0,0,.6)',
-            border: '1px solid rgba(var(--c-primary-rgb),.35)',
+            width: 42,
+            height: 42,
+            border: '3px solid var(--sb-primary-soft-bg)',
+            borderTop: '3px solid var(--c-primary, #6366f1)',
+            borderRight: '3px solid var(--sb-primary-fg)',
+            borderRadius: '50%',
+            animation: 'spin .9s linear infinite',
           }}
-        >
-          {
-            <div
-              style={{
-                width: 42,
-                height: 42,
-                border: '3px solid rgba(var(--c-primary-rgb),.2)',
-                borderTop: '3px solid var(--c-primary, #6366f1)',
-                borderRight: '3px solid #a855f7',
-                borderRadius: '50%',
-                animation: 'spin .9s linear infinite',
-              }}
-            />
-          }
-          {<div style={{ color: '#e0e7ff', fontWeight: 700, fontSize: 15, letterSpacing: 0.3 }}>AI in azione…</div>}
-          {
-            <div style={{ color: 'rgba(255,255,255,.5)', fontSize: 12, textAlign: 'center' }}>
-              L'elaborazione può richiedere qualche secondo
-            </div>
-          }
+        />
+        <div style={{ color: 'var(--sb-text-1)', fontWeight: 800, fontSize: 15, letterSpacing: 0.2 }}>
+          AI in azione…
         </div>
-      }
+        <div style={{ color: 'var(--sb-text-3)', fontSize: 12, textAlign: 'center' }}>
+          L'elaborazione può richiedere qualche secondo
+        </div>
+      </div>
     </div>
   );
 }

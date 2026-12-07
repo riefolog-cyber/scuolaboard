@@ -273,4 +273,56 @@ describe('AppLayout', () => {
     fireEvent.click(badge as Element);
     expect(openGuida).toHaveBeenCalledWith(true);
   });
+
+  it('nella vista Analisi AI senza risultati mostra un solo empty state (non duplicato)', () => {
+    var Wrapper = wrap(
+      {
+        user: { uid: '123', nome: 'Prof', cognome: 'Test', photoURL: null, classe: null, classiPerAnno: {} },
+        isProf: true,
+        authLoad: false,
+      },
+      { CLASSI_LIST: ['3A'] },
+      { view: 'analisi' }
+    );
+    var { container } = render(React.createElement(AppLayout), { wrapper: Wrapper });
+    expect(container.querySelectorAll('.empty-state').length).toBe(1);
+  });
+
+  it('Ctrl+K apre la ricerca rapida della bacheca', () => {
+    var setShowCerca = vi.fn();
+    var Wrapper = wrap(
+      {
+        user: { uid: '123', nome: 'Prof', cognome: 'Test', photoURL: null, classe: null, classiPerAnno: {} },
+        isProf: true,
+        authLoad: false,
+      },
+      {},
+      { setShowCerca }
+    );
+    render(React.createElement(AppLayout), { wrapper: Wrapper });
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    expect(setShowCerca).toHaveBeenCalledWith(true);
+  });
+
+  it('? apre la guida scorciatoie fuori dai campi di testo ma non dentro un input', async () => {
+    var Wrapper = wrap(
+      {
+        user: { uid: '123', nome: 'Prof', cognome: 'Test', photoURL: null, classe: null, classiPerAnno: {} },
+        isProf: true,
+        authLoad: false,
+      },
+      {},
+      {}
+    );
+    render(React.createElement(AppLayout), { wrapper: Wrapper });
+
+    var inp = document.createElement('input');
+    document.body.appendChild(inp);
+    fireEvent.keyDown(inp, { key: '?' });
+    expect(screen.queryByText('⌨️ Scorciatoie da tastiera')).toBeNull();
+    document.body.removeChild(inp);
+
+    fireEvent.keyDown(document, { key: '?' });
+    expect(await screen.findByText('⌨️ Scorciatoie da tastiera')).toBeTruthy();
+  });
 });

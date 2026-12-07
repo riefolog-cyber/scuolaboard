@@ -164,27 +164,25 @@ export default function Countdown({ scadenza }: any) {
         alignItems: 'center',
         gap: 4,
         background: fmt.expired
-          ? 'rgba(239,68,68,.18)'
+          ? 'var(--sb-danger-soft-bg)'
           : urgente
-            ? 'rgba(239,68,68,.12)'
+            ? 'var(--sb-danger-soft-bg)'
             : entro24h
-              ? 'rgba(245,158,11,.12)'
-              : 'rgba(255,255,255,.06)',
+              ? 'var(--sb-warn-soft-bg)'
+              : 'var(--sb-btn-soft-bg)',
         border:
           '1px solid ' +
           (fmt.expired
-            ? 'rgba(239,68,68,.35)'
+            ? 'var(--sb-danger-soft-border)'
             : urgente
-              ? 'rgba(239,68,68,.3)'
+              ? 'var(--sb-danger-soft-border)'
               : entro24h
-                ? 'rgba(245,158,11,.25)'
-                : 'rgba(255,255,255,.12)'),
+                ? 'var(--sb-warn-soft-border)'
+                : 'var(--sb-line)'),
         borderRadius: 20,
         padding: '2px 8px',
         fontSize: 11,
-        // `--c-danger`/`--c-warn` sono già theme-aware; lo stato "ok" era bianco
-        // fisso (invisibile sul tema chiaro), ora usa il token del testo secondario.
-        color: fmt.expired || urgente ? 'var(--c-danger, #f87171)' : entro24h ? 'var(--c-warn, #fbbf24)' : 'var(--sb-text-3, rgba(255,255,255,.62))',
+        color: fmt.expired || urgente ? 'var(--sb-danger-fg)' : entro24h ? 'var(--sb-warn-fg)' : 'var(--sb-text-3)',
         fontWeight: 700,
         marginTop: 4,
       }}

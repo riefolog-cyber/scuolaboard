@@ -23,23 +23,80 @@ import headerRaw from './Header.tsx?raw';
 import filterBarRaw from './FilterBar.tsx?raw';
 import commentsRaw from './carddetail/CommentsSection.tsx?raw';
 import partecipazioneRaw from './carddetail/PartecipazionePanel.tsx?raw';
+import proposalsRaw from './ProposalsPanel.tsx?raw';
+import studentiRaw from './StudentiPanel.tsx?raw';
+import loginRaw from './LoginScreen.tsx?raw';
+import aiPanelRaw from './carddetail/AIPanel.tsx?raw';
+import domandeLibereRaw from './carddetail/DomandeLiberePanel.tsx?raw';
+import cercaModalRaw from './modals/CercaModal.tsx?raw';
+import privacyModalRaw from './modals/PrivacyModal.tsx?raw';
+import guidaModalRaw from './modals/GuidaModal.tsx?raw';
+import ammModalRaw from './modals/AmmModal.tsx?raw';
+import nuovaCardModalRaw from './modals/NuovaCardModal.tsx?raw';
+import classeModalRaw from './modals/ClasseModal.tsx?raw';
+import profiloModalRaw from './modals/ProfiloModal.tsx?raw';
+import duplicaModalRaw from './modals/DuplicaModal.tsx?raw';
+import copiaAnnoModalRaw from './modals/CopiaAnnoModal.tsx?raw';
+import editAmmModalRaw from './modals/EditAmmModal.tsx?raw';
+import qrModalRaw from './modals/QRModal.tsx?raw';
+import allegatiPanelRaw from './modals/AllegatiPanel.tsx?raw';
+import opzioniSondaggioRaw from './modals/OpzioniSondaggio.tsx?raw';
+import quizBuilderRaw from './modals/QuizBuilder.tsx?raw';
+import printModalRaw from './modals/PrintModal.tsx?raw';
+import aiQuizGenModalRaw from './modals/AiQuizGenModal.tsx?raw';
+import wordCloudModalRaw from './modals/WordCloudModal.tsx?raw';
+import sommarioModalRaw from './SommarioModal.tsx?raw';
+import fabRaw from './FAB.tsx?raw';
+import quizPanelRaw from './carddetail/QuizPanel.tsx?raw';
+import allegatoHtmlPreviewRaw from './carddetail/AllegatoHtmlPreview.tsx?raw';
+import lightboxModalRaw from './modals/LightboxModal.tsx?raw';
+import modalShellRaw from './modals/ModalShell.tsx?raw';
+import scorciatoieModalRaw from './modals/ScorciatoieModal.tsx?raw';
+import appUtilsRaw from './app-utils.tsx?raw';
 
 var BIANCO_FISSO = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,/g;
 
+// Tutti i componenti principali migrati interamente ai token `--sb-*`:
+// il ratchet è a ZERO ovunque, così nessun colore bianco fisso può rientrare.
 var SOGLIE: Record<string, number> = {
-  'CardItem.tsx': 26,
-  'CardDetail.tsx': 19,
-  'CardGrid.tsx': 6,
-  // Nuova guardia, conteggio iniziale 16 già abbassato a 11 migrando i badge IA
-  // e un separatore ai token. Da continuare ad abbassare, mai alzare.
-  'AppLayout.tsx': 11,
-  // Nuova guardia su Header: 5 residui (menu a comparsa e select della preview
-  // vista studente), da migrare uno alla volta. Soglia già stretta.
-  'Header.tsx': 5,
-  'FilterBar.tsx': 4,
-  'CommentsSection.tsx': 13,
-  // Già migrato per intero: qui il ratchet è a zero, cioè non si torna indietro.
+  'CardItem.tsx': 0,
+  'CardDetail.tsx': 0,
+  'CardGrid.tsx': 0,
+  'AppLayout.tsx': 0,
+  'Header.tsx': 0,
+  'FilterBar.tsx': 0,
+  'CommentsSection.tsx': 0,
   'PartecipazionePanel.tsx': 0,
+  'ProposalsPanel.tsx': 0,
+  'StudentiPanel.tsx': 0,
+  'LoginScreen.tsx': 0,
+  'AIPanel.tsx': 0,
+  'DomandeLiberePanel.tsx': 0,
+  'modals/CercaModal.tsx': 0,
+  'modals/PrivacyModal.tsx': 0,
+  'modals/GuidaModal.tsx': 0,
+  'modals/AmmModal.tsx': 0,
+  'modals/NuovaCardModal.tsx': 0,
+  'modals/ClasseModal.tsx': 0,
+  'modals/ProfiloModal.tsx': 0,
+  'modals/DuplicaModal.tsx': 0,
+  'modals/CopiaAnnoModal.tsx': 0,
+  'modals/EditAmmModal.tsx': 0,
+  'modals/QRModal.tsx': 0,
+  'modals/AllegatiPanel.tsx': 0,
+  'modals/OpzioniSondaggio.tsx': 0,
+  'modals/QuizBuilder.tsx': 0,
+  'modals/PrintModal.tsx': 0,
+  'modals/AiQuizGenModal.tsx': 0,
+  'modals/WordCloudModal.tsx': 0,
+  'SommarioModal.tsx': 0,
+  'FAB.tsx': 0,
+  'carddetail/QuizPanel.tsx': 0,
+  'carddetail/AllegatoHtmlPreview.tsx': 0,
+  'modals/LightboxModal.tsx': 0,
+  'modals/ModalShell.tsx': 0,
+  'modals/ScorciatoieModal.tsx': 0,
+  'app-utils.tsx': 0,
 };
 
 var FILE: Record<string, string> = {
@@ -51,6 +108,36 @@ var FILE: Record<string, string> = {
   'FilterBar.tsx': filterBarRaw,
   'CommentsSection.tsx': commentsRaw,
   'PartecipazionePanel.tsx': partecipazioneRaw,
+  'ProposalsPanel.tsx': proposalsRaw,
+  'StudentiPanel.tsx': studentiRaw,
+  'LoginScreen.tsx': loginRaw,
+  'AIPanel.tsx': aiPanelRaw,
+  'DomandeLiberePanel.tsx': domandeLibereRaw,
+  'modals/CercaModal.tsx': cercaModalRaw,
+  'modals/PrivacyModal.tsx': privacyModalRaw,
+  'modals/GuidaModal.tsx': guidaModalRaw,
+  'modals/AmmModal.tsx': ammModalRaw,
+  'modals/NuovaCardModal.tsx': nuovaCardModalRaw,
+  'modals/ClasseModal.tsx': classeModalRaw,
+  'modals/ProfiloModal.tsx': profiloModalRaw,
+  'modals/DuplicaModal.tsx': duplicaModalRaw,
+  'modals/CopiaAnnoModal.tsx': copiaAnnoModalRaw,
+  'modals/EditAmmModal.tsx': editAmmModalRaw,
+  'modals/QRModal.tsx': qrModalRaw,
+  'modals/AllegatiPanel.tsx': allegatiPanelRaw,
+  'modals/OpzioniSondaggio.tsx': opzioniSondaggioRaw,
+  'modals/QuizBuilder.tsx': quizBuilderRaw,
+  'modals/PrintModal.tsx': printModalRaw,
+  'modals/AiQuizGenModal.tsx': aiQuizGenModalRaw,
+  'modals/WordCloudModal.tsx': wordCloudModalRaw,
+  'SommarioModal.tsx': sommarioModalRaw,
+  'FAB.tsx': fabRaw,
+  'carddetail/QuizPanel.tsx': quizPanelRaw,
+  'carddetail/AllegatoHtmlPreview.tsx': allegatoHtmlPreviewRaw,
+  'modals/LightboxModal.tsx': lightboxModalRaw,
+  'modals/ModalShell.tsx': modalShellRaw,
+  'modals/ScorciatoieModal.tsx': scorciatoieModalRaw,
+  'app-utils.tsx': appUtilsRaw,
 };
 
 describe('grafica · ratchet dei colori fissi', function () {

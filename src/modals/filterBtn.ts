@@ -1,16 +1,15 @@
-// filterBtn.ts  ·  helper stile pulsanti filtro (estratto da Modals.tsx)
+// filterBtn.ts  ·  helper stile pulsanti filtro (token theme-aware)
 function filterBtn(active: boolean) {
   return {
-    border: '1px solid ' + (active ? 'rgba(var(--c-primary-rgb),.55)' : 'rgba(255,255,255,.12)'),
-    borderRadius: 10,
-    background: active ? 'linear-gradient(135deg, rgba(var(--c-primary-rgb),.32), rgba(139,92,246,.22))' : 'rgba(255,255,255,.05)',
-    color: active ? '#e0e7ff' : 'rgba(255,255,255,.7)',
+    border: '1px solid ' + (active ? 'var(--sb-primary-soft-border)' : 'var(--sb-line-strong)'),
+    borderRadius: 999,
+    background: active ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+    color: active ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
     cursor: 'pointer',
     fontWeight: active ? 800 : 600,
     fontSize: 11,
-    padding: '5px 11px',
-    boxShadow: active ? '0 4px 14px rgba(var(--c-primary-rgb),.18)' : 'none',
-    transition: 'all .15s ease',
+    padding: '5px 12px',
+    transition: 'all var(--t-fast)',
   };
 }
 

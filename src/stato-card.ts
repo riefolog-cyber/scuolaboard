@@ -31,9 +31,9 @@ export function badgeStato(opts: {
       key: 'pin',
       label: '📌 FISSATA',
       title: 'Card fissata in cima',
-      bg: 'rgba(168,85,247,.25)',
+      bg: 'rgba(180,120,20,.25)',
       fg: 'var(--sb-pin-fg)',
-      bd: 'rgba(168,85,247,.4)',
+      bd: 'rgba(180,120,20,.4)',
     });
   }
   if (opts.nascosta && opts.isProf) {

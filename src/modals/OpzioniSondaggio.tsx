@@ -58,13 +58,13 @@ function OpzioniSondaggio(props: any) {
             });
           }}
           style={{
-            background: 'rgba(255,255,255,.04)',
-            border: '1px dashed rgba(255,255,255,.15)',
+            background: 'var(--sb-surface)',
+            border: '1px dashed var(--sb-line-strong)',
             borderRadius: 7,
             padding: '5px 12px',
             cursor: 'pointer',
             fontSize: 12,
-            color: 'rgba(255,255,255,.58)',
+            color: 'var(--sb-text-2)',
             width: '100%',
           }}
         >

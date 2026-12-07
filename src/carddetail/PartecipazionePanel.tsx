@@ -53,7 +53,7 @@ function PartecipazionePanel({ $, c }: any) {
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 70, textAlign: 'center' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#a5b4fc' }}>{totPart.length}</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--sb-primary-fg)' }}>{totPart.length}</div>
             <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>Partecipanti</div>
           </div>
           <div style={{ flex: 1, minWidth: 70, textAlign: 'center' }}>

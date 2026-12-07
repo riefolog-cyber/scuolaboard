@@ -1,4 +1,4 @@
-// LoginScreen.jsx · ScuolaBoard
+// LoginScreen.tsx · ScuolaBoard
 // Il pannello "Come accedere" riusa DOMINIO_SCUOLA da auth.ts (unica fonte
 // di verità per il filtro d'accesso): evita che copia e filtro divergano.
 import { DOMINIO_SCUOLA } from './auth.ts';
@@ -8,7 +8,7 @@ function LoginScreen__({ $ }: any) {
     <div
       style={{
         minHeight: '100vh',
-        background: 'linear-gradient(160deg,#12111a 0%,#161320 50%,#1a1528 100%)',
+        background: 'var(--sb-app-grad)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -17,218 +17,208 @@ function LoginScreen__({ $ }: any) {
         overflow: 'hidden',
       }}
     >
-      {
+      {/* Atmosfera radiale coerente con il tema e con l'accento attivo */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '-18%',
+          left: '-10%',
+          width: 480,
+          height: 480,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(var(--c-primary-rgb), .18) 0%, transparent 68%)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          bottom: '-18%',
+          right: '-8%',
+          width: 420,
+          height: 420,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(var(--c-primary-rgb), .12) 0%, transparent 68%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      <div
+        className="login-card"
+        style={{
+          background: 'var(--sb-dialog-bg)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
+          border: '1px solid var(--sb-line-strong)',
+          borderRadius: 26,
+          padding: '40px 34px 32px',
+          width: '100%',
+          maxWidth: 432,
+          textAlign: 'center',
+          boxShadow: 'var(--sb-card-shadow-hover)',
+          position: 'relative',
+        }}
+      >
         <div
           style={{
             position: 'absolute',
-            top: '-20%',
-            left: '-10%',
-            width: 500,
-            height: 500,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle,rgba(var(--c-primary-rgb),.18) 0%,transparent 70%)',
-            pointerEvents: 'none',
+            top: 0,
+            left: 36,
+            right: 36,
+            height: 3,
+            borderRadius: '0 0 999px 999px',
+            background: 'var(--sb-accent-grad)',
           }}
         />
-      }
-      {
-        <div
+
+        <div style={{ marginBottom: 24 }}>
+          <div
+            style={{
+              width: 68,
+              height: 68,
+              margin: '0 auto 14px',
+              borderRadius: 20,
+              background: 'var(--sb-primary-soft-bg)',
+              border: '1px solid var(--sb-primary-soft-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 36,
+              boxShadow: '0 10px 26px var(--sb-accent-glow)',
+            }}
+          >
+            🎓
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 6 }}>
+            <span style={{ fontWeight: 900, fontSize: 27, color: 'var(--sb-text-1)', letterSpacing: 2 }}>SCUOLA</span>
+            <span
+              style={{
+                fontWeight: 900,
+                fontSize: 27,
+                background: 'var(--sb-accent-grad)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                letterSpacing: 2,
+              }}
+            >
+              BOARD
+            </span>
+          </div>
+          <p style={{ margin: 0, color: 'var(--sb-text-3)', fontSize: 13.5, fontWeight: 500 }}>
+            Bacheca digitale interattiva con AI
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 26, flexWrap: 'wrap' }}>
+          {['🤖 AI integrata', '🗳️ Sondaggi', '🧩 Quiz', '💬 Commenti'].map(function (label, i) {
+            return (
+              <span
+                key={i}
+                style={{
+                  background: 'var(--sb-primary-soft-bg)',
+                  border: '1px solid var(--sb-primary-soft-border)',
+                  borderRadius: 999,
+                  padding: '4px 11px',
+                  fontSize: 11,
+                  color: 'var(--sb-primary-fg)',
+                  fontWeight: 700,
+                }}
+              >
+                {label}
+              </span>
+            );
+          })}
+        </div>
+
+        <button
+          className="login-google-btn"
+          onClick={$.loginGoogle}
           style={{
-            position: 'absolute',
-            bottom: '-15%',
-            right: '-5%',
-            width: 400,
-            height: 400,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle,rgba(139,92,246,.14) 0%,transparent 70%)',
-            pointerEvents: 'none',
-          }}
-        />
-      }
-      {
-        <div
-          style={{
-            position: 'absolute',
-            top: '30%',
-            right: '15%',
-            width: 200,
-            height: 200,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle,rgba(34,197,94,.08) 0%,transparent 70%)',
-            pointerEvents: 'none',
-          }}
-        />
-      }
-      {
-        <div
-          className="login-card"
-          style={{
-            background: 'linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04))',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
-            border: '1px solid rgba(255,255,255,.14)',
-            borderRadius: 30,
-            padding: '42px 36px',
+            padding: '13px 20px',
+            background: '#ffffff',
+            border: '1px solid rgba(15, 23, 42, .14)',
+            borderRadius: 14,
+            cursor: 'pointer',
+            fontSize: 15,
+            fontWeight: 800,
+            color: '#0f172a',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 10,
             width: '100%',
-            maxWidth: 430,
-            textAlign: 'center',
-            boxShadow: '0 36px 90px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.04) inset',
-            position: 'relative',
+            boxShadow: '0 8px 22px rgba(15, 23, 42, .16)',
+            transition: 'transform var(--t-fast), box-shadow var(--t-fast)',
           }}
         >
-          {
-            <div style={{ marginBottom: 24 }}>
-              {
-                <div style={{ fontSize: 52, marginBottom: 12, filter: 'drop-shadow(0 0 20px rgba(var(--c-primary-rgb),.5))' }}>
-                  🎓
-                </div>
-              }
-              {
-                <div
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0, marginBottom: 6 }}
-                >
-                  {<span style={{ fontWeight: 900, fontSize: 28, color: '#fff', letterSpacing: 2 }}>SCUOLA</span>}
-                  {
-                    <span
-                      style={{
-                        fontWeight: 900,
-                        fontSize: 28,
-                        background: 'linear-gradient(135deg,var(--c-primary, #6366f1),#a855f7)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        letterSpacing: 2,
-                      }}
-                    >
-                      BOARD
-                    </span>
-                  }
-                </div>
-              }
-              {
-                <p style={{ margin: 0, color: 'rgba(255,255,255,.45)', fontSize: 13, letterSpacing: 0.5 }}>
-                  Bacheca digitale interattiva con AI
-                </p>
-              }
-            </div>
-          }
-          {
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 28, flexWrap: 'wrap' }}>
-              {['🤖 AI integrata', '🗳️ Sondaggi', '🧩 Quiz', '💬 Commenti'].map(function (label, i) {
-                return (
-                  <span
-                    key={i}
-                    style={{
-                      background: 'rgba(var(--c-primary-rgb),.12)',
-                      border: '1px solid rgba(var(--c-primary-rgb),.2)',
-                      borderRadius: 20,
-                      padding: '3px 10px',
-                      fontSize: 11,
-                      color: 'rgba(255,255,255,.6)',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {label}
-                  </span>
-                );
-              })}
-            </div>
-          }
-          {
-            <button
-              className="login-google-btn"
-              onClick={$.loginGoogle}
-              style={{
-                padding: '14px 20px',
-                background: '#fff',
-                border: 'none',
-                borderRadius: 14,
-                cursor: 'pointer',
-                fontSize: 15,
-                fontWeight: 800,
-                color: '#0f172a',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                width: '100%',
-                boxShadow: '0 10px 28px rgba(0,0,0,.28), 0 0 0 1px rgba(15,23,42,.04) inset',
-                transition: 'transform .16s ease, box-shadow .16s ease, filter .16s ease',
-              }}
-            >
-              {
-                <img
-                  src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                  width={20}
-                  height={20}
-                  alt=""
-                />
-              }
-              Accedi con Google
-            </button>
-          }
-          {$.authErr && (
-            <div
-              role="alert"
-              style={{
-                marginTop: 16,
-                background: 'rgba(239,68,68,.14)',
-                border: '1px solid rgba(248,113,113,.45)',
-                borderRadius: 14,
-                padding: '12px 14px',
-                color: '#fecaca',
-                fontSize: 13,
-                fontWeight: 600,
-                lineHeight: 1.55,
-                textAlign: 'left',
-              }}
-            >
-              {'⚠️ ' + $.authErr}
-            </div>
-          )}
-          {
-            <div
-              style={{
-                marginTop: 16,
-                background: 'rgba(var(--c-primary-rgb),.08)',
-                border: '1px solid rgba(var(--c-primary-rgb),.18)',
-                borderRadius: 14,
-                padding: '12px 14px',
-                textAlign: 'left',
-                fontSize: 12,
-                color: 'rgba(255,255,255,.65)',
-                lineHeight: 1.6,
-              }}
-            >
-              <div style={{ fontWeight: 700, color: 'rgba(255,255,255,.85)', marginBottom: 4 }}>
-                💡 Come accedere
-              </div>
-              <div>
-                Accedi solo con il tuo account scuola {DOMINIO_SCUOLA} oppure con l'account
-                autorizzato dal docente.
-              </div>
-              <div style={{ marginTop: 6 }}>
-                Il popup non si apre? Disattiva le estensioni che bloccano i popup e riprova,
-                oppure cambia rete.
-              </div>
-            </div>
-          }
-          {
-            <div
-              style={{
-                marginTop: 16,
-                color: 'rgba(255,255,255,.40)',
-                fontSize: 11,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 5,
-              }}
-            >
-              🔒 Accesso sicuro tramite Google
-            </div>
-          }
+          <img
+            src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+            width={20}
+            height={20}
+            alt=""
+          />
+          Accedi con Google
+        </button>
+
+        {$.authErr && (
+          <div
+            role="alert"
+            style={{
+              marginTop: 16,
+              background: 'var(--sb-danger-soft-bg)',
+              border: '1px solid var(--sb-danger-soft-border)',
+              borderRadius: 14,
+              padding: '12px 14px',
+              color: 'var(--sb-danger-fg)',
+              fontSize: 13,
+              fontWeight: 600,
+              lineHeight: 1.55,
+              textAlign: 'left',
+            }}
+          >
+            {'⚠️ ' + $.authErr}
+          </div>
+        )}
+
+        <div
+          style={{
+            marginTop: 18,
+            background: 'var(--sb-bubble)',
+            border: '1px solid var(--sb-line)',
+            borderRadius: 14,
+            padding: '13px 15px',
+            textAlign: 'left',
+            fontSize: 12,
+            color: 'var(--sb-text-2)',
+            lineHeight: 1.6,
+          }}
+        >
+          <div style={{ fontWeight: 800, color: 'var(--sb-text-1)', marginBottom: 4 }}>💡 Come accedere</div>
+          <div>
+            Accedi solo con il tuo account scuola {DOMINIO_SCUOLA} oppure con l'account autorizzato dal docente.
+          </div>
+          <div style={{ marginTop: 6, color: 'var(--sb-text-3)' }}>
+            Il popup non si apre? Disattiva le estensioni che bloccano i popup e riprova, oppure cambia rete.
+          </div>
         </div>
-      }
+
+        <div
+          style={{
+            marginTop: 16,
+            color: 'var(--sb-text-3)',
+            fontSize: 11,
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 5,
+          }}
+        >
+          🔒 Accesso sicuro tramite Google
+        </div>
+      </div>
     </div>
   );
 }

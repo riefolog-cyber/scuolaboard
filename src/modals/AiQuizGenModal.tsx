@@ -1,5 +1,4 @@
 // AiQuizGenModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
-import { Fragment } from 'react';
 import { S as SGlobal } from '../app-utils.tsx';
 
 function AiQuizGenModal(props: any) {
@@ -28,7 +27,9 @@ function AiQuizGenModal(props: any) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,.88)',
+        background: 'var(--sb-overlay-bg)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         zIndex: 700,
         display: 'flex',
         alignItems: 'flex-end',
@@ -47,15 +48,16 @@ function AiQuizGenModal(props: any) {
           aria-modal="true"
           aria-label="Genera quiz con AI"
           style={{
-            background: '#0f172a',
+            background: 'var(--sb-dialog-bg)',
             borderRadius: '20px 20px 0 0',
             padding: 24,
             width: '100%',
             maxWidth: 580,
             maxHeight: '92vh',
             overflowY: 'auto',
-            border: '1px solid rgba(var(--c-primary-rgb),.3)',
+            border: '1px solid var(--sb-line-strong)',
             borderBottom: 'none',
+            boxShadow: 'var(--sb-panel-shadow)',
           }}
           onClick={function (e: any) {
             e.stopPropagation();
@@ -66,7 +68,7 @@ function AiQuizGenModal(props: any) {
               style={{
                 width: 32,
                 height: 3,
-                background: 'rgba(255,255,255,.15)',
+                background: 'var(--sb-line-strong)',
                 borderRadius: 4,
                 margin: '0 auto 16px',
               }}
@@ -80,7 +82,7 @@ function AiQuizGenModal(props: any) {
                     width: 38,
                     height: 38,
                     borderRadius: 10,
-                    background: 'linear-gradient(135deg,var(--c-primary, #6366f1),#8b5cf6)',
+                    background: 'var(--sb-accent-grad)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -93,9 +95,9 @@ function AiQuizGenModal(props: any) {
               }
               {
                 <div>
-                  {<div style={{ fontWeight: 800, color: '#f1f5f9', fontSize: 15 }}>Genera Quiz con AI</div>}
+                  {<div style={{ fontWeight: 800, color: 'var(--sb-text-1)', fontSize: 15 }}>Genera Quiz con AI</div>}
                   {
-                    <div style={{ color: 'rgba(255,255,255,.58)', fontSize: 11 }}>
+                    <div style={{ color: 'var(--sb-text-3)', fontSize: 11 }}>
                       {aqg.anteprima
                         ? 'Anteprima — modifica o rigenera'
                         : 'Incolla un testo, scegli il tipo e il numero di domande'}
@@ -113,7 +115,7 @@ function AiQuizGenModal(props: any) {
                     marginLeft: 'auto',
                     background: 'none',
                     border: 'none',
-                    color: 'rgba(255,255,255,.45)',
+                    color: 'var(--sb-text-3)',
                     fontSize: 20,
                     cursor: 'pointer',
                     flexShrink: 0,
@@ -172,10 +174,10 @@ function AiQuizGenModal(props: any) {
                                 }}
                                 style={{
                                   padding: '7px 8px',
-                                  border: '1px solid ' + (sel ? 'var(--c-primary, #6366f1)' : 'rgba(255,255,255,.1)'),
+                                  border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
                                   borderRadius: 8,
-                                  background: sel ? 'rgba(var(--c-primary-rgb),.25)' : 'rgba(255,255,255,.04)',
-                                  color: sel ? '#c4b5fd' : 'rgba(255,255,255,.65)',
+                                  background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                                  color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                                   fontSize: 11,
                                   fontWeight: sel ? 800 : 500,
                                   cursor: 'pointer',
@@ -214,13 +216,13 @@ function AiQuizGenModal(props: any) {
                             textAlign: 'center',
                             padding: '10px 8px',
                             height: 72,
-                            color: '#c4b5fd',
+                            color: 'var(--sb-primary-fg)',
                           })}
                         />
                       }
                       {
                         <div
-                          style={{ fontSize: 11, color: 'rgba(255,255,255,.40)', textAlign: 'center', marginTop: 3 }}
+                          style={{ fontSize: 11, color: 'var(--sb-text-3)', textAlign: 'center', marginTop: 3 }}
                         >
                           min 1 — max 10
                         </div>
@@ -254,9 +256,9 @@ function AiQuizGenModal(props: any) {
                       style={{
                         flex: 1,
                         padding: 11,
-                        background: 'rgba(255,255,255,.07)',
-                        color: 'rgba(255,255,255,.65)',
-                        border: 'none',
+                        background: 'var(--sb-btn-soft-bg)',
+                        color: 'var(--sb-text-2)',
+                        border: '1px solid var(--sb-btn-soft-border)',
                         borderRadius: 11,
                         fontSize: 13,
                         fontWeight: 700,
@@ -275,9 +277,9 @@ function AiQuizGenModal(props: any) {
                         padding: 11,
                         background:
                           aqg.loading || !aqg.testo.trim()
-                            ? 'rgba(255,255,255,.08)'
-                            : 'linear-gradient(135deg,var(--c-primary, #6366f1),#8b5cf6)',
-                        color: aqg.loading || !aqg.testo.trim() ? 'rgba(255,255,255,.40)' : '#fff',
+                            ? 'var(--sb-btn-soft-bg)'
+                            : 'var(--sb-accent-grad)',
+                        color: aqg.loading || !aqg.testo.trim() ? 'var(--sb-text-3)' : '#fff',
                         border: 'none',
                         borderRadius: 11,
                         fontSize: 14,
@@ -308,13 +310,13 @@ function AiQuizGenModal(props: any) {
               {
                 <div
                   style={{
-                    background: 'rgba(34,197,94,.08)',
-                    border: '1px solid rgba(34,197,94,.2)',
+                    background: 'var(--sb-success-soft-bg)',
+                    border: '1px solid var(--sb-success-soft-border)',
                     borderRadius: 9,
                     padding: '8px 12px',
                     marginBottom: 14,
                     fontSize: 12,
-                    color: 'var(--c-success, #4ade80)',
+                    color: 'var(--sb-success-fg)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
@@ -328,13 +330,13 @@ function AiQuizGenModal(props: any) {
                 <div
                   role="status"
                   style={{
-                    background: 'rgba(245,158,11,.1)',
-                    border: '1px solid rgba(245,158,11,.35)',
+                    background: 'var(--sb-warn-soft-bg)',
+                    border: '1px solid var(--sb-warn-soft-border)',
                     borderRadius: 9,
                     padding: '8px 12px',
                     marginBottom: 12,
                     fontSize: 12,
-                    color: '#fbbf24',
+                    color: 'var(--sb-warn-fg)',
                   }}
                 >
                   {'⚠️ ' +
@@ -357,8 +359,8 @@ function AiQuizGenModal(props: any) {
                   <div
                     key={i}
                     style={{
-                      background: 'rgba(255,255,255,.04)',
-                      border: '1px solid rgba(var(--c-primary-rgb),.2)',
+                      background: 'var(--sb-surface)',
+                      border: '1px solid var(--sb-line)',
                       borderRadius: 11,
                       padding: '11px 13px',
                       marginBottom: 8,
@@ -410,13 +412,13 @@ function AiQuizGenModal(props: any) {
                             disabled={isRegen || aqg.regenIdx !== null}
                             title="Rigenera questa domanda"
                             style={{
-                              background: 'rgba(var(--c-primary-rgb),.15)',
-                              border: '1px solid rgba(var(--c-primary-rgb),.3)',
+                              background: 'var(--sb-primary-soft-bg)',
+                              border: '1px solid var(--sb-primary-soft-border)',
                               borderRadius: 7,
                               padding: '3px 8px',
                               cursor: isRegen || aqg.regenIdx !== null ? 'not-allowed' : 'pointer',
                               fontSize: 11,
-                              color: '#a5b4fc',
+                              color: 'var(--sb-primary-fg)',
                               fontWeight: 700,
                             }}
                           >
@@ -429,7 +431,7 @@ function AiQuizGenModal(props: any) {
                       <div
                         style={{
                           fontSize: 13,
-                          color: 'rgba(255,255,255,.9)',
+                          color: 'var(--sb-text-1)',
                           lineHeight: 1.6,
                           marginBottom: d.tipo !== 'aperta' ? 8 : 0,
                           fontWeight: 600,
@@ -449,10 +451,10 @@ function AiQuizGenModal(props: any) {
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 7,
-                                background: isCorr ? 'rgba(34,197,94,.1)' : 'rgba(255,255,255,.03)',
+                                background: isCorr ? 'var(--sb-success-soft-bg)' : 'var(--sb-surface-2)',
                                 borderRadius: 7,
                                 padding: '5px 9px',
-                                border: '1px solid ' + (isCorr ? 'rgba(34,197,94,.3)' : 'rgba(255,255,255,.07)'),
+                                border: '1px solid ' + (isCorr ? 'var(--sb-success-soft-border)' : 'var(--sb-line)'),
                               }}
                             >
                               {
@@ -461,19 +463,19 @@ function AiQuizGenModal(props: any) {
                                     width: 16,
                                     height: 16,
                                     borderRadius: '50%',
-                                    border: '2px solid ' + (isCorr ? '#22c55e' : 'rgba(255,255,255,.2)'),
-                                    background: isCorr ? '#22c55e' : 'transparent',
+                                    border: '2px solid ' + (isCorr ? 'var(--sb-success-fg)' : 'var(--sb-line-strong)'),
+                                    background: isCorr ? 'var(--sb-success-fg)' : 'transparent',
                                     flexShrink: 0,
                                   }}
                                 />
                               }
                               {
-                                <span style={{ fontSize: 12, color: isCorr ? 'var(--c-success, #4ade80)' : 'rgba(255,255,255,.65)' }}>
+                                <span style={{ fontSize: 12, color: isCorr ? 'var(--sb-success-fg)' : 'var(--sb-text-2)' }}>
                                   {op}
                                 </span>
                               }
                               {isCorr && (
-                                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--c-success, #4ade80)', fontWeight: 700 }}>
+                                <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--sb-success-fg)', fontWeight: 700 }}>
                                   ✓ corretta
                                 </span>
                               )}
@@ -493,9 +495,9 @@ function AiQuizGenModal(props: any) {
                                 flex: 1,
                                 padding: '6px 10px',
                                 borderRadius: 8,
-                                border: '1px solid ' + (isCorr ? 'rgba(34,197,94,.4)' : 'rgba(255,255,255,.1)'),
-                                background: isCorr ? 'rgba(34,197,94,.1)' : 'rgba(255,255,255,.03)',
-                                color: isCorr ? 'var(--c-success, #4ade80)' : 'rgba(255,255,255,.58)',
+                                border: '1px solid ' + (isCorr ? 'var(--sb-success-soft-border)' : 'var(--sb-line)'),
+                                background: isCorr ? 'var(--sb-success-soft-bg)' : 'var(--sb-surface-2)',
+                                color: isCorr ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
                                 fontSize: 12,
                                 fontWeight: isCorr ? 800 : 400,
                                 textAlign: 'center',
@@ -508,7 +510,7 @@ function AiQuizGenModal(props: any) {
                       </div>
                     )}
                     {d.tipo === 'aperta' && (
-                      <div style={{ fontSize: 11, color: 'rgba(255,255,255,.52)', fontStyle: 'italic' }}>
+                      <div style={{ fontSize: 11, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
                         ✨ Risposta libera — valutata dall'AI al momento della correzione
                       </div>
                     )}
@@ -522,7 +524,7 @@ function AiQuizGenModal(props: any) {
                     gap: 8,
                     marginTop: 6,
                     paddingTop: 14,
-                    borderTop: '1px solid rgba(255,255,255,.07)',
+                    borderTop: '1px solid var(--sb-line)',
                   }}
                 >
                   {
@@ -533,9 +535,9 @@ function AiQuizGenModal(props: any) {
                       style={{
                         flex: 1,
                         padding: 11,
-                        background: 'rgba(255,255,255,.07)',
-                        color: 'rgba(255,255,255,.65)',
-                        border: 'none',
+                        background: 'var(--sb-btn-soft-bg)',
+                        color: 'var(--sb-text-2)',
+                        border: '1px solid var(--sb-btn-soft-border)',
                         borderRadius: 11,
                         fontSize: 12,
                         fontWeight: 700,
@@ -552,8 +554,8 @@ function AiQuizGenModal(props: any) {
                       style={{
                         flex: 2,
                         padding: 11,
-                        background: bloccato ? 'rgba(255,255,255,.08)' : 'linear-gradient(135deg,#22c55e,#16a34a)',
-                        color: bloccato ? 'rgba(255,255,255,.40)' : '#fff',
+                        background: bloccato ? 'var(--sb-btn-soft-bg)' : 'linear-gradient(135deg,#22c55e,#16a34a)',
+                        color: bloccato ? 'var(--sb-text-3)' : '#fff',
                         border: 'none',
                         borderRadius: 11,
                         fontSize: 14,

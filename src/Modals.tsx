@@ -65,6 +65,9 @@ var LazyTimerModal = lazy(function () {
 var LazyPrintModal = lazy(function () {
   return import('./modals/PrintModal.tsx');
 });
+var LazyScorciatoieModal = lazy(function () {
+  return import('./modals/ScorciatoieModal.tsx');
+});
 
 // ── AGGREGATOR: renders all modals ──
 // Merge del FormContext (split di UIContext): le modali ricevono anche lo
@@ -140,6 +143,11 @@ function Modals({ $ }: any) {
         {$.showCerca && (
           <Suspense fallback={null}>
             <LazyCercaModal {...all} />
+          </Suspense>
+        )}
+        {$.showScorciatoie && (
+          <Suspense fallback={null}>
+            <LazyScorciatoieModal {...all} />
           </Suspense>
         )}
       </Fragment>

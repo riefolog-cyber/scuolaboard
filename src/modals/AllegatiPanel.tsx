@@ -30,7 +30,7 @@ function AllegatiPanel(props: any) {
     <div style={{ marginBottom: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
         <label className="u-label">📎 ALLEGATI</label>
-        <span style={{ fontSize: 11, color: 'rgba(255,255,255,.40)', fontWeight: 700 }}>
+        <span style={{ fontSize: 11, color: 'var(--sb-text-3)', fontWeight: 700 }}>
           {allegati.length
             ? allegati.length + ' file · ' + kb + ' KB · max ' + MAX_ALLEGATO_KB + 'KB per file'
             : 'Max ' + MAX_ALLEGATO_KB + 'KB per file'}
@@ -41,13 +41,13 @@ function AllegatiPanel(props: any) {
           display: 'flex',
           alignItems: 'center',
           gap: 6,
-          background: 'rgba(255,255,255,.04)',
-          border: '1px dashed rgba(255,255,255,.1)',
+          background: 'var(--sb-surface)',
+          border: '1px dashed var(--sb-line-strong)',
           borderRadius: 8,
           padding: '6px 10px',
           cursor: 'pointer',
           fontSize: 11,
-          color: 'rgba(255,255,255,.52)',
+          color: 'var(--sb-text-2)',
         }}
       >
         📄{allegatiUploading ? 'Caricamento…' : '+ Aggiungi file'}
@@ -72,8 +72,8 @@ function AllegatiPanel(props: any) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  background: 'rgba(255,255,255,.03)',
-                  border: '1px solid rgba(255,255,255,.08)',
+                  background: 'var(--sb-surface)',
+                  border: '1px solid var(--sb-line)',
                   borderRadius: 8,
                   padding: '6px 10px',
                 }}
@@ -83,7 +83,7 @@ function AllegatiPanel(props: any) {
                   <div
                     style={{
                       fontSize: 12,
-                      color: '#f1f5f9',
+                      color: 'var(--sb-text-1)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -91,7 +91,7 @@ function AllegatiPanel(props: any) {
                   >
                     {a.name || a.nome}
                   </div>
-                  <div style={{ fontSize: 10, color: 'rgba(255,255,255,.45)' }}>
+                  <div style={{ fontSize: 10, color: 'var(--sb-text-3)' }}>
                     {Math.round((a.size || 0) / 1024) + ' KB'}
                   </div>
                 </div>
@@ -101,8 +101,8 @@ function AllegatiPanel(props: any) {
                     handleRimuoviAllegato(a.id);
                   }}
                   style={{
-                    background: 'rgba(239,68,68,.2)',
-                    color: 'var(--c-danger, #f87171)',
+                    background: 'var(--sb-danger-soft-bg)',
+                    color: 'var(--sb-danger-fg)',
                     border: 'none',
                     borderRadius: 6,
                     width: 24,

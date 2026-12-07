@@ -266,11 +266,11 @@ export var S = {
   input: {
     width: '100%',
     padding: '8px 10px',
-    border: '1px solid rgba(255,255,255,.15)',
+    border: '1px solid var(--sb-input-border)',
     borderRadius: 8,
     fontSize: 13,
-    background: 'rgba(255,255,255,.08)',
-    color: '#f1f5f9',
+    background: 'var(--sb-input-bg)',
+    color: 'var(--sb-text-1)',
   },
 };
 
@@ -348,7 +348,7 @@ export function renderLinks(card: any, setShowCard: any) {
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: 'rgba(255,255,255,.5)',
+                  color: 'var(--sb-text-3)',
                   fontSize: 16,
                   padding: 0,
                   width: 20,
@@ -373,7 +373,7 @@ export function renderLinks(card: any, setShowCard: any) {
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  color: 'rgba(255,255,255,.5)',
+                  color: 'var(--sb-text-3)',
                   fontSize: 16,
                   padding: 0,
                   width: 20,
@@ -402,8 +402,8 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
   return (
     <div
       style={{
-        background: 'rgba(var(--c-primary-rgb),.07)',
-        border: '1px solid rgba(var(--c-primary-rgb),.2)',
+        background: 'var(--sb-primary-soft-bg)',
+        border: '1px solid var(--sb-primary-soft-border)',
         borderRadius: 10,
         padding: '12px 14px',
         marginBottom: 8,
@@ -411,7 +411,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
     >
       {/* Intestazione domanda */}
       <div
-        style={{ fontSize: 11, fontWeight: 800, color: 'rgba(255,255,255,.58)', marginBottom: 6, letterSpacing: 0.5 }}
+        style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-text-2)', marginBottom: 6, letterSpacing: 0.5 }}
       >
         {'D' + (di + 1) + ': ' + d.testo}
       </div>
@@ -420,9 +420,9 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
         <div
           style={{
             fontSize: 12,
-            color: 'rgba(255,255,255,.65)',
+            color: 'var(--sb-text-2)',
             fontStyle: 'italic',
-            background: 'rgba(255,255,255,.04)',
+            background: 'var(--sb-surface-2)',
             borderRadius: 7,
             padding: '7px 10px',
             marginBottom: 10,
@@ -432,14 +432,14 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
           {'"' + risposta + '"'}
         </div>
       ) : (
-        <div style={{ fontSize: 11, color: 'rgba(255,255,255,.40)', marginBottom: 10 }}>(nessuna risposta fornita)</div>
+        <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginBottom: 10 }}>(nessuna risposta fornita)</div>
       )}
       {/* Voto sintetico */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
         <span style={{ fontSize: 22 }}>{icona}</span>
         <div>
           <div style={{ fontWeight: 800, fontSize: 13, color: colore }}>{etichetta}</div>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,.52)' }}>
+          <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
             {'Punteggio: ' + Math.round(s.voto * 100) + '/100'}
           </div>
         </div>
@@ -451,7 +451,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
             style={{
               fontSize: 11,
               fontWeight: 800,
-              color: 'var(--c-success, #4ade80)',
+              color: 'var(--sb-success-fg)',
               letterSpacing: 0.5,
               marginBottom: 4,
               display: 'flex',
@@ -465,12 +465,12 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
           <div
             style={{
               fontSize: 12,
-              color: 'rgba(255,255,255,.8)',
+              color: 'var(--sb-text-1)',
               lineHeight: 1.7,
-              background: 'rgba(34,197,94,.06)',
+              background: 'var(--sb-success-soft-bg)',
               borderRadius: 7,
               padding: '7px 10px',
-              borderLeft: '3px solid rgba(34,197,94,.4)',
+              borderLeft: '3px solid var(--sb-success-soft-border)',
             }}
           >
             {s.punti_forza}
@@ -484,7 +484,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
             style={{
               fontSize: 11,
               fontWeight: 800,
-              color: 'var(--c-danger, #f87171)',
+              color: 'var(--sb-danger-fg)',
               letterSpacing: 0.5,
               marginBottom: 4,
               display: 'flex',
@@ -498,12 +498,12 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
           <div
             style={{
               fontSize: 12,
-              color: 'rgba(255,255,255,.8)',
+              color: 'var(--sb-text-1)',
               lineHeight: 1.7,
-              background: 'rgba(239,68,68,.06)',
+              background: 'var(--sb-danger-soft-bg)',
               borderRadius: 7,
               padding: '7px 10px',
-              borderLeft: '3px solid rgba(239,68,68,.4)',
+              borderLeft: '3px solid var(--sb-danger-soft-border)',
             }}
           >
             {s.lacune}
@@ -517,7 +517,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
             style={{
               fontSize: 11,
               fontWeight: 800,
-              color: 'var(--c-warn, #fbbf24)',
+              color: 'var(--sb-warn-fg)',
               letterSpacing: 0.5,
               marginBottom: 4,
               display: 'flex',
@@ -531,12 +531,12 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
           <div
             style={{
               fontSize: 12,
-              color: 'rgba(255,255,255,.8)',
+              color: 'var(--sb-text-1)',
               lineHeight: 1.7,
-              background: 'rgba(245,158,11,.06)',
+              background: 'var(--sb-warn-soft-bg)',
               borderRadius: 7,
               padding: '7px 10px',
-              borderLeft: '3px solid rgba(245,158,11,.4)',
+              borderLeft: '3px solid var(--sb-warn-soft-border)',
               fontStyle: 'italic',
             }}
           >
@@ -577,8 +577,8 @@ export var ErrorBoundary = (function () {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: '#1a1a2e',
-            color: '#f1f5f9',
+            background: 'var(--c-bg)',
+            color: 'var(--sb-text-1)',
             fontFamily: 'Inter,sans-serif',
             gap: 16,
             padding: 32,
@@ -596,7 +596,7 @@ export var ErrorBoundary = (function () {
             style={{
               marginTop: 8,
               padding: '10px 24px',
-              background: 'var(--c-primary, #6366f1)',
+              background: 'var(--sb-accent-solid)',
               border: 'none',
               borderRadius: 10,
               color: 'white',

@@ -1,28 +1,24 @@
-// DomandeLiberePanel.tsx · ScuolaBoard · pannello estratto da CardDetail
-import { Fragment } from 'react';
+// DomandeLiberePanel.tsx · ScuolaBoard · domande libere all'AI (token theme-aware)
 import { isDomandaPubblicata } from '../app-provider-helpers.ts';
 
 function DomandeLiberePanel({ $, c }: any) {
-  // Vista studente (anche anteprima prof con "simula studente"): SOLA LETTURA
-  // delle risposte PUBBLICATE dal docente (c.aiDomandePubbliche). Niente input,
-  // niente bottoni, nessuna chiamata AI: lo studente non usa mai l'AI.
   var vistaStudente = !$.isProf || $.simulaSt;
   var pubblicate = (c && Array.isArray(c.aiDomandePubbliche) ? c.aiDomandePubbliche : []).filter(function (dq: any) {
     return dq && (dq.q || dq.risposta);
   });
   return (
-    <Fragment>
+    <>
       {vistaStudente && pubblicate.length > 0 && (
         <div
           style={{
             marginBottom: 14,
-            background: 'rgba(var(--c-primary-rgb),.06)',
-            border: '1px solid rgba(var(--c-primary-rgb),.2)',
-            borderRadius: 10,
-            padding: 12,
+            background: 'var(--sb-bubble)',
+            border: '1px solid var(--sb-primary-soft-border)',
+            borderRadius: 12,
+            padding: 13,
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 800, color: 'rgba(255,255,255,.45)', letterSpacing: 1, marginBottom: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.9, marginBottom: 8 }}>
             {"💬 DOMANDE ALL'AI · scelte dal docente (" + pubblicate.length + ')'}
           </div>
           {pubblicate.map(function (dq: any) {
@@ -30,38 +26,41 @@ function DomandeLiberePanel({ $, c }: any) {
               <div
                 key={dq.id}
                 style={{
-                  background: 'rgba(var(--c-primary-rgb),.08)',
-                  border: '1px solid rgba(var(--c-primary-rgb),.15)',
-                  borderRadius: 8,
-                  padding: '8px 12px',
+                  background: 'var(--sb-surface)',
+                  border: '1px solid var(--sb-line)',
+                  borderRadius: 10,
+                  padding: '9px 12px',
                   marginBottom: 6,
                 }}
               >
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#a5b4fc', marginBottom: 4 }}>❓ {dq.q}</div>
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,.75)', lineHeight: 1.5 }}>{dq.risposta}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--sb-primary-fg)', marginBottom: 4 }}>
+                  ❓ {dq.q}
+                </div>
+                <div style={{ fontSize: 12.5, color: 'var(--sb-text-2)', lineHeight: 1.55 }}>{dq.risposta}</div>
               </div>
             );
           })}
           <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,.35)' }}>🤖</span>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,.35)', fontStyle: 'italic' }}>
+            <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>🤖</span>
+            <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
               Risposte generate con IA e pubblicate dal docente
             </span>
           </div>
         </div>
       )}
+
       {$.isProf && !$.simulaSt && $.cardQOpen[String(c.id)] && (
         <div
           style={{
             marginBottom: 14,
-            background: 'rgba(var(--c-primary-rgb),.06)',
-            border: '1px solid rgba(var(--c-primary-rgb),.2)',
-            borderRadius: 10,
-            padding: 12,
+            background: 'var(--sb-bubble)',
+            border: '1px solid var(--sb-primary-soft-border)',
+            borderRadius: 12,
+            padding: 13,
           }}
         >
           <textarea
-            id="cm-textarea"
+            id="ai-q-textarea"
             value={$.cardQ}
             onInput={function (e: any) {
               $.setCardQ(e.target.value);
@@ -70,12 +69,12 @@ function DomandeLiberePanel({ $, c }: any) {
             placeholder="Fai una domanda all'AI su questa lezione…"
             style={{
               width: '100%',
-              padding: '8px 10px',
-              background: 'rgba(0,0,0,.3)',
-              border: '1px solid rgba(255,255,255,.15)',
-              borderRadius: 8,
-              fontSize: 12,
-              color: '#f1f5f9',
+              padding: '9px 11px',
+              background: 'var(--sb-input-bg)',
+              border: '1px solid var(--sb-input-border)',
+              borderRadius: 10,
+              fontSize: 12.5,
+              color: 'var(--sb-text-1)',
               resize: 'vertical',
               marginBottom: 8,
             }}
@@ -87,10 +86,10 @@ function DomandeLiberePanel({ $, c }: any) {
               }}
               disabled={$.cardQLoad || !$.cardQ.trim()}
               style={{
-                padding: '6px 14px',
-                background: 'linear-gradient(135deg,var(--c-primary, #6366f1),#a855f7)',
+                padding: '7px 14px',
+                background: 'var(--sb-accent-grad)',
                 border: 'none',
-                borderRadius: 8,
+                borderRadius: 9,
                 color: '#fff',
                 fontSize: 12,
                 fontWeight: 700,
@@ -108,29 +107,18 @@ function DomandeLiberePanel({ $, c }: any) {
                 });
                 $.setCardQ('');
               }}
-              style={{
-                padding: '6px 14px',
-                background: 'rgba(255,255,255,.06)',
-                border: 'none',
-                borderRadius: 8,
-                color: 'rgba(255,255,255,.5)',
-                fontSize: 12,
-                cursor: 'pointer',
-              }}
+              className="btn btn-ghost btn-sm"
             >
               Chiudi
             </button>
           </div>
-          {$.cardQErr && <div style={{ color: 'var(--c-danger, #f87171)', fontSize: 11, marginTop: 6 }}>{$.cardQErr}</div>}
+          {$.cardQErr && <div style={{ color: 'var(--sb-danger-fg)', fontSize: 11.5, marginTop: 6 }}>{$.cardQErr}</div>}
           {(function () {
-            // Guardia: $.aiMap può essere undefined (refresha con undefined in
-            // passato) → senza guardia la CardDetail crasha con
-            // "Cannot read properties of undefined (reading '<cardId>')".
             var aiD = ($.aiMap && $.aiMap[String(c.id)]) || {};
             var domande = aiD && aiD.domande;
             if (!domande || !domande.length) return null;
             return (
-              <div style={{ marginTop: 10 }}>
+              <div style={{ marginTop: 12 }}>
                 <div
                   style={{
                     display: 'flex',
@@ -139,7 +127,7 @@ function DomandeLiberePanel({ $, c }: any) {
                     marginBottom: 6,
                   }}
                 >
-                  <span style={{ fontSize: 11, fontWeight: 800, color: 'rgba(255,255,255,.45)', letterSpacing: 1 }}>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.9 }}>
                     {"💬 DOMANDE ALL'AI (" + domande.length + ')'}
                   </span>
                   <button
@@ -149,13 +137,13 @@ function DomandeLiberePanel({ $, c }: any) {
                     }}
                     title="Elimina la cronologia delle domande all'AI"
                     style={{
-                      background: 'none',
-                      border: '1px solid rgba(239,68,68,.35)',
-                      borderRadius: 6,
-                      padding: '1px 8px',
+                      background: 'var(--sb-danger-soft-bg)',
+                      border: '1px solid var(--sb-danger-soft-border)',
+                      borderRadius: 7,
+                      padding: '2px 9px',
                       cursor: 'pointer',
                       fontSize: 11,
-                      color: 'var(--c-danger, #f87171)',
+                      color: 'var(--sb-danger-fg)',
                       fontWeight: 700,
                     }}
                   >
@@ -168,16 +156,18 @@ function DomandeLiberePanel({ $, c }: any) {
                     <div
                       key={dq.id}
                       style={{
-                        background: 'rgba(var(--c-primary-rgb),.08)',
-                        border: '1px solid rgba(var(--c-primary-rgb),.15)',
-                        borderRadius: 8,
-                        padding: '8px 12px',
+                        background: 'var(--sb-surface)',
+                        border: '1px solid var(--sb-line)',
+                        borderRadius: 10,
+                        padding: '9px 12px',
                         marginBottom: 6,
                       }}
                     >
-                      <div style={{ fontSize: 11, fontWeight: 700, color: '#a5b4fc', marginBottom: 4 }}>❓ {dq.q}</div>
-                      <div style={{ fontSize: 12, color: 'rgba(255,255,255,.75)', lineHeight: 1.5 }}>{dq.risposta}</div>
-                      <div style={{ marginTop: 6, display: 'flex', justifyContent: 'flex-end' }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--sb-primary-fg)', marginBottom: 4 }}>
+                        ❓ {dq.q}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: 'var(--sb-text-2)', lineHeight: 1.55 }}>{dq.risposta}</div>
+                      <div style={{ marginTop: 8, display: 'flex', justifyContent: 'flex-end' }}>
                         {pubblicata ? (
                           <button
                             onClick={function () {
@@ -185,13 +175,13 @@ function DomandeLiberePanel({ $, c }: any) {
                             }}
                             title="Nascondi questa risposta agli studenti"
                             style={{
-                              background: 'rgba(34,197,94,.12)',
-                              border: '1px solid rgba(34,197,94,.35)',
-                              borderRadius: 6,
-                              padding: '1px 8px',
+                              background: 'var(--sb-success-soft-bg)',
+                              border: '1px solid var(--sb-success-soft-border)',
+                              borderRadius: 7,
+                              padding: '2px 9px',
                               cursor: 'pointer',
                               fontSize: 11,
-                              color: 'var(--c-success, #4ade80)',
+                              color: 'var(--sb-success-fg)',
                               fontWeight: 700,
                             }}
                           >
@@ -204,13 +194,13 @@ function DomandeLiberePanel({ $, c }: any) {
                             }}
                             title="Pubblica questa risposta agli studenti (sola lettura)"
                             style={{
-                              background: 'none',
-                              border: '1px solid rgba(var(--c-primary-rgb),.4)',
-                              borderRadius: 6,
-                              padding: '1px 8px',
+                              background: 'var(--sb-primary-soft-bg)',
+                              border: '1px solid var(--sb-primary-soft-border)',
+                              borderRadius: 7,
+                              padding: '2px 9px',
                               cursor: 'pointer',
                               fontSize: 11,
-                              color: '#a5b4fc',
+                              color: 'var(--sb-primary-fg)',
                               fontWeight: 700,
                             }}
                           >
@@ -226,6 +216,7 @@ function DomandeLiberePanel({ $, c }: any) {
           })()}
         </div>
       )}
+
       {$.isProf && !$.simulaSt && !$.cardQOpen[String(c.id)] && (
         <button
           onClick={function () {
@@ -235,22 +226,18 @@ function DomandeLiberePanel({ $, c }: any) {
               return n;
             });
           }}
+          className="cd-pill"
           style={{
-            background: 'rgba(var(--c-primary-rgb),.1)',
-            border: '1px solid rgba(var(--c-primary-rgb),.25)',
-            borderRadius: 20,
-            padding: '4px 10px',
-            cursor: 'pointer',
-            fontSize: 11,
-            color: '#a5b4fc',
-            fontWeight: 700,
+            background: 'var(--sb-primary-soft-bg)',
+            border: '1px solid var(--sb-primary-soft-border)',
+            color: 'var(--sb-primary-fg)',
             marginBottom: 12,
           }}
         >
           🤖 Fai una domanda all'AI
         </button>
       )}
-    </Fragment>
+    </>
   );
 }
 export default DomandeLiberePanel;

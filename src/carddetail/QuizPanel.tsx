@@ -29,7 +29,7 @@ function QuizPanel({ $, c }: any) {
           style={{
             fontSize: 11,
             fontWeight: 800,
-            color: 'rgba(236,72,153,.8)',
+            color: 'var(--sb-primary-fg)',
             letterSpacing: 1,
             marginBottom: 8,
           }}
@@ -78,7 +78,7 @@ function QuizPanel({ $, c }: any) {
                     style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <div style={{ fontSize: 11, fontWeight: 800, color: 'rgba(255,255,255,.58)', letterSpacing: 1 }}>
+                      <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-text-2)', letterSpacing: 1 }}>
                         {'📊 RISULTATI (' + risProf.length + ' studenti)'}
                       </div>
                       <button
@@ -87,13 +87,13 @@ function QuizPanel({ $, c }: any) {
                           $.confirmResetRisposte(c.id);
                         }}
                         style={{
-                          background: 'rgba(239,68,68,.15)',
-                          border: '1px solid rgba(239,68,68,.3)',
+                          background: 'var(--sb-danger-soft-bg)',
+                          border: '1px solid var(--sb-danger-soft-border)',
                           borderRadius: 6,
                           padding: '3px 8px',
                           cursor: 'pointer',
                           fontSize: 11,
-                          color: 'var(--c-danger, #f87171)',
+                          color: 'var(--sb-danger-fg)',
                           fontWeight: 700,
                         }}
                         title="Cancella tutte le risposte al quiz"
@@ -111,14 +111,14 @@ function QuizPanel({ $, c }: any) {
                           fontSize: 11,
                           padding: '5px 12px',
                           background: tutteValutate
-                            ? 'rgba(34,197,94,.15)'
+                            ? 'var(--sb-success-soft-bg)'
                             : $.qLoading
-                              ? 'rgba(255,255,255,.06)'
-                              : 'linear-gradient(135deg,var(--c-primary, #6366f1),#8b5cf6)',
-                          border: 'none',
+                              ? 'var(--sb-btn-soft-bg)'
+                              : 'var(--sb-accent-grad)',
+                          border: tutteValutate ? '1px solid var(--sb-success-soft-border)' : 'none',
                           borderRadius: 8,
                           cursor: $.qLoading || (tutteValutate && !errorCount) ? 'not-allowed' : 'pointer',
-                          color: tutteValutate ? 'var(--c-success, #4ade80)' : '#fff',
+                          color: tutteValutate ? 'var(--sb-success-fg)' : $.qLoading ? 'var(--sb-text-3)' : '#fff',
                           fontWeight: 700,
                           display: 'flex',
                           alignItems: 'center',
@@ -142,7 +142,7 @@ function QuizPanel({ $, c }: any) {
                     {errorCount > 0 && (
                       // Dillo esplicitamente: prima un fallimento era invisibile e il
                       // punteggio restava quello senza quelle risposte.
-                      <div style={{ fontSize: 10, color: 'var(--c-warn, #fbbf24)', marginTop: 6, lineHeight: 1.5 }}>
+                      <div style={{ fontSize: 10, color: 'var(--sb-warn-fg)', marginTop: 6, lineHeight: 1.5 }}>
                         ⚠️ {errorCount} valutazioni non sono riuscite (throttle o rete): non entrano nel
                         punteggio finché non le rilanci. Il voto dell'IA è un riscontro, non un voto.
                       </div>
@@ -150,7 +150,7 @@ function QuizPanel({ $, c }: any) {
                   </div>
                   {risProf.length === 0 && (
                     <div
-                      style={{ fontSize: 11, color: 'rgba(255,255,255,.45)', textAlign: 'center', padding: '6px 0' }}
+                      style={{ fontSize: 11, color: 'var(--sb-text-3)', textAlign: 'center', padding: '6px 0' }}
                     >
                       Nessuno ha ancora risposto
                     </div>
@@ -163,40 +163,40 @@ function QuizPanel({ $, c }: any) {
                     .map(function (r: any, ri: number) {
                       var colore =
                         ((r.punteggio || {}).pct || 0) >= 75
-                          ? 'var(--c-success, #4ade80)'
+                          ? 'var(--sb-success-fg)'
                           : ((r.punteggio || {}).pct || 0) >= 50
-                            ? 'var(--c-warn, #fbbf24)'
-                            : 'var(--c-danger, #f87171)';
+                            ? 'var(--sb-warn-fg)'
+                            : 'var(--sb-danger-fg)';
                       return (
                         <div
                           key={ri}
                           style={{
                             borderRadius: 12,
-                            background: 'rgba(255,255,255,.03)',
-                            border: '1px solid rgba(255,255,255,.07)',
+                            background: 'var(--sb-surface)',
+                            border: '1px solid var(--sb-line)',
                             padding: '12px 14px',
                             marginBottom: 10,
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                             <div style={{ flex: 1 }}>
-                              <div style={{ fontWeight: 800, fontSize: 13, color: '#f1f5f9' }}>{r.studente}</div>
-                              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.52)' }}>{$.timeAgo(r.data)}</div>
+                              <div style={{ fontWeight: 800, fontSize: 13, color: 'var(--sb-text-1)' }}>{r.studente}</div>
+                              <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>{$.timeAgo(r.data)}</div>
                             </div>
                             <div style={{ textAlign: 'right' }}>
                               <div style={{ fontWeight: 900, fontSize: 20, color: colore }}>
                                 {((r.punteggio || {}).pct || 0) + '%'}
                               </div>
-                              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.52)' }}>
+                              <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
                                 {((r.punteggio || {}).score || 0) + ' / ' + ((r.punteggio || {}).totale || 0) + ' pt'}
                               </div>
                               {haAperte && !r.aiValutato && (
-                                <div style={{ fontSize: 11, color: 'var(--c-warn, #fbbf24)', fontWeight: 700, marginTop: 2 }}>
+                                <div style={{ fontSize: 11, color: 'var(--sb-warn-fg)', fontWeight: 700, marginTop: 2 }}>
                                   ⏳ attende valutazione AI
                                 </div>
                               )}
                               {haAperte && r.aiValutato && (
-                                <div style={{ fontSize: 11, color: 'var(--c-success, #4ade80)', fontWeight: 700, marginTop: 2 }}>
+                                <div style={{ fontSize: 11, color: 'var(--sb-success-fg)', fontWeight: 700, marginTop: 2 }}>
                                   ✓ valutato con AI
                                 </div>
                               )}
@@ -225,19 +225,19 @@ function QuizPanel({ $, c }: any) {
                                     // farlo deve poterli leggere senza dipendere dagli stili.
                                     data-testid="segno-risposta"
                                     style={{
-                                      background: corretta ? 'rgba(34,197,94,.12)' : 'rgba(239,68,68,.1)',
-                                      border: '1px solid ' + (corretta ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.25)'),
+                                      background: corretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-danger-soft-bg)',
+                                      border: '1px solid ' + (corretta ? 'var(--sb-success-soft-border)' : 'var(--sb-danger-soft-border)'),
                                       borderRadius: 6,
                                       padding: '3px 8px',
                                       fontSize: 11,
-                                      color: corretta ? 'var(--c-success, #4ade80)' : 'var(--c-danger, #f87171)',
+                                      color: corretta ? 'var(--sb-success-fg)' : 'var(--sb-danger-fg)',
                                       display: 'flex',
                                       alignItems: 'center',
                                       gap: 4,
                                     }}
                                   >
                                     <span>{corretta ? '✓' : '✗'}</span>
-                                    <span style={{ color: 'rgba(255,255,255,.65)' }}>{'D' + (di + 1) + ':'}</span>
+                                    <span style={{ color: 'var(--sb-text-2)' }}>{'D' + (di + 1) + ':'}</span>
                                     <span>{rispTxt}</span>
                                   </div>
                                 );
@@ -267,8 +267,8 @@ function QuizPanel({ $, c }: any) {
                                   <div
                                     key={di}
                                     style={{
-                                      background: 'rgba(255,255,255,.03)',
-                                      border: '1px solid rgba(255,255,255,.07)',
+                                      background: 'var(--sb-surface-2)',
+                                      border: '1px solid var(--sb-line)',
                                       borderRadius: 8,
                                       padding: '8px 10px',
                                       marginBottom: 6,
@@ -278,7 +278,7 @@ function QuizPanel({ $, c }: any) {
                                       style={{
                                         fontSize: 11,
                                         fontWeight: 800,
-                                        color: 'rgba(255,255,255,.58)',
+                                        color: 'var(--sb-text-2)',
                                         marginBottom: 4,
                                       }}
                                     >
@@ -288,7 +288,7 @@ function QuizPanel({ $, c }: any) {
                                       <div
                                         style={{
                                           fontSize: 12,
-                                          color: 'rgba(255,255,255,.7)',
+                                          color: 'var(--sb-text-2)',
                                           fontStyle: 'italic',
                                           lineHeight: 1.6,
                                         }}
@@ -296,7 +296,7 @@ function QuizPanel({ $, c }: any) {
                                         {'"' + risposta + '"'}
                                       </div>
                                     ) : (
-                                      <div style={{ fontSize: 11, color: 'rgba(255,255,255,.40)' }}>
+                                      <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
                                         (nessuna risposta)
                                       </div>
                                     )}
@@ -314,7 +314,7 @@ function QuizPanel({ $, c }: any) {
                       style={{
                         fontSize: 11,
                         fontWeight: 800,
-                        color: 'rgba(236,72,153,.9)',
+                        color: 'var(--sb-primary-fg)',
                         letterSpacing: 1,
                         marginBottom: 8,
                       }}
@@ -326,8 +326,8 @@ function QuizPanel({ $, c }: any) {
                         <div
                           key={di}
                           style={{
-                            background: 'rgba(236,72,153,.05)',
-                            border: '1px solid rgba(236,72,153,.15)',
+                            background: 'var(--sb-primary-soft-bg)',
+                            border: '1px solid var(--sb-primary-soft-border)',
                             borderRadius: 10,
                             padding: '9px 12px',
                             marginBottom: 6,
@@ -336,7 +336,7 @@ function QuizPanel({ $, c }: any) {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                             <span
                               style={{
-                                background: '#ec4899',
+                                background: 'var(--sb-accent-solid)',
                                 color: '#fff',
                                 borderRadius: '50%',
                                 width: 18,
@@ -351,7 +351,7 @@ function QuizPanel({ $, c }: any) {
                             >
                               {di + 1}
                             </span>
-                            <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,.85)' }}>
+                            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--sb-text-1)' }}>
                               {d.testo}
                             </span>
                           </div>
@@ -363,13 +363,13 @@ function QuizPanel({ $, c }: any) {
                                   <span
                                     key={oi}
                                     style={{
-                                      background: isCorretta ? 'rgba(34,197,94,.18)' : 'rgba(255,255,255,.05)',
+                                      background: isCorretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-surface)',
                                       border:
-                                        '1px solid ' + (isCorretta ? 'rgba(34,197,94,.3)' : 'rgba(255,255,255,.1)'),
+                                        '1px solid ' + (isCorretta ? 'var(--sb-success-soft-border)' : 'var(--sb-line)'),
                                       borderRadius: 6,
                                       padding: '2px 7px',
                                       fontSize: 11,
-                                      color: isCorretta ? 'var(--c-success, #4ade80)' : 'rgba(255,255,255,.6)',
+                                      color: isCorretta ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
                                       fontWeight: isCorretta ? 700 : 500,
                                     }}
                                   >
@@ -382,7 +382,7 @@ function QuizPanel({ $, c }: any) {
                           )}
                           {d.tipo === 'aperta' && (
                             <div
-                              style={{ fontSize: 11, color: 'rgba(255,255,255,.5)', fontStyle: 'italic', marginTop: 2 }}
+                              style={{ fontSize: 11, color: 'var(--sb-text-3)', fontStyle: 'italic', marginTop: 2 }}
                             >
                               Risposta aperta (AI)
                             </div>
@@ -419,24 +419,21 @@ function QuizPanel({ $, c }: any) {
                 <div>
                   <div
                     style={{
-                      background: 'rgba(34,197,94,.1)',
-                      border: '1px solid rgba(34,197,94,.25)',
+                      background: 'var(--sb-success-soft-bg)',
+                      border: '1px solid var(--sb-success-soft-border)',
                       borderRadius: 10,
                       padding: '10px 14px',
                     }}
                   >
-                    <div style={{ fontWeight: 800, color: 'var(--c-success, #4ade80)', marginBottom: 6, fontSize: 12 }}>
+                    <div style={{ fontWeight: 800, color: 'var(--sb-success-fg)', marginBottom: 6, fontSize: 12 }}>
                       ✅ Quiz completato
                     </div>
-                    <div style={{ fontSize: 12, color: 'rgba(255,255,255,.7)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--sb-text-2)' }}>
                       Punteggio:{' '}
                       <strong>
                         {(miaRisposta || {}).punteggio && miaRisposta.punteggio.score != null
                           ? miaRisposta.punteggio.score
                           : 0}
-                        {/* Denominatore UNICO: prima lo studente vedeva "3/4" mentre il
-                            docente leggeva "3/3" sulla stessa card, perché qui si
-                            contavano TUTTE le domande e lì solo quelle valutabili. */}
                         /{quizTotale(c.quizDomande)}
                       </strong>
                     </div>
@@ -448,7 +445,7 @@ function QuizPanel({ $, c }: any) {
                         style={{
                           fontSize: 11,
                           fontWeight: 800,
-                          color: 'rgba(255,255,255,.5)',
+                          color: 'var(--sb-text-3)',
                           letterSpacing: 1,
                           marginBottom: 8,
                         }}
@@ -458,16 +455,13 @@ function QuizPanel({ $, c }: any) {
                       {c.quizDomande.map(function (d: any, di: number) {
                         var risp = miaRisposta.risposte[di];
                         if (d.tipo === 'aperta') {
-                          // Valutazione AI del prof (se già fatta). Stessa indicizzazione
-                          // assoluta del ramo docente: niente fallback che possono
-                          // mostrare il giudizio di un'altra domanda.
                           var s = (miaRisposta.aiScores || {})[di] || null;
                           return (
                             <div
                               key={di}
                               style={{
-                                background: 'rgba(255,255,255,.04)',
-                                border: '1px solid rgba(255,255,255,.08)',
+                                background: 'var(--sb-surface)',
+                                border: '1px solid var(--sb-line)',
                                 borderRadius: 10,
                                 padding: '9px 12px',
                                 marginBottom: 8,
@@ -477,7 +471,7 @@ function QuizPanel({ $, c }: any) {
                                 style={{
                                   fontSize: 11,
                                   fontWeight: 800,
-                                  color: 'rgba(255,255,255,.58)',
+                                  color: 'var(--sb-text-2)',
                                   marginBottom: 4,
                                 }}
                               >
@@ -487,7 +481,7 @@ function QuizPanel({ $, c }: any) {
                                 <div
                                   style={{
                                     fontSize: 12,
-                                    color: 'rgba(255,255,255,.7)',
+                                    color: 'var(--sb-text-2)',
                                     fontStyle: 'italic',
                                     lineHeight: 1.6,
                                     marginBottom: 6,
@@ -496,33 +490,26 @@ function QuizPanel({ $, c }: any) {
                                   {'"' + risp + '"'}
                                 </div>
                               ) : (
-                                <div style={{ fontSize: 11, color: 'rgba(255,255,255,.40)' }}>(nessuna risposta)</div>
+                                <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>(nessuna risposta)</div>
                               )}
                               {miaRisposta.aiValutato && s ? (
-                                // isProf reale: passava `true` fisso anche nel ramo
-                                // studente, quindi il blocco "solo prof" (il
-                                // suggerimento didattico) arrivava anche a chi non
-                                // è il docente.
                                 <Fragment key={di}>{$.ValutazioneApertaAI(s, risp, di, d, !!$.isProf)}</Fragment>
                               ) : (
-                                <div style={{ fontSize: 11, color: 'var(--c-warn, #fbbf24)', fontWeight: 700 }}>
+                                <div style={{ fontSize: 11, color: 'var(--sb-warn-fg)', fontWeight: 700 }}>
                                   ⏳ attende la valutazione del prof
                                 </div>
                               )}
                             </div>
                           );
                         }
-                        // Stessa regola del punteggio: senza il fallback sul testo, sui quiz vero/falso
-                        // (dove `corretta` è 'Vero'/'Falso' e la risposta è l'indice)
-                        // lo studente vedeva "risposta sbagliata" anche avendo azzeccato.
                         var corretta = rispostaGiusta(d, risp);
                         var rispTxt = testoRisposta(d, risp);
                         return (
                           <div
                             key={di}
                             style={{
-                              background: corretta ? 'rgba(34,197,94,.08)' : 'rgba(239,68,68,.08)',
-                              border: '1px solid ' + (corretta ? 'rgba(34,197,94,.25)' : 'rgba(239,68,68,.22)'),
+                              background: corretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-danger-soft-bg)',
+                              border: '1px solid ' + (corretta ? 'var(--sb-success-soft-border)' : 'var(--sb-danger-soft-border)'),
                               borderRadius: 8,
                               padding: '8px 12px',
                               marginBottom: 6,
@@ -533,13 +520,13 @@ function QuizPanel({ $, c }: any) {
                           >
                             <span style={{ fontSize: 14, flexShrink: 0 }}>{corretta ? '✅' : '❌'}</span>
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,.85)' }}>
+                              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--sb-text-1)' }}>
                                 {di + 1 + '. ' + d.testo}
                               </div>
-                              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.55)', marginTop: 2 }}>
-                                La tua risposta: <strong style={{ color: 'rgba(255,255,255,.8)' }}>{rispTxt}</strong>
+                              <div style={{ fontSize: 11, color: 'var(--sb-text-2)', marginTop: 2 }}>
+                                La tua risposta: <strong style={{ color: 'var(--sb-text-1)' }}>{rispTxt}</strong>
                                 {!corretta && d.corretta != null && d.corretta !== '' && (
-                                  <span style={{ color: 'var(--c-success, #4ade80)' }}>
+                                  <span style={{ color: 'var(--sb-success-fg)' }}>
                                     {' — corretta: ' +
                                       (d.opzioni && d.opzioni[d.corretta] ? d.opzioni[d.corretta] : d.corretta)}
                                   </span>
@@ -560,14 +547,14 @@ function QuizPanel({ $, c }: any) {
                       <div
                         key={di}
                         style={{
-                          background: 'rgba(255,255,255,.04)',
-                          border: '1px solid rgba(255,255,255,.08)',
+                          background: 'var(--sb-surface)',
+                          border: '1px solid var(--sb-line)',
                           borderRadius: 10,
                           padding: '10px 14px',
                           marginBottom: 8,
                         }}
                       >
-                        <div style={{ fontWeight: 700, fontSize: 13, color: 'rgba(255,255,255,.85)', marginBottom: 8 }}>
+                        <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--sb-text-1)', marginBottom: 8 }}>
                           {di + 1 + '. ' + d.testo}
                         </div>
                         {(d.opzioni || []).map(function (opt: any, oi: number) {
@@ -591,9 +578,9 @@ function QuizPanel({ $, c }: any) {
                                 padding: '7px 12px',
                                 marginBottom: 4,
                                 borderRadius: 8,
-                                border: '1px solid ' + (sel ? 'var(--c-primary, #6366f1)' : 'rgba(255,255,255,.1)'),
-                                background: sel ? 'rgba(var(--c-primary-rgb),.25)' : 'rgba(255,255,255,.03)',
-                                color: sel ? '#e0e7ff' : 'rgba(255,255,255,.65)',
+                                border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
+                                background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface-2)',
+                                color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                                 cursor: 'pointer',
                                 fontSize: 12,
                                 fontWeight: sel ? 700 : 500,
@@ -617,18 +604,15 @@ function QuizPanel({ $, c }: any) {
                             }}
                             placeholder="Scrivi qui la tua risposta…"
                             aria-label={'Risposta aperta alla domanda ' + (di + 1)}
-                            // Il prompt tronca a 2000 caratteri: senza un limite qui
-                            // lo studente scriveva un testo che poi arrivava all'IA
-                            // tagliato a metà, senza che nessuno lo sapesse.
                             maxLength={2000}
                             rows={3}
                             style={{
                               width: '100%',
-                              background: 'rgba(255,255,255,.04)',
-                              border: '1px solid rgba(255,255,255,.12)',
+                              background: 'var(--sb-input-bg)',
+                              border: '1px solid var(--sb-input-border)',
                               borderRadius: 8,
                               padding: '8px 10px',
-                              color: '#f1f5f9',
+                              color: 'var(--sb-text-1)',
                               fontSize: 13,
                               fontFamily: 'inherit',
                               resize: 'vertical',
@@ -656,10 +640,10 @@ function QuizPanel({ $, c }: any) {
                             width: '100%',
                             padding: 10,
                             marginTop: 4,
-                            background: complete ? 'linear-gradient(135deg,var(--c-primary, #6366f1),#a855f7)' : 'rgba(255,255,255,.08)',
+                            background: complete ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                             border: 'none',
                             borderRadius: 10,
-                            color: '#fff',
+                            color: complete ? '#fff' : 'var(--sb-text-3)',
                             fontSize: 13,
                             fontWeight: 800,
                             cursor: complete ? 'pointer' : 'not-allowed',

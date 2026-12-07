@@ -68,4 +68,20 @@ describe('Diagnostica · pannello', function () {
       else delete (navigator as any).clipboard;
     }
   });
+
+  it('il pulsante Svuota aggiorna subito la lista degli errori mostrati', function () {
+    (window as any).SB_DEBUG = true;
+    window.dispatchEvent(
+      new ErrorEvent('error', {
+        message: 'Errore da svuotare',
+        error: new Error('Errore da svuotare'),
+      })
+    );
+    render(<Diagnostica isLight={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Apri diagnostica' }));
+    expect(screen.getByText(/Errore da svuotare/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Svuota' }));
+    expect(screen.queryByText(/Errore da svuotare/)).toBeNull();
+    expect(screen.getByText('Errori non gestiti (0)')).toBeTruthy();
+  });
 });

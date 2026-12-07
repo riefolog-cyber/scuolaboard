@@ -1,5 +1,4 @@
-// AIPanel.tsx · ScuolaBoard · pannello estratto da CardDetail
-import { Fragment } from 'react';
+// AIPanel.tsx · ScuolaBoard · pannello analisi AI della card (token theme-aware)
 import BadgeAi from '../BadgeAi.tsx';
 
 function AIPanel({ $, c }: any) {
@@ -10,215 +9,162 @@ function AIPanel({ $, c }: any) {
   var cOpen = manuallyOpen && !manuallyClosed;
   var cLoad = $.cardAiLoad === c.id;
   var isStudent = !$.isProf || $.simulaSt;
+  var isProfActive = $.isProf && !$.simulaSt;
   return (
-    <Fragment>
-      {(($.isProf && !$.simulaSt && cOpen) || (isStudent && cRes && cOpen)) && (
+    <>
+      {((isProfActive && cOpen) || (isStudent && cRes && cOpen)) && (
         <div
           className="ai-panel open"
           style={{
-            borderTop: '1px solid rgba(var(--c-primary-rgb),.25)',
-            background: 'rgba(30,30,60,.7)',
-            padding: '10px 14px',
+            border: '1px solid var(--sb-primary-soft-border)',
+            background: 'var(--sb-bubble)',
+            padding: '12px 15px',
             marginBottom: 14,
-            borderRadius: 10,
+            borderRadius: 12,
           }}
         >
           {cLoad && (
-            <div style={{ textAlign: 'center', padding: '8px 0', color: 'rgba(255,255,255,.58)', fontSize: 12 }}>
+            <div style={{ textAlign: 'center', padding: '10px 0', color: 'var(--sb-text-3)', fontSize: 12.5 }}>
               ⚙️ Analisi in corso…
             </div>
           )}
-          {!cLoad && cRes && $.isProf && !$.simulaSt && (
+          {!cLoad && cRes && (
             <>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                {(function () {
-                  var lastAnalisi = cRes.data ? new Date(cRes.data).getTime() : 0;
-                  var newCount = (c.commenti || []).filter(function (cm: any) {
-                    return new Date(cm.data || 0).getTime() > lastAnalisi;
-                  }).length;
-                  return (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 11, color: 'rgba(255,255,255,.40)' }}>
-                        Aggiornata il {$.fmtDT(cRes.data)}
-                      </span>
-                      {newCount > 0 && (
-                        <span
-                          style={{
-                            background: 'rgba(245,158,11,.2)',
-                            color: 'var(--c-warn, #fbbf24)',
-                            borderRadius: 20,
-                            padding: '1px 7px',
-                            fontSize: 11,
-                            fontWeight: 800,
-                            border: '1px solid rgba(245,158,11,.3)',
-                          }}
-                        >
-                          {'⚠️ ' + newCount + ' nuovi comm.'}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })()}
-                <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-                  <button
-                    onClick={function () {
-                      $.runCardAI(c, $.cards, null);
-                    }}
-                    style={{
-                      background: 'none',
-                      border: '1px solid rgba(var(--c-primary-rgb),.3)',
-                      borderRadius: 6,
-                      padding: '1px 8px',
-                      cursor: 'pointer',
-                      fontSize: 11,
-                      color: 'rgba(var(--c-primary-rgb),.7)',
-                      fontWeight: 700,
-                    }}
-                  >
-                    ↻ Rigenera
-                  </button>
-                  <button
-                    onClick={function (e: any) {
-                      e.stopPropagation();
-                      if (!window.confirm("Eliminare l'analisi AI di questa card?")) return;
-                      $.eliminaAnalisiAI(c.id);
-                    }}
-                    title="Elimina l'analisi AI"
-                    style={{
-                      background: 'none',
-                      border: '1px solid rgba(239,68,68,.35)',
-                      borderRadius: 6,
-                      padding: '1px 8px',
-                      cursor: 'pointer',
-                      fontSize: 11,
-                      color: 'var(--c-danger, #f87171)',
-                      fontWeight: 700,
-                    }}
-                  >
-                    🗑️ Elimina analisi
-                  </button>
-                </div>
-              </div>
-              {cRes.sintesi && (
-                <div style={{ marginBottom: 8 }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#a5b4fc', letterSpacing: 1, marginBottom: 3 }}>
-                    📋 SINTESI
-                  </div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.8)', lineHeight: 1.6 }}>{cRes.sintesi}</div>
-                </div>
-              )}
-              {cRes.dinamica && (
-                <div style={{ marginBottom: 8 }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#93c5fd', letterSpacing: 1, marginBottom: 3 }}>
-                    💬 DINAMICA
-                  </div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.75)', lineHeight: 1.6 }}>{cRes.dinamica}</div>
-                </div>
-              )}
-              {cRes.spunto && (
+              {isProfActive && (
                 <div
                   style={{
-                    background: 'rgba(34,197,94,.08)',
-                    borderRadius: 7,
-                    padding: '7px 10px',
-                    border: '1px solid rgba(34,197,94,.15)',
-                    marginBottom: 8,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 6,
+                    marginBottom: 10,
+                    paddingBottom: 8,
+                    borderBottom: '1px solid var(--sb-line)',
                   }}
                 >
-                  <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-success, #4ade80)', letterSpacing: 1, marginBottom: 3 }}>
-                    💡 SPUNTO DIDATTICO
-                  </div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.8)', lineHeight: 1.6, fontStyle: 'italic' }}>
-                    {cRes.spunto}
-                  </div>
-                </div>
-              )}
-              {cRes.domande_stimolo && cRes.domande_stimolo.length > 0 && (
-                <div style={{ marginBottom: 4 }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#a5b4fc', letterSpacing: 0.5, marginBottom: 6 }}>
-                    💭 SPUNTI PER RIFLETTERE{' '}
-                    <span style={{ color: 'rgba(255,255,255,.42)', fontWeight: 600 }}>· visibili agli studenti</span>
-                  </div>
-                  {cRes.domande_stimolo.map(function (d: any, i: number) {
+                  {(function () {
+                    var lastAnalisi = cRes.data ? new Date(cRes.data).getTime() : 0;
+                    var newCount = (c.commenti || []).filter(function (cm: any) {
+                      return new Date(cm.data || 0).getTime() > lastAnalisi;
+                    }).length;
                     return (
-                      <div key={i} style={{ display: 'flex', gap: 6, marginBottom: 5, alignItems: 'flex-start' }}>
-                        <span
-                          style={{
-                            background: 'var(--c-primary, #6366f1)',
-                            color: '#fff',
-                            borderRadius: '50%',
-                            width: 18,
-                            height: 18,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: 10,
-                            fontWeight: 800,
-                            flexShrink: 0,
-                          }}
-                        >
-                          {i + 1}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+                          Aggiornata il {$.fmtDT(cRes.data)}
                         </span>
-                        <span style={{ fontSize: 12, color: 'rgba(255,255,255,.75)', lineHeight: 1.5 }}>{d}</span>
+                        {newCount > 0 && (
+                          <span
+                            style={{
+                              background: 'var(--sb-warn-soft-bg)',
+                              color: 'var(--sb-warn-fg)',
+                              borderRadius: 999,
+                              padding: '1px 8px',
+                              fontSize: 11,
+                              fontWeight: 800,
+                              border: '1px solid var(--sb-warn-soft-border)',
+                            }}
+                          >
+                            {'⚠️ ' + newCount + ' nuovi comm.'}
+                          </span>
+                        )}
                       </div>
                     );
-                  })}
+                  })()}
+                  <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                    <button
+                      onClick={function () {
+                        $.runCardAI(c, $.cards, null);
+                      }}
+                      style={{
+                        background: 'var(--sb-primary-soft-bg)',
+                        border: '1px solid var(--sb-primary-soft-border)',
+                        borderRadius: 7,
+                        padding: '2px 9px',
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        color: 'var(--sb-primary-fg)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      ↻ Rigenera
+                    </button>
+                    <button
+                      onClick={function (e: any) {
+                        e.stopPropagation();
+                        if (!window.confirm("Eliminare l'analisi AI di questa card?")) return;
+                        $.eliminaAnalisiAI(c.id);
+                      }}
+                      title="Elimina l'analisi AI"
+                      style={{
+                        background: 'var(--sb-danger-soft-bg)',
+                        border: '1px solid var(--sb-danger-soft-border)',
+                        borderRadius: 7,
+                        padding: '2px 9px',
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        color: 'var(--sb-danger-fg)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      🗑️ Elimina analisi
+                    </button>
+                  </div>
                 </div>
               )}
-              <BadgeAi />
-            </>
-          )}
-          {!cLoad && cRes && isStudent && (
-            <>
+
               {cRes.sintesi && (
-                <div style={{ marginBottom: 8 }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#a5b4fc', letterSpacing: 1, marginBottom: 3 }}>
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-primary-fg)', letterSpacing: 0.8, marginBottom: 3 }}>
                     📋 SINTESI
                   </div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.8)', lineHeight: 1.6 }}>{cRes.sintesi}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--sb-text-2)', lineHeight: 1.6 }}>{cRes.sintesi}</div>
                 </div>
               )}
               {cRes.dinamica && (
-                <div style={{ marginBottom: 8 }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#93c5fd', letterSpacing: 1, marginBottom: 3 }}>
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-info-fg)', letterSpacing: 0.8, marginBottom: 3 }}>
                     💬 DINAMICA
                   </div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.75)', lineHeight: 1.6 }}>{cRes.dinamica}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--sb-text-2)', lineHeight: 1.6 }}>{cRes.dinamica}</div>
                 </div>
               )}
               {cRes.spunto && (
                 <div
                   style={{
-                    background: 'rgba(34,197,94,.08)',
-                    borderRadius: 7,
-                    padding: '7px 10px',
-                    border: '1px solid rgba(34,197,94,.15)',
-                    marginBottom: 8,
+                    background: 'var(--sb-success-soft-bg)',
+                    borderRadius: 9,
+                    padding: '8px 11px',
+                    border: '1px solid var(--sb-success-soft-border)',
+                    marginBottom: 10,
                   }}
                 >
-                  <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--c-success, #4ade80)', letterSpacing: 1, marginBottom: 3 }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-success-fg)', letterSpacing: 0.8, marginBottom: 3 }}>
                     💡 SPUNTO DIDATTICO
                   </div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.8)', lineHeight: 1.6, fontStyle: 'italic' }}>
+                  <div style={{ fontSize: 12.5, color: 'var(--sb-text-2)', lineHeight: 1.6, fontStyle: 'italic' }}>
                     {cRes.spunto}
                   </div>
                 </div>
               )}
               {cRes.domande_stimolo && cRes.domande_stimolo.length > 0 && (
                 <div style={{ marginBottom: 4 }}>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: '#a5b4fc', letterSpacing: 0.5, marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-primary-fg)', letterSpacing: 0.5, marginBottom: 6 }}>
                     💭 SPUNTI PER RIFLETTERE
+                    {isProfActive && (
+                      <span style={{ color: 'var(--sb-text-3)', fontWeight: 600 }}> · visibili agli studenti</span>
+                    )}
                   </div>
                   {cRes.domande_stimolo.map(function (d: any, i: number) {
                     return (
-                      <div key={i} style={{ display: 'flex', gap: 6, marginBottom: 5, alignItems: 'flex-start' }}>
+                      <div key={i} style={{ display: 'flex', gap: 7, marginBottom: 5, alignItems: 'flex-start' }}>
                         <span
                           style={{
-                            background: 'var(--c-primary, #6366f1)',
+                            background: 'var(--sb-accent-solid)',
                             color: '#fff',
                             borderRadius: '50%',
-                            width: 18,
-                            height: 18,
+                            width: 19,
+                            height: 19,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -229,7 +175,7 @@ function AIPanel({ $, c }: any) {
                         >
                           {i + 1}
                         </span>
-                        <span style={{ fontSize: 12, color: 'rgba(255,255,255,.75)', lineHeight: 1.5 }}>{d}</span>
+                        <span style={{ fontSize: 12.5, color: 'var(--sb-text-2)', lineHeight: 1.5 }}>{d}</span>
                       </div>
                     );
                   })}
@@ -240,8 +186,9 @@ function AIPanel({ $, c }: any) {
           )}
         </div>
       )}
+
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-        {$.isProf && !$.simulaSt && (
+        {isProfActive && (
           <button
             onClick={function (e: any) {
               e.stopPropagation();
@@ -251,18 +198,11 @@ function AIPanel({ $, c }: any) {
                 $.runCardAI(c, $.cards, null);
               }
             }}
+            className="cd-pill"
             style={{
-              background: cOpen ? 'rgba(var(--c-primary-rgb),.45)' : cRes ? 'rgba(var(--c-primary-rgb),.22)' : 'rgba(var(--c-primary-rgb),.12)',
-              border: '1px solid rgba(var(--c-primary-rgb),' + (cOpen ? '.6' : cRes ? '.45' : '.3') + ')',
-              borderRadius: 20,
-              padding: '4px 12px',
-              cursor: 'pointer',
-              fontSize: 11,
-              color: '#a5b4fc',
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
+              background: cOpen ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+              border: '1px solid ' + (cOpen || cRes ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+              color: 'var(--sb-primary-fg)',
             }}
           >
             {cLoad ? '⚙️ …' : '🤖 ' + (cRes ? (cOpen ? '▲ chiudi' : '▼ AI') : '+ AI')}
@@ -274,22 +214,18 @@ function AIPanel({ $, c }: any) {
               e.stopPropagation();
               $.setCardAiOpen(cOpen ? 'closed_' + String(c.id) : String(c.id));
             }}
+            className="cd-pill"
             style={{
-              background: cOpen ? 'rgba(var(--c-primary-rgb),.35)' : 'rgba(var(--c-primary-rgb),.12)',
-              border: '1px solid rgba(var(--c-primary-rgb),.35)',
-              borderRadius: 20,
-              padding: '4px 12px',
-              cursor: 'pointer',
-              fontSize: 11,
-              color: '#a5b4fc',
-              fontWeight: 700,
+              background: 'var(--sb-primary-soft-bg)',
+              border: '1px solid var(--sb-primary-soft-border)',
+              color: 'var(--sb-primary-fg)',
             }}
           >
             {'🤖 ' + (cOpen ? '▲ chiudi' : '▼ Analisi AI')}
           </button>
         )}
       </div>
-    </Fragment>
+    </>
   );
 }
 export default AIPanel;

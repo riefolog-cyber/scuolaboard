@@ -159,9 +159,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
           alignItems: 'center',
           gap: 8,
           padding: '8px 10px',
-          borderBottom: '1px solid rgba(255,255,255,.08)',
+          borderBottom: '1px solid var(--sb-line)',
           flexShrink: 0,
-          background: '#161a28',
+          background: 'var(--sb-surface-2)',
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -169,7 +169,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             style={{
               fontSize: 12,
               fontWeight: 700,
-              color: '#f1f5f9',
+              color: 'var(--sb-text-1)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -177,8 +177,8 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
           >
             🌐 {nome}
           </div>
-          <div style={{ fontSize: 10, color: 'rgba(255,255,255,.45)' }}>
-            Isolato in una sandbox: il file non può leggere i dati dell'app né la tua sessione.
+          <div style={{ fontSize: 10, color: 'var(--sb-text-3)' }}>
+            Isolato in una sandbox: il file non può leggere i dati dell&apos;app né la tua sessione.
           </div>
         </div>
         {scaricabile ? (
@@ -188,10 +188,10 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: '#60a5fa',
+              color: 'var(--sb-info-fg)',
               textDecoration: 'none',
               padding: '4px 8px',
-              border: '1px solid rgba(96,165,250,.35)',
+              border: '1px solid var(--sb-info-soft-border)',
               borderRadius: 7,
               whiteSpace: 'nowrap',
             }}
@@ -199,7 +199,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             ⬇ Scarica
           </a>
         ) : (
-          <span style={{ fontSize: 11, color: 'rgba(255,255,255,.4)', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 11, color: 'var(--sb-text-3)', whiteSpace: 'nowrap' }}>
             🔒 non scaricabile
           </span>
         )}
@@ -208,8 +208,6 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
           title={pienoSchermo ? 'Esci da schermo intero' : 'Apri a schermo intero'}
           onClick={function () {
             if (pienoSchermo) {
-              // Stessa regola di ESC: se il quiz non è finito, non si esce
-              // con un tocco. Il pulsante è lì, ma passa dalla conferma.
               if (completato) esci();
               else setChiediConferma(true);
             } else {
@@ -217,9 +215,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             }
           }}
           style={{
-            background: pienoSchermo ? 'rgba(96,165,250,.22)' : 'rgba(255,255,255,.06)',
-            color: pienoSchermo ? '#93c5fd' : 'rgba(255,255,255,.6)',
-            border: '1px solid rgba(96,165,250,.35)',
+            background: pienoSchermo ? 'var(--sb-info-soft-bg)' : 'var(--sb-btn-soft-bg)',
+            color: pienoSchermo ? 'var(--sb-info-fg)' : 'var(--sb-text-2)',
+            border: '1px solid ' + (pienoSchermo ? 'var(--sb-info-soft-border)' : 'var(--sb-btn-soft-border)'),
             borderRadius: 7,
             width: 26,
             height: 26,
@@ -237,9 +235,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
               onChiudi();
             }}
             style={{
-              background: 'rgba(255,255,255,.06)',
-              color: 'rgba(255,255,255,.6)',
-              border: 'none',
+              background: 'var(--sb-btn-soft-bg)',
+              color: 'var(--sb-text-2)',
+              border: '1px solid var(--sb-btn-soft-border)',
               borderRadius: 7,
               width: 24,
               height: 24,
@@ -259,9 +257,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
           style={{
             padding: '7px 12px',
             fontSize: 11.5,
-            color: '#fcd34d',
-            background: 'rgba(245,158,11,.12)',
-            borderBottom: '1px solid rgba(245,158,11,.28)',
+            color: 'var(--sb-warn-fg)',
+            background: 'var(--sb-warn-soft-bg)',
+            borderBottom: '1px solid var(--sb-warn-soft-border)',
             lineHeight: 1.5,
             flexShrink: 0,
           }}
@@ -279,9 +277,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             padding: '7px 10px',
             fontSize: 11,
             lineHeight: 1.5,
-            color: 'rgba(255,255,255,.78)',
-            background: 'rgba(245,158,11,.12)',
-            borderBottom: '1px solid rgba(255,255,255,.08)',
+            color: 'var(--sb-warn-fg)',
+            background: 'var(--sb-warn-soft-bg)',
+            borderBottom: '1px solid var(--sb-warn-soft-border)',
             flexShrink: 0,
           }}
         >
@@ -326,7 +324,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             position: 'fixed',
             inset: 0,
             zIndex: 2147483100,
-            background: 'rgba(6,8,15,.72)',
+            background: 'var(--sb-overlay-bg)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -335,19 +333,19 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
         >
           <div
             style={{
-              background: '#161a28',
-              border: '1px solid rgba(255,255,255,.14)',
+              background: 'var(--sb-dialog-bg)',
+              border: '1px solid var(--sb-line-strong)',
               borderRadius: 14,
               padding: '22px 22px 18px',
               maxWidth: 380,
-              boxShadow: '0 24px 60px -20px rgba(0,0,0,.75)',
+              boxShadow: 'var(--sb-menu-shadow)',
             }}
           >
-            <div style={{ fontSize: 15.5, fontWeight: 700, color: '#f1f5f9', marginBottom: 8 }}>
+            <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--sb-text-1)', marginBottom: 8 }}>
               Uscire senza consegnare?
             </div>
-            <div style={{ fontSize: 13, color: 'rgba(255,255,255,.7)', lineHeight: 1.6, marginBottom: 18 }}>
-              L'allegato non ha comunicato la fine del quiz. Se esci ora, non lo vedrai più in questa card.
+            <div style={{ fontSize: 13, color: 'var(--sb-text-2)', lineHeight: 1.6, marginBottom: 18 }}>
+              L&apos;allegato non ha comunicato la fine del quiz. Se esci ora, non lo vedrai più in questa card.
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button
@@ -359,9 +357,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
                   fontSize: 13,
                   padding: '9px 15px',
                   borderRadius: 9,
-                  border: '1px solid rgba(255,255,255,.16)',
-                  background: 'transparent',
-                  color: '#e2e8f0',
+                  border: '1px solid var(--sb-btn-soft-border)',
+                  background: 'var(--sb-btn-soft-bg)',
+                  color: 'var(--sb-text-2)',
                   cursor: 'pointer',
                 }}
               >
@@ -378,8 +376,8 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
                   padding: '9px 15px',
                   borderRadius: 9,
                   border: 'none',
-                  background: '#f87171',
-                  color: '#1a0b0b',
+                  background: '#b91c1c',
+                  color: '#fff',
                   cursor: 'pointer',
                 }}
               >
@@ -427,10 +425,10 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
       style={{
         marginTop: 8,
         marginBottom: 10,
-        border: '1px solid rgba(96,165,250,.35)',
+        border: '1px solid var(--sb-info-soft-border)',
         borderRadius: 12,
         overflow: 'hidden',
-        background: 'rgba(255,255,255,.03)',
+        background: 'var(--sb-surface)',
       }}
     >
       {contenuto}

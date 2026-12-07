@@ -37,7 +37,9 @@ function ClasseModal(props: any) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0,0,0,.92)',
+        background: 'var(--sb-overlay-bg)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         zIndex: 500,
         display: 'flex',
         alignItems: 'center',
@@ -54,12 +56,13 @@ function ClasseModal(props: any) {
           aria-modal="true"
           aria-labelledby="classe-modal-title"
           style={{
-            background: '#1c1a2e',
-            border: '1px solid rgba(var(--c-primary-rgb),.3)',
+            background: 'var(--sb-dialog-bg)',
+            border: '1px solid var(--sb-line-strong)',
             borderRadius: 20,
             padding: 28,
             maxWidth: 440,
             width: '100%',
+            boxShadow: 'var(--sb-menu-shadow)',
           }}
           onClick={function (e: any) {
             e.stopPropagation();
@@ -69,12 +72,12 @@ function ClasseModal(props: any) {
             <div style={{ textAlign: 'center', marginBottom: 16 }}>
               {<div style={{ fontSize: 44, marginBottom: 8 }}>🏫</div>}
               {
-                <div id="classe-modal-title" style={{ fontWeight: 900, color: '#f1f5f9', fontSize: 18, marginBottom: 4 }}>
+                <div id="classe-modal-title" style={{ fontWeight: 900, color: 'var(--sb-text-1)', fontSize: 18, marginBottom: 4 }}>
                   Scegli la tua classe
                 </div>
               }
               {
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,.45)', lineHeight: 1.6 }}>
+                <div style={{ fontSize: 12, color: 'var(--sb-text-3)', lineHeight: 1.6 }}>
                   {isDisabled
                     ? "Hai già scelto la tua classe per quest'anno scolastico."
                     : 'Seleziona la classe a cui appartieni per visualizzare i contenuti dedicati.'}
@@ -93,9 +96,9 @@ function ClasseModal(props: any) {
                 <div
                   style={Object.assign({}, S.input, {
                     fontSize: 14,
-                    color: '#f1f5f9',
-                    background: 'rgba(255,255,255,.05)',
-                    border: '1px solid rgba(255,255,255,.1)',
+                    color: 'var(--sb-text-1)',
+                    background: 'var(--sb-surface)',
+                    border: '1px solid var(--sb-line)',
                   })}
                 >
                   {classeCorrente}
@@ -111,7 +114,7 @@ function ClasseModal(props: any) {
                   onChange={function (e: any) {
                     props.setClasseInput(e.target.value);
                   }}
-                  style={Object.assign({}, S.input, { fontSize: 14, color: '#f1f5f9', background: '#1c1a2e' })}
+                  style={Object.assign({}, S.input, { fontSize: 14, color: 'var(--sb-text-1)', background: 'var(--sb-input-bg)' })}
                 >
                   {<option value="">— Seleziona —</option>}
                   {/* Fix per-anno: mostro SOLO le classi attive dell'anno corrente
@@ -146,9 +149,9 @@ function ClasseModal(props: any) {
                 padding: 13,
                 background:
                   isDisabled || !props.classeInput || listaVuota
-                    ? 'rgba(255,255,255,.06)'
-                    : 'linear-gradient(135deg,var(--c-primary, #6366f1),#8b5cf6)',
-                color: isDisabled || !props.classeInput || listaVuota ? 'rgba(255,255,255,.40)' : '#fff',
+                    ? 'var(--sb-btn-soft-bg)'
+                    : 'var(--sb-accent-grad)',
+                color: isDisabled || !props.classeInput || listaVuota ? 'var(--sb-text-3)' : '#fff',
                 border: 'none',
                 borderRadius: 12,
                 fontSize: 14,
@@ -164,7 +167,7 @@ function ClasseModal(props: any) {
               backdrop/Esc non chiudevano e l'effect la riapriva). */}
           {!isObbligatoria && !isDisabled && (
             <div style={{ marginTop: 12, textAlign: 'center' }}>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.45)', lineHeight: 1.5, marginBottom: 8 }}>
+              <div style={{ fontSize: 11, color: 'var(--sb-text-3)', lineHeight: 1.5, marginBottom: 8 }}>
                 Stai scegliendo la classe per l'anno {props.annoScolastico}: per cambiarla dopo servirà il docente.
               </div>
               <button
@@ -174,7 +177,7 @@ function ClasseModal(props: any) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#a5b4fc',
+                  color: 'var(--sb-primary-fg)',
                   cursor: 'pointer',
                   fontSize: 12,
                   fontWeight: 800,
@@ -192,7 +195,7 @@ function ClasseModal(props: any) {
               studente restava murato e poteva solo ricaricare la pagina. */}
           {props.classeSaveErr && !isDisabled && props.logout && (
             <div style={{ marginTop: 12, textAlign: 'center' }}>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.55)', lineHeight: 1.5, marginBottom: 8 }}>
+              <div style={{ fontSize: 11, color: 'var(--sb-text-2)', lineHeight: 1.5, marginBottom: 8 }}>
                 Il salvataggio non è andato a buon fine. Puoi riprovare (controlla la connessione) oppure uscire e
                 rientrare più tardi.
               </div>
@@ -203,10 +206,10 @@ function ClasseModal(props: any) {
                   } catch (e) {}
                 }}
                 style={{
-                  background: 'rgba(255,255,255,.07)',
-                  border: '1px solid rgba(255,255,255,.15)',
+                  background: 'var(--sb-btn-soft-bg)',
+                  border: '1px solid var(--sb-btn-soft-border)',
                   borderRadius: 8,
-                  color: 'rgba(255,255,255,.7)',
+                  color: 'var(--sb-text-2)',
                   cursor: 'pointer',
                   fontSize: 12,
                   fontWeight: 700,
@@ -218,7 +221,7 @@ function ClasseModal(props: any) {
             </div>
           )}
           {listaVuota && (
-            <div style={{ marginTop: 12, fontSize: 12, color: 'rgba(255,255,255,.6)', lineHeight: 1.6, textAlign: 'center' }}>
+            <div style={{ marginTop: 12, fontSize: 12, color: 'var(--sb-text-2)', lineHeight: 1.6, textAlign: 'center' }}>
               Nessuna classe attiva per quest'anno scolastico. Contatta il docente per farla attivare, poi{' '}
               <button
                 onClick={function () {
@@ -229,7 +232,7 @@ function ClasseModal(props: any) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#a5b4fc',
+                  color: 'var(--sb-primary-fg)',
                   cursor: 'pointer',
                   fontSize: 12,
                   fontWeight: 800,
@@ -249,10 +252,10 @@ function ClasseModal(props: any) {
                       } catch (e) {}
                     }}
                     style={{
-                      background: 'rgba(255,255,255,.07)',
-                      border: '1px solid rgba(255,255,255,.15)',
+                      background: 'var(--sb-btn-soft-bg)',
+                      border: '1px solid var(--sb-btn-soft-border)',
                       borderRadius: 8,
-                      color: 'rgba(255,255,255,.7)',
+                      color: 'var(--sb-text-2)',
                       cursor: 'pointer',
                       fontSize: 12,
                       fontWeight: 700,

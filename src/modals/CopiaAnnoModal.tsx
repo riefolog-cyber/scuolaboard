@@ -1,4 +1,5 @@
 // CopiaAnnoModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
+import ModalShell from './ModalShell.tsx';
 
 function CopiaAnnoModal(props: any) {
   if (!props.showCopiaAnno) return null;
@@ -10,137 +11,96 @@ function CopiaAnnoModal(props: any) {
   var confermaCopiaAnno = props.confermaCopiaAnno;
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,.7)',
-        backdropFilter: 'blur(6px)',
-        zIndex: 500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={function () {
+    <ModalShell
+      open={true}
+      onClose={function () {
         setShowCopiaAnno && setShowCopiaAnno(null);
       }}
+      labelledBy="copia-anno-title"
+      maxWidth={420}
+      tone="primary"
     >
-      {
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="copia-anno-title"
-          style={{
-            background: '#1c1a2e',
-            border: '1px solid rgba(139,92,246,.3)',
-            borderRadius: 20,
-            padding: 24,
-            maxWidth: 420,
-            width: '100%',
-            boxShadow: '0 24px 60px rgba(0,0,0,.5)',
+      <div style={{ fontSize: 34, marginBottom: 8 }}>📅</div>
+      <h3 id="copia-anno-title" className="sb-modal-title" style={{ margin: '0 0 4px' }}>
+        Copia in altro anno
+      </h3>
+      <p style={{ color: 'var(--sb-text-2)', fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 }}>
+        {'"' + (card.titolo || '') + '"'}
+      </p>
+      <p style={{ color: 'var(--sb-text-3)', fontSize: 11, margin: '0 0 12px' }}>
+        La copia sarà creata nascosta nel nuovo anno, senza commenti e voti
+      </p>
+      <label className="u-label" style={{ display: 'block', marginBottom: 6 }}>
+        ANNO SCOLASTICO
+      </label>
+      <select
+        aria-label="Anno scolastico di destinazione"
+        value={copiaAnnoTarget}
+        onChange={function (e: any) {
+          setCopiaAnnoTarget && setCopiaAnnoTarget(e.target.value);
+        }}
+        style={{
+          width: '100%',
+          padding: '10px 12px',
+          border: '1px solid var(--sb-input-border)',
+          borderRadius: 10,
+          fontSize: 13,
+          background: 'var(--sb-input-bg)',
+          color: 'var(--sb-text-1)',
+          marginBottom: 18,
+        }}
+      >
+        <option value="" disabled style={{ color: 'var(--sb-text-3)' }}>
+          Seleziona anno…
+        </option>
+        {ANNI.map(function (a: any) {
+          return (
+            <option key={a} value={a} style={{ background: 'var(--sb-dialog-bg)', color: 'var(--sb-text-1)' }}>
+              {a}
+            </option>
+          );
+        })}
+      </select>
+      <div className="sb-modal-footer">
+        <button
+          onClick={function () {
+            setShowCopiaAnno && setShowCopiaAnno(null);
           }}
-          onClick={function (e: any) {
-            e.stopPropagation();
+          style={{
+            flex: 1,
+            padding: 11,
+            background: 'var(--sb-btn-soft-bg)',
+            color: 'var(--sb-text-2)',
+            border: '1px solid var(--sb-btn-soft-border)',
+            borderRadius: 11,
+            fontSize: 14,
+            fontWeight: 700,
+            cursor: 'pointer',
           }}
         >
-          {<div style={{ fontSize: 34, marginBottom: 8 }}>📅</div>}
-          {<h3 id="copia-anno-title" style={{ margin: '0 0 4px', color: '#f1f5f9', fontSize: 16, fontWeight: 800 }}>Copia in altro anno</h3>}
-          {
-            <p style={{ color: 'rgba(255,255,255,.52)', fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 }}>
-              {'"' + (card.titolo || '') + '"'}
-            </p>
-          }
-          {
-            <p style={{ color: 'rgba(255,255,255,.45)', fontSize: 11, margin: '0 0 12px' }}>
-              La copia sarà creata nascosta nel nuovo anno, senza commenti e voti
-            </p>
-          }
-          {
-            <label className="u-label" style={{ display: 'block', marginBottom: 6 }}>
-              ANNO SCOLASTICO
-            </label>
-          }
-          {
-            <select
-              aria-label="Anno scolastico di destinazione"
-              value={copiaAnnoTarget}
-              onChange={function (e: any) {
-                setCopiaAnnoTarget && setCopiaAnnoTarget(e.target.value);
-              }}
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                border: '1px solid rgba(255,255,255,.15)',
-                borderRadius: 10,
-                fontSize: 13,
-                background: 'rgba(255,255,255,.08)',
-                color: '#f1f5f9',
-                marginBottom: 18,
-              }}
-            >
-              {
-                <option value="" disabled style={{ color: 'rgba(255,255,255,.4)' }}>
-                  Seleziona anno…
-                </option>
-              }
-              {ANNI.map(function (a: any) {
-                return (
-                  <option key={a} value={a} style={{ background: '#1c1a2e', color: '#f1f5f9' }}>
-                    {a}
-                  </option>
-                );
-              })}
-            </select>
-          }
-          {
-            <div style={{ display: 'flex', gap: 8 }}>
-              {
-                <button
-                  onClick={function () {
-                    setShowCopiaAnno && setShowCopiaAnno(null);
-                  }}
-                  style={{
-                    flex: 1,
-                    padding: 11,
-                    background: 'rgba(255,255,255,.08)',
-                    color: 'rgba(255,255,255,.6)',
-                    border: 'none',
-                    borderRadius: 11,
-                    fontSize: 14,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Annulla
-                </button>
-              }
-              {
-                <button
-                  disabled={!copiaAnnoTarget}
-                  onClick={function () {
-                    confermaCopiaAnno && confermaCopiaAnno();
-                  }}
-                  style={{
-                    flex: 1,
-                    padding: 11,
-                    border: 'none',
-                    borderRadius: 11,
-                    fontSize: 14,
-                    fontWeight: 800,
-                    cursor: copiaAnnoTarget ? 'pointer' : 'not-allowed',
-                    background: copiaAnnoTarget ? 'linear-gradient(135deg,#8b5cf6,#a855f7)' : 'rgba(255,255,255,.06)',
-                    color: copiaAnnoTarget ? '#fff' : 'rgba(255,255,255,.25)',
-                  }}
-                >
-                  Copia
-                </button>
-              }
-            </div>
-          }
-        </div>
-      }
-    </div>
+          Annulla
+        </button>
+        <button
+          disabled={!copiaAnnoTarget}
+          onClick={function () {
+            confermaCopiaAnno && confermaCopiaAnno();
+          }}
+          style={{
+            flex: 1,
+            padding: 11,
+            border: 'none',
+            borderRadius: 11,
+            fontSize: 14,
+            fontWeight: 800,
+            cursor: copiaAnnoTarget ? 'pointer' : 'not-allowed',
+            background: copiaAnnoTarget ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
+            color: copiaAnnoTarget ? '#fff' : 'var(--sb-text-3)',
+          }}
+        >
+          Copia
+        </button>
+      </div>
+    </ModalShell>
   );
 }
 

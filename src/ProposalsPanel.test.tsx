@@ -104,6 +104,19 @@ describe('ProposalsPanel', () => {
     expect(screen.getByText('Nuova card!')).toBeTruthy();
   });
 
+  it('usa il plurale corretto quando ci sono più card nuove nel banner', () => {
+    var $ = make$({
+      isProf: false,
+      showBanner: true,
+      newCardsBanner: [
+        { id: 3, titolo: 'Card A' },
+        { id: 4, titolo: 'Card B' },
+      ],
+    });
+    render(React.createElement(ProposalsPanel, { $ }));
+    expect(screen.getByText('+2 nuove card!')).toBeTruthy();
+  });
+
   it('renders nothing for professor with no pending proposals', () => {
     var $ = make$({ isProf: true, proposte: [] });
     var { container } = render(React.createElement(ProposalsPanel, { $ }));

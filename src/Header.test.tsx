@@ -1,5 +1,5 @@
 // Header.test.jsx — Tests for Header component
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 
@@ -7,8 +7,10 @@ import Header from './Header.tsx';
 
 describe('Header', () => {
   let $: any;
+  let prevDb: any;
 
   beforeEach(() => {
+    prevDb = (window as any).db;
     $ = {
       user: { nome: 'Mario', photoURL: null, uid: '123', classiPerAnno: {}, role: 'prof' },
       isProf: true,
@@ -27,6 +29,11 @@ describe('Header', () => {
       logout: vi.fn(),
       ANNI_DISPONIBILI: ['2025/2026', '2026/2027', '2027/2028'],
     };
+  });
+
+  afterEach(() => {
+    if (prevDb === undefined) delete (window as any).db;
+    else (window as any).db = prevDb;
   });
 
   function renderHeader(props = {}) {

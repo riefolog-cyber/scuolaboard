@@ -1,4 +1,5 @@
 // DuplicaModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
+import ModalShell from './ModalShell.tsx';
 
 function DuplicaModal(props: any) {
   if (!props.showDuplica) return null;
@@ -21,129 +22,90 @@ function DuplicaModal(props: any) {
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,.7)',
-        backdropFilter: 'blur(6px)',
-        zIndex: 500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={function () {
+    <ModalShell
+      open={true}
+      onClose={function () {
         setShowDuplica && setShowDuplica(null);
       }}
+      labelledBy="duplica-modal-title"
+      maxWidth={440}
+      tone="warn"
     >
-      {
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="duplica-modal-title"
-          style={{
-            background: '#1c1a2e',
-            border: '1px solid rgba(245,158,11,.3)',
-            borderRadius: 20,
-            padding: 24,
-            maxWidth: 440,
-            width: '100%',
-            boxShadow: '0 24px 60px rgba(0,0,0,.5)',
+      <div style={{ fontSize: 34, marginBottom: 8 }}>📋</div>
+      <h3 id="duplica-modal-title" className="sb-modal-title" style={{ margin: '0 0 4px' }}>
+        Duplica card
+      </h3>
+      <p style={{ color: 'var(--sb-text-2)', fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 }}>
+        {'"' + (card.titolo || '') + '"'}
+      </p>
+      <p style={{ color: 'var(--sb-text-3)', fontSize: 11, margin: '0 0 12px' }}>
+        Seleziona le classi in cui duplicare la card (commenti e voti non vengono copiati)
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
+        {CLASSI_LIST.map(function (cl: any) {
+          var sel = duplicaClassi.indexOf(cl) >= 0;
+          return (
+            <button
+              key={cl}
+              onClick={function () {
+                toggleCl(cl);
+              }}
+              style={{
+                padding: '6px 12px',
+                borderRadius: 20,
+                border: '1px solid ' + (sel ? 'var(--sb-warn-soft-border)' : 'var(--sb-btn-soft-border)'),
+                background: sel ? 'var(--sb-warn-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                color: sel ? 'var(--sb-warn-fg)' : 'var(--sb-text-2)',
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {cl}
+            </button>
+          );
+        })}
+      </div>
+      <div className="sb-modal-footer">
+        <button
+          onClick={function () {
+            setShowDuplica && setShowDuplica(null);
           }}
-          onClick={function (e: any) {
-            e.stopPropagation();
+          style={{
+            flex: 1,
+            padding: 11,
+            background: 'var(--sb-btn-soft-bg)',
+            color: 'var(--sb-text-2)',
+            border: '1px solid var(--sb-btn-soft-border)',
+            borderRadius: 11,
+            fontSize: 14,
+            fontWeight: 700,
+            cursor: 'pointer',
           }}
         >
-          {<div style={{ fontSize: 34, marginBottom: 8 }}>📋</div>}
-          {<h3 id="duplica-modal-title" style={{ margin: '0 0 4px', color: '#f1f5f9', fontSize: 16, fontWeight: 800 }}>Duplica card</h3>}
-          {
-            <p style={{ color: 'rgba(255,255,255,.52)', fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 }}>
-              {'"' + (card.titolo || '') + '"'}
-            </p>
-          }
-          {
-            <p style={{ color: 'rgba(255,255,255,.45)', fontSize: 11, margin: '0 0 12px' }}>
-              Seleziona le classi in cui duplicare la card (commenti e voti non vengono copiati)
-            </p>
-          }
-          {
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
-              {CLASSI_LIST.map(function (cl: any) {
-                var sel = duplicaClassi.indexOf(cl) >= 0;
-                return (
-                  <button
-                    key={cl}
-                    onClick={function () {
-                      toggleCl(cl);
-                    }}
-                    style={{
-                      padding: '6px 12px',
-                      borderRadius: 20,
-                      border: '1px solid ' + (sel ? '#f59e0b' : 'rgba(255,255,255,.15)'),
-                      background: sel ? 'rgba(245,158,11,.25)' : 'rgba(255,255,255,.05)',
-                      color: sel ? 'var(--c-warn, #fbbf24)' : 'rgba(255,255,255,.6)',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {cl}
-                  </button>
-                );
-              })}
-            </div>
-          }
-          {
-            <div style={{ display: 'flex', gap: 8 }}>
-              {
-                <button
-                  onClick={function () {
-                    setShowDuplica && setShowDuplica(null);
-                  }}
-                  style={{
-                    flex: 1,
-                    padding: 11,
-                    background: 'rgba(255,255,255,.08)',
-                    color: 'rgba(255,255,255,.6)',
-                    border: 'none',
-                    borderRadius: 11,
-                    fontSize: 14,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Annulla
-                </button>
-              }
-              {
-                <button
-                  disabled={!duplicaClassi.length}
-                  onClick={function () {
-                    confermaDuplica && confermaDuplica();
-                  }}
-                  style={{
-                    flex: 1,
-                    padding: 11,
-                    border: 'none',
-                    borderRadius: 11,
-                    fontSize: 14,
-                    fontWeight: 800,
-                    cursor: duplicaClassi.length ? 'pointer' : 'not-allowed',
-                    background: duplicaClassi.length
-                      ? 'linear-gradient(135deg,#f59e0b,#f97316)'
-                      : 'rgba(255,255,255,.06)',
-                    color: duplicaClassi.length ? '#fff' : 'rgba(255,255,255,.25)',
-                  }}
-                >
-                  {'Duplica in ' + duplicaClassi.length + ' classe' + (duplicaClassi.length === 1 ? '' : 'i')}
-                </button>
-              }
-            </div>
-          }
-        </div>
-      }
-    </div>
+          Annulla
+        </button>
+        <button
+          disabled={!duplicaClassi.length}
+          onClick={function () {
+            confermaDuplica && confermaDuplica();
+          }}
+          style={{
+            flex: 1,
+            padding: 11,
+            border: 'none',
+            borderRadius: 11,
+            fontSize: 14,
+            fontWeight: 800,
+            cursor: duplicaClassi.length ? 'pointer' : 'not-allowed',
+            background: duplicaClassi.length ? 'linear-gradient(135deg,#f59e0b,#f97316)' : 'var(--sb-btn-soft-bg)',
+            color: duplicaClassi.length ? '#fff' : 'var(--sb-text-3)',
+          }}
+        >
+          {'Duplica in ' + duplicaClassi.length + (duplicaClassi.length === 1 ? ' classe' : ' classi')}
+        </button>
+      </div>
+    </ModalShell>
   );
 }
 

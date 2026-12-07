@@ -17,6 +17,9 @@ export default function Diagnostica(props: any) {
   var [aperto, setAperto] = useState(false);
   var [copiato, setCopiato] = useState(false);
   var [mostraTesto, setMostraTesto] = useState(false);
+  // Forza il re-render quando l'utente svuota gli errori registrati a livello di
+  // modulo: `setAperto(true)` con `aperto` già `true` veniva saltato da React.
+  var [, setAggiorna] = useState(0);
 
   if (!window.SB_DEBUG) return null;
 
@@ -186,7 +189,9 @@ export default function Diagnostica(props: any) {
                   type="button"
                   onClick={function () {
                     svuotaErrori();
-                    setAperto(true);
+                    setAggiorna(function (n) {
+                      return n + 1;
+                    });
                   }}
                   style={{
                     fontSize: 10.5,
@@ -239,7 +244,7 @@ export default function Diagnostica(props: any) {
                   flex: 1,
                   minWidth: 140,
                   padding: 10,
-                  background: 'linear-gradient(135deg,var(--c-primary, #6366f1),#8b5cf6)',
+                  background: 'var(--sb-accent-grad)',
                   color: '#fff',
                   border: 'none',
                   borderRadius: 10,

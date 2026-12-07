@@ -329,4 +329,40 @@ describe('CercaModal', () => {
     expect(screen.getByText('Tutte le classi')).toBeTruthy();
     expect(screen.queryByText('TUTTE')).toBeNull();
   });
+
+  it('command palette: mostra ed esegue azioni rapide quando sono disponibili i handler', () => {
+    const setView = vi.fn();
+    const toggleTheme = vi.fn();
+    renderModal({ view: 'bacheca', setView, toggleTheme });
+    expect(screen.getByText('AZIONI RAPIDE')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Vai ad Analisi AI/ }));
+    expect(setView).toHaveBeenCalledWith('analisi');
+    expect(props.setShowCerca).toHaveBeenCalledWith(false);
+  });
+
+  it('command palette: filtra i comandi e apre con Enter dal campo di ricerca', () => {
+    const toggleTheme = vi.fn();
+    renderModal({ toggleTheme, isLight: false });
+    const input = screen.getByLabelText('Cerca card');
+    input.focus();
+    fireEvent.input(input, { target: { value: 'tema chiaro' } });
+    fireEvent.keyDown(document, { key: 'Enter' });
+    expect(toggleTheme).toHaveBeenCalledTimes(1);
+    expect(props.setShowCerca).toHaveBeenCalledWith(false);
+  });
+
+  it('command palette: mostra ed esegue l azione rapida Scorciatoie da tastiera', () => {
+    var setShowScorciatoie = vi.fn();
+    render(
+      React.createElement(
+        CercaModal,
+        Object.assign({}, props, {
+          setShowScorciatoie: setShowScorciatoie,
+        })
+      )
+    );
+    fireEvent.click(screen.getByText('Scorciatoie da tastiera'));
+    expect(setShowScorciatoie).toHaveBeenCalledWith(true);
+    expect(props.setShowCerca).toHaveBeenCalledWith(false);
+  });
 });

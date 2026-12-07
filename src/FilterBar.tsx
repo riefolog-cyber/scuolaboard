@@ -1,37 +1,96 @@
-// FilterBar.jsx · ScuolaBoard
+// FilterBar.tsx · ScuolaBoard
 import { useContext } from 'react';
 import FormContext from './contexts/FormContext.tsx';
 import filterBtn from './modals/filterBtn.ts';
 import { citaClasse } from './card-classi.ts';
 
 function FilterBar__({ $: props$ }: any) {
-  // Merge del FormContext (split di UIContext): rinominaClasse/Input/Conferma
   var $ = Object.assign({}, props$, useContext(FormContext));
   if (!$.isProf || $.simulaSt || $.view !== 'bacheca') return null;
   return (
-    <div style={{ background: 'rgba(255,255,255,.015)', borderBottom: '1px solid var(--sb-line)' }}>
+    <div style={{ background: 'var(--sb-surface-2)', borderBottom: '1px solid var(--sb-line)' }}>
       <div
-        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '1px 10px', cursor: 'pointer', minHeight: 26 }}
-        onClick={function () { $.setFiltroBarOpen(function (v: any) { return !v; }); }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: '4px 16px',
+          cursor: 'pointer',
+          minHeight: 30,
+          maxWidth: 1532,
+          margin: '0 auto',
+        }}
+        onClick={function () {
+          $.setFiltroBarOpen(function (v: any) {
+            return !v;
+          });
+        }}
       >
-        <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.2 }}>
+        <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.6 }}>
           {$.filterClasse === 'tutte' ? '🏫 FILTRA PER CLASSE' : '🏫 CLASSE: ' + $.filterClasse}
         </span>
         {$.filterClasse !== 'tutte' && (
-          <span style={{ background: 'var(--c-primary, #6366f1)', color: '#fff', borderRadius: 20, padding: '0 5px', fontSize: 9.5, fontWeight: 800, lineHeight: '16px' }}>{$.filterClasse}</span>
+          <span
+            style={{
+              background: 'var(--sb-accent-solid)',
+              color: '#fff',
+              borderRadius: 999,
+              padding: '1px 8px',
+              fontSize: 10,
+              fontWeight: 800,
+              lineHeight: '16px',
+            }}
+          >
+            {$.filterClasse}
+          </span>
         )}
         {$.filterClasse !== 'tutte' && (
-          <button onClick={function (e: any) { e.stopPropagation(); $.setFilterClasse('tutte'); }} aria-label="×" title="Mostra tutte" style={{ background: 'none', border: 'none', color: 'var(--sb-text-3)', cursor: 'pointer', fontSize: 11, lineHeight: 1, padding: '0 1px', minWidth: 24, minHeight: 24 }}>×</button>
+          <button
+            onClick={function (e: any) {
+              e.stopPropagation();
+              $.setFilterClasse('tutte');
+            }}
+            aria-label="×"
+            title="Mostra tutte"
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--sb-text-3)',
+              cursor: 'pointer',
+              fontSize: 12,
+              lineHeight: 1,
+              padding: '0 2px',
+              minWidth: 24,
+              minHeight: 24,
+            }}
+          >
+            ×
+          </button>
         )}
-        <span style={{ fontSize: 10, color: 'var(--sb-text-3)', marginLeft: 'auto' }}>{$.filtroBarOpen ? '▴' : '▾'}</span>
+        <span style={{ fontSize: 11, color: 'var(--sb-text-3)', marginLeft: 'auto' }}>
+          {$.filtroBarOpen ? '▴' : '▾'}
+        </span>
       </div>
       {$.filtroBarOpen && (
-        <div className="filter-panel-open" style={{ display: 'flex', gap: 3, padding: '1px 10px 5px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ fontSize: 9.5, color: 'var(--sb-text-3)', fontWeight: 700, letterSpacing: 0.2 }}>CLASSE:</span>
+        <div
+          className="filter-panel-open"
+          style={{
+            display: 'flex',
+            gap: 5,
+            padding: '4px 16px 10px',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            maxWidth: 1532,
+            margin: '0 auto',
+          }}
+        >
+          <span style={{ fontSize: 10, color: 'var(--sb-text-3)', fontWeight: 800, letterSpacing: 0.6 }}>
+            CLASSE:
+          </span>
           {$.CLASSI_LIST.map(function (cl: any) {
             var sel = $.filterClasse === cl;
             var isCustom = $.CLASSI_DEFAULT.indexOf(cl) < 0;
-            var cc = isCustom ? $.classeColor(cl, $.classiCustom) : '#fb923c';
+            var cc = isCustom ? $.classeColor(cl, $.classiCustom) : '#f97316';
             return (
               <span
                 key={cl}
@@ -40,59 +99,111 @@ function FilterBar__({ $: props$ }: any) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 0,
-                  borderRadius: 14,
-                  border: '1px solid ' + (sel ? cc : 'var(--sb-line)'),
-                  background: sel ? cc + '28' : 'rgba(255,255,255,.025)',
+                  borderRadius: 999,
+                  border: '1px solid ' + (sel ? cc : 'var(--sb-line-strong)'),
+                  background: sel ? cc + '24' : 'var(--sb-btn-soft-bg)',
                   maxWidth: '100%',
                 }}
               >
                 <button
-                  onClick={function () { $.setFilterClasse(cl); }}
+                  onClick={function () {
+                    $.setFilterClasse(cl);
+                  }}
                   style={{
-                    padding: '1px 5px',
+                    padding: '2px 8px',
                     background: 'none',
                     border: 'none',
-                    fontSize: 10.5,
+                    fontSize: 11,
                     fontWeight: 700,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 3,
+                    gap: 4,
                     minHeight: 24,
                     lineHeight: 1.1,
                   }}
                 >
                   {isCustom && (
-                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: cc, display: 'inline-block', flexShrink: 0 }} />
+                    <span
+                      style={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: '50%',
+                        background: cc,
+                        display: 'inline-block',
+                        flexShrink: 0,
+                      }}
+                    />
                   )}
                   <span style={{ color: sel ? 'var(--sb-text-1)' : 'var(--sb-text-2)' }}>{cl}</span>
                 </button>
                 {$.rinominaClasse === cl ? (
-                  <div style={{ display: 'flex', gap: 2, alignItems: 'center', paddingRight: 2 }} onClick={function (e: any) { e.stopPropagation(); }}>
+                  <div
+                    style={{ display: 'flex', gap: 2, alignItems: 'center', paddingRight: 3 }}
+                    onClick={function (e: any) {
+                      e.stopPropagation();
+                    }}
+                  >
                     <input
                       value={$.rinominaInput || ''}
-                      onInput={function (e: any) { $.setRinominaInput(e.target.value.toUpperCase()); }}
+                      onInput={function (e: any) {
+                        $.setRinominaInput(e.target.value.toUpperCase());
+                      }}
                       onKeyDown={function (e: any) {
                         if (e.key === 'Enter') $.eseguiRinomina();
                         if (e.key === 'Escape') $.setRinominaClasse(null);
                       }}
                       autoFocus={true}
                       maxLength={20}
-                      style={{ width: 64, padding: '1px 5px', border: '1px solid var(--c-primary, #6366f1)', borderRadius: 5, fontSize: 11, background: 'var(--sb-surface)', color: 'var(--sb-text-1)', height: 24 }}
+                      style={{
+                        width: 68,
+                        padding: '1px 6px',
+                        border: '1px solid var(--c-primary, #6366f1)',
+                        borderRadius: 6,
+                        fontSize: 11,
+                        background: 'var(--sb-input-bg)',
+                        color: 'var(--sb-text-1)',
+                        height: 24,
+                      }}
                     />
                     <button
                       aria-label="Conferma rinomina"
                       title="Conferma rinomina"
-                      onClick={function () { $.eseguiRinomina(); }}
-                      style={{ background: 'rgba(var(--c-primary-rgb),.25)', border: '1px solid rgba(var(--c-primary-rgb),.5)', borderRadius: 5, color: '#c4b5fd', cursor: 'pointer', fontSize: 11, lineHeight: 1, padding: '2px 5px', minHeight: 24 }}
+                      onClick={function () {
+                        $.eseguiRinomina();
+                      }}
+                      style={{
+                        background: 'var(--sb-primary-soft-bg)',
+                        border: '1px solid var(--sb-primary-soft-border)',
+                        borderRadius: 6,
+                        color: 'var(--sb-primary-fg)',
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        lineHeight: 1,
+                        padding: '2px 6px',
+                        minHeight: 24,
+                      }}
                     >
                       {$.rinominaConferma ? '✓ Confermi?' : '✓'}
                     </button>
                     <button
                       aria-label="Annulla rinomina classe"
                       title="Annulla"
-                      onClick={function () { $.setRinominaClasse(null); if ($.setRinominaConferma) $.setRinominaConferma(false); }}
-                      style={{ background: 'none', border: 'none', color: 'var(--sb-text-3)', cursor: 'pointer', fontSize: 11, lineHeight: 1, padding: '2px 3px', minHeight: 24 }}
+                      onClick={function () {
+                        $.setRinominaClasse(null);
+                        if ($.setRinominaConferma) $.setRinominaConferma(false);
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--sb-text-3)',
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        lineHeight: 1,
+                        padding: '2px 3px',
+                        minHeight: 24,
+                      }}
                     >
                       ✕
                     </button>
@@ -102,8 +213,20 @@ function FilterBar__({ $: props$ }: any) {
                     className="chip-action"
                     aria-label={'Rinomina classe ' + cl}
                     title="Rinomina"
-                    onClick={function (e: any) { e.stopPropagation(); $.apriRinomina(cl); }}
-                    style={{ padding: '1px 3px', minHeight: 24, background: 'none', border: 'none', color: 'var(--sb-text-3)', fontSize: 10, cursor: 'pointer', lineHeight: 1 }}
+                    onClick={function (e: any) {
+                      e.stopPropagation();
+                      $.apriRinomina(cl);
+                    }}
+                    style={{
+                      padding: '1px 3px',
+                      minHeight: 24,
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--sb-text-3)',
+                      fontSize: 10.5,
+                      cursor: 'pointer',
+                      lineHeight: 1,
+                    }}
                   >
                     ✎
                   </button>
@@ -112,20 +235,21 @@ function FilterBar__({ $: props$ }: any) {
                   className="chip-action"
                   onClick={function (e: any) {
                     e.stopPropagation();
-                    // `citaClasse` (card-classi) e non `c.classi.indexOf`: il conteggio
-                    // deve nominare anche le card escluse da questa classe, altrimenti il
-                    // messaggio non avverte dell'esclusione che resterebbe orfana.
                     var cardsConClasse = ($.cards || []).filter(function (c: any) {
                       return citaClasse(c, cl);
                     }).length;
                     if (
                       confirm(
-                        "Eliminare la classe '" + cl + "'?\n\n" +
+                        "Eliminare la classe '" +
+                          cl +
+                          "'?\n\n" +
                           (isCustom
                             ? "La classe verrà rimossa dall'elenco."
                             : 'La classe predefinita verrà nascosta. Puoi aggiungerla di nuovo come classe personalizzata.') +
                           (cardsConClasse > 0
-                            ? '\n\n⚠️ ATTENZIONE: questa classe ha ' + cardsConClasse + ' card associate. Se la rimuovi, le card restano nel database ma non saranno più visibili nella bacheca (finché non ricrei la classe con lo stesso nome).'
+                            ? '\n\n⚠️ ATTENZIONE: questa classe ha ' +
+                              cardsConClasse +
+                              ' card associate. Se la rimuovi, le card restano nel database ma non saranno più visibili nella bacheca (finché non ricrei la classe con lo stesso nome).'
                             : '')
                       )
                     ) {
@@ -133,7 +257,16 @@ function FilterBar__({ $: props$ }: any) {
                       if ($.filterClasse === cl) $.setFilterClasse('tutte');
                     }
                   }}
-                  style={{ padding: '1px 3px', minHeight: 24, background: 'none', border: 'none', color: 'var(--sb-text-3)', fontSize: 10, cursor: 'pointer', lineHeight: 1 }}
+                  style={{
+                    padding: '1px 3px',
+                    minHeight: 24,
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--sb-text-3)',
+                    fontSize: 11,
+                    cursor: 'pointer',
+                    lineHeight: 1,
+                  }}
                   title="Rimuovi"
                 >
                   ×
@@ -141,29 +274,105 @@ function FilterBar__({ $: props$ }: any) {
               </span>
             );
           })}
-          <button onClick={function () { $.setFilterClasse('_solo'); }} style={Object.assign({}, filterBtn($.filterClasse === '_solo'), { padding: '1px 8px', fontSize: 11, minHeight: 24, borderRadius: 16 })}>Solo prof</button>
+          <button
+            onClick={function () {
+              $.setFilterClasse('_solo');
+            }}
+            style={Object.assign({}, filterBtn($.filterClasse === '_solo'), {
+              padding: '2px 10px',
+              fontSize: 11,
+              minHeight: 24,
+              borderRadius: 999,
+            })}
+          >
+            Solo prof
+          </button>
           {$.addingClasse ? (
-            <div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
               <input
                 value={$.newClasseInput}
-                onInput={function (e: any) { $.setNewClasseInput(e.target.value.toUpperCase()); }}
+                onInput={function (e: any) {
+                  $.setNewClasseInput(e.target.value.toUpperCase());
+                }}
                 onKeyDown={function (e: any) {
                   if (e.key === 'Enter') $.addClasseCustom();
-                  if (e.key === 'Escape') { $.setAddingClasse(false); $.setNewClasseInput(''); }
+                  if (e.key === 'Escape') {
+                    $.setAddingClasse(false);
+                    $.setNewClasseInput('');
+                  }
                 }}
                 placeholder="es. 1AX"
                 autoFocus={true}
                 maxLength={20}
-                style={{ width: 90, padding: '2px 6px', border: '1px solid var(--c-primary, #6366f1)', borderRadius: 6, fontSize: 11, background: 'var(--sb-surface)', color: 'var(--sb-text-1)', height: 24 }}
+                style={{
+                  width: 92,
+                  padding: '2px 7px',
+                  border: '1px solid var(--c-primary, #6366f1)',
+                  borderRadius: 7,
+                  fontSize: 11,
+                  background: 'var(--sb-input-bg)',
+                  color: 'var(--sb-text-1)',
+                  height: 24,
+                }}
               />
-              <button aria-label="Conferma nuova classe" onClick={$.addClasseCustom} style={{ background: 'var(--c-primary, #6366f1)', color: '#fff', border: 'none', borderRadius: 6, padding: '2px 7px', cursor: 'pointer', fontSize: 11, fontWeight: 700, minHeight: 24 }}>✓</button>
-              <button aria-label="Annulla aggiunta classe" onClick={function () { $.setAddingClasse(false); $.setNewClasseInput(''); }} style={{ background: 'rgba(255,255,255,.07)', color: 'rgba(255,255,255,.58)', border: 'none', borderRadius: 6, padding: '2px 7px', cursor: 'pointer', fontSize: 11, minHeight: 24 }}>✕</button>
+              <button
+                aria-label="Conferma nuova classe"
+                onClick={$.addClasseCustom}
+                style={{
+                  background: 'var(--sb-accent-solid)',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 7,
+                  padding: '2px 8px',
+                  cursor: 'pointer',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  minHeight: 24,
+                }}
+              >
+                ✓
+              </button>
+              <button
+                aria-label="Annulla aggiunta classe"
+                onClick={function () {
+                  $.setAddingClasse(false);
+                  $.setNewClasseInput('');
+                }}
+                style={{
+                  background: 'var(--sb-btn-soft-bg)',
+                  color: 'var(--sb-text-3)',
+                  border: '1px solid var(--sb-line)',
+                  borderRadius: 7,
+                  padding: '2px 8px',
+                  cursor: 'pointer',
+                  fontSize: 11,
+                  minHeight: 24,
+                }}
+              >
+                ✕
+              </button>
             </div>
           ) : (
             <button
               aria-label="Aggiungi classe"
-              onClick={function () { $.setAddingClasse(true); }}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, padding: '1px 8px', minHeight: 24, borderRadius: 16, border: '1px dashed rgba(var(--c-primary-rgb),.5)', background: 'rgba(var(--c-primary-rgb),.08)', color: 'var(--sb-text-2)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+              onClick={function () {
+                $.setAddingClasse(true);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 3,
+                padding: '1px 9px',
+                minHeight: 24,
+                borderRadius: 999,
+                border: '1px dashed var(--sb-primary-soft-border)',
+                background: 'var(--sb-primary-soft-bg)',
+                color: 'var(--sb-primary-fg)',
+                fontSize: 11.5,
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
             >
               +
             </button>

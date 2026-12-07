@@ -31,6 +31,12 @@ import cardGridRaw from './CardGrid.tsx?raw';
 import diagnosticaRaw from './Diagnostica.tsx?raw';
 import appLayoutRaw from './AppLayout.tsx?raw';
 import headerRaw from './Header.tsx?raw';
+import proposalsRaw from './ProposalsPanel.tsx?raw';
+import privacyModalRaw from './modals/PrivacyModal.tsx?raw';
+import guidaModalRaw from './modals/GuidaModal.tsx?raw';
+import ammModalRaw from './modals/AmmModal.tsx?raw';
+import nuovaCardModalRaw from './modals/NuovaCardModal.tsx?raw';
+import sommarioModalRaw from './SommarioModal.tsx?raw';
 
 // Unica eccezione ammessa: l'ambra del testo di ammonizione è un colore di
 // AVVISO, non una superficie del tema (spiegato nel file).
@@ -48,6 +54,12 @@ var FILE: Record<string, string> = {
   'Diagnostica.tsx': diagnosticaRaw,
   'AppLayout.tsx': appLayoutRaw,
   'Header.tsx': headerRaw,
+  'ProposalsPanel.tsx': proposalsRaw,
+  'modals/PrivacyModal.tsx': privacyModalRaw,
+  'modals/GuidaModal.tsx': guidaModalRaw,
+  'modals/AmmModal.tsx': ammModalRaw,
+  'modals/NuovaCardModal.tsx': nuovaCardModalRaw,
+  'SommarioModal.tsx': sommarioModalRaw,
 };
 
 describe('temi · nessun nuovo ternario isLight nei file migrati', function () {
@@ -64,6 +76,12 @@ describe('temi · nessun nuovo ternario isLight nei file migrati', function () {
       'FilterBar.tsx',
       'Header.tsx',
       'PartecipazionePanel.tsx',
+      'ProposalsPanel.tsx',
+      'SommarioModal.tsx',
+      'modals/AmmModal.tsx',
+      'modals/GuidaModal.tsx',
+      'modals/NuovaCardModal.tsx',
+      'modals/PrivacyModal.tsx',
     ]);
   });
 

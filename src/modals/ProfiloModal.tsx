@@ -1,5 +1,6 @@
 // ProfiloModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
 import { haVotato } from '../sondaggi.ts';
+import ModalShell from './ModalShell.tsx';
 
 function ProfiloModal(props: any) {
   if (!props.showProfilo || props.isProf) return null;
@@ -42,41 +43,16 @@ function ProfiloModal(props: any) {
   var totCard = mieCard.length;
   var pctComm = totCard > 0 ? Math.round((meiCommenti / totCard) * 10) / 10 : 0;
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,.8)',
-        zIndex: 400,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={function () {
+    <ModalShell
+      open={true}
+      onClose={function () {
         setShowProfilo(false);
       }}
+      ariaLabel="Profilo studente"
+      maxWidth={380}
+      zIndex={400}
+      style={{ padding: 28 }}
     >
-      {
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Profilo studente"
-          style={{
-            background: 'rgba(15,23,42,.92)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
-            border: '1px solid rgba(255,255,255,.11)',
-            borderRadius: 20,
-            boxShadow: '0 24px 60px rgba(0,0,0,.5)',
-            padding: 28,
-            maxWidth: 380,
-            width: '100%',
-          }}
-          onClick={function (e: any) {
-            e.stopPropagation();
-          }}
-        >
           {
             <div style={{ textAlign: 'center', marginBottom: 20 }}>
               {user.photoURL && (
@@ -94,7 +70,7 @@ function ProfiloModal(props: any) {
                   }}
                 />
               )}
-              {<div style={{ fontWeight: 800, color: '#f1f5f9', fontSize: 17 }}>{user.nome + ' ' + user.cognome}</div>}
+              {<div style={{ fontWeight: 800, color: 'var(--sb-text-1)', fontSize: 17 }}>{user.nome + ' ' + user.cognome}</div>}
               {/* Solo la classe dell'ANNO SELEZIONATO (props.classeCorrente):
                   il campo piatto legacy mostrava la classe di un altro anno. */}
               {props.classeCorrente && (
@@ -116,17 +92,17 @@ function ProfiloModal(props: any) {
           {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
               {[
-                { v: c(meiCommenti), l: 'Commenti scritti', i: '💬', c: '#a5b4fc' },
-                { v: c(meiLike), l: 'Like dati', i: '👍', c: 'var(--c-primary, #6366f1)' },
-                { v: c(meiVoti), l: 'Sondaggi votati', i: '🗳️', c: '#22c55e' },
-                { v: c(meiPref), l: 'Preferiti', i: '★', c: 'var(--c-warn, #fbbf24)' },
+                { v: c(meiCommenti), l: 'Commenti scritti', i: '💬', c: 'var(--sb-primary-fg)' },
+                { v: c(meiLike), l: 'Like dati', i: '👍', c: 'var(--sb-info-fg)' },
+                { v: c(meiVoti), l: 'Sondaggi votati', i: '🗳️', c: 'var(--sb-success-fg)' },
+                { v: c(meiPref), l: 'Preferiti', i: '★', c: 'var(--sb-warn-fg)' },
               ].map(function (s: any) {
                 return (
                   <div
                     key={s.l}
                     style={{
-                      background: 'rgba(255,255,255,.04)',
-                      border: '1px solid rgba(255,255,255,.08)',
+                      background: 'var(--sb-surface)',
+                      border: '1px solid var(--sb-line)',
                       borderRadius: 12,
                       padding: '12px 14px',
                       textAlign: 'center',
@@ -134,7 +110,7 @@ function ProfiloModal(props: any) {
                   >
                     {<div style={{ fontSize: 26, fontWeight: 800, color: s.c }}>{s.v}</div>}
                     {
-                      <div style={{ fontSize: 11, color: 'rgba(255,255,255,.58)', marginTop: 2 }}>
+                      <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginTop: 2 }}>
                         {s.i + ' ' + s.l}
                       </div>
                     }
@@ -146,17 +122,17 @@ function ProfiloModal(props: any) {
           {meiCommenti > 0 && (
             <div
               style={{
-                background: 'rgba(var(--c-primary-rgb),.1)',
-                border: '1px solid rgba(var(--c-primary-rgb),.2)',
+                background: 'var(--sb-primary-soft-bg)',
+                border: '1px solid var(--sb-primary-soft-border)',
                 borderRadius: 10,
                 padding: '10px 14px',
                 marginBottom: 14,
                 textAlign: 'center',
                 fontSize: 12,
-                color: 'rgba(255,255,255,.6)',
+                color: 'var(--sb-text-2)',
               }}
             >
-              Media di {<span style={{ color: '#a5b4fc', fontWeight: 800 }}>{pctComm}</span>} commenti per card
+              Media di {<span style={{ color: 'var(--sb-primary-fg)', fontWeight: 800 }}>{pctComm}</span>} commenti per card
             </div>
           )}
           {
@@ -167,7 +143,7 @@ function ProfiloModal(props: any) {
               style={{
                 width: '100%',
                 padding: 11,
-                background: 'linear-gradient(135deg,var(--c-primary, #6366f1),#8b5cf6)',
+                background: 'var(--sb-accent-grad)',
                 color: '#fff',
                 border: 'none',
                 borderRadius: 11,
@@ -179,9 +155,7 @@ function ProfiloModal(props: any) {
               Chiudi
             </button>
           }
-        </div>
-      }
-    </div>
+    </ModalShell>
   );
 }
 

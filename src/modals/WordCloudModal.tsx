@@ -1,4 +1,5 @@
 // WordCloudModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
+import ModalShell from './ModalShell.tsx';
 
 function WordCloudModal(props: any) {
   if (!props.showWordCloud || !props.isProf) return null;
@@ -22,83 +23,38 @@ function WordCloudModal(props: any) {
   var maxFreq = parole.length > 0 ? parole[0][1] : 1;
   var aiCardClasses = props.aiCardClasses || [];
   return (
-    <div
-      onClick={function () {
+    <ModalShell
+      open={true}
+      onClose={function () {
         setShowWordCloud(false);
       }}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,.85)',
-        backdropFilter: 'blur(6px)',
-        zIndex: 600,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
+      labelledBy="wordcloud-modal-title"
+      maxWidth={660}
+      zIndex={600}
+      style={{ maxHeight: '85vh', overflowY: 'auto' }}
     >
-      {
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="wordcloud-modal-title"
-          onClick={function (e: any) {
-            e.stopPropagation();
-          }}
-          style={{
-            background: 'rgba(15,20,40,.97)',
-            border: '1px solid rgba(var(--c-primary-rgb),.3)',
-            borderRadius: 20,
-            padding: 24,
-            maxWidth: 660,
-            width: '100%',
-            maxHeight: '85vh',
-            overflowY: 'auto',
-            boxShadow: '0 24px 60px rgba(0,0,0,.6)',
+      <div className="sb-modal-header" style={{ marginBottom: 16 }}>
+        <div>
+          <h3 id="wordcloud-modal-title" className="sb-modal-title">
+            ☁️ Analisi parole per classe
+          </h3>
+          <p style={{ margin: '4px 0 0', color: 'var(--sb-text-3)', fontSize: 11 }}>
+            Esamina i commenti per classe e individua i termini più ricorrenti nella discussione.
+          </p>
+        </div>
+        <button
+          aria-label="Chiudi"
+          className="sb-modal-close"
+          onClick={function () {
+            setShowWordCloud(false);
           }}
         >
-          {
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              {
-                <div>
-                  {
-                    <h3 id="wordcloud-modal-title" style={{ margin: 0, color: '#f1f5f9', fontSize: 16, fontWeight: 800 }}>
-                      ☁️ Analisi parole per classe
-                    </h3>
-                  }
-                  {
-                    <p style={{ margin: '4px 0 0', color: 'rgba(255,255,255,.45)', fontSize: 11 }}>
-                      Esamina i commenti per classe e individua i termini più ricorrenti nella discussione.
-                    </p>
-                  }
-                </div>
-              }
-              {
-                <button
-                  aria-label="Chiudi"
-                  onClick={function () {
-                    setShowWordCloud(false);
-                  }}
-                  style={{
-                    background: 'rgba(255,255,255,.08)',
-                    border: 'none',
-                    borderRadius: '50%',
-                    width: 28,
-                    height: 28,
-                    cursor: 'pointer',
-                    fontSize: 15,
-                    color: 'rgba(255,255,255,.7)',
-                  }}
-                >
-                  ×
-                </button>
-              }
-            </div>
-          }
+          ×
+        </button>
+      </div>
           {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16, alignItems: 'center' }}>
-              {<div style={{ fontSize: 11, color: 'rgba(255,255,255,.55)', fontWeight: 700 }}>Filtro classi:</div>}
+              {<div style={{ fontSize: 11, color: 'var(--sb-text-3)', fontWeight: 700 }}>Filtro classi:</div>}
               {
                 <button
                   onClick={function () {
@@ -107,9 +63,9 @@ function WordCloudModal(props: any) {
                   style={{
                     padding: '3px 10px',
                     borderRadius: 20,
-                    border: '1px solid ' + (wcTarget === 'tutte' ? 'var(--c-primary, #6366f1)' : 'rgba(255,255,255,.15)'),
-                    background: wcTarget === 'tutte' ? 'rgba(var(--c-primary-rgb),.25)' : 'transparent',
-                    color: wcTarget === 'tutte' ? '#a5b4fc' : 'rgba(255,255,255,.55)',
+                    border: '1px solid ' + (wcTarget === 'tutte' ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+                    background: wcTarget === 'tutte' ? 'var(--sb-primary-soft-bg)' : 'transparent',
+                    color: wcTarget === 'tutte' ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                     fontSize: 11,
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -128,9 +84,9 @@ function WordCloudModal(props: any) {
                     style={{
                       padding: '3px 10px',
                       borderRadius: 20,
-                      border: '1px solid ' + (wcTarget === 'classe_' + cl ? 'var(--c-primary, #6366f1)' : 'rgba(255,255,255,.1)'),
-                      background: wcTarget === 'classe_' + cl ? 'rgba(var(--c-primary-rgb),.25)' : 'transparent',
-                      color: wcTarget === 'classe_' + cl ? '#a5b4fc' : 'rgba(255,255,255,.45)',
+                      border: '1px solid ' + (wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
+                      background: wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-bg)' : 'transparent',
+                      color: wcTarget === 'classe_' + cl ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                       fontSize: 11,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -157,18 +113,18 @@ function WordCloudModal(props: any) {
                   marginBottom: 16,
                   padding: '12px 14px',
                   borderRadius: 12,
-                  background: 'rgba(255,255,255,.05)',
-                  border: '1px solid rgba(255,255,255,.08)',
+                  background: 'var(--sb-surface)',
+                  border: '1px solid var(--sb-line)',
                 }}
               >
-                {<span style={{ fontSize: 12, color: 'rgba(255,255,255,.68)' }}>{'Card: ' + stats.cardCount}</span>}
+                {<span style={{ fontSize: 12, color: 'var(--sb-text-2)' }}>{'Card: ' + stats.cardCount}</span>}
                 {
-                  <span style={{ fontSize: 12, color: 'rgba(255,255,255,.68)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--sb-text-2)' }}>
                     {'Commenti: ' + stats.commentCount}
                   </span>
                 }
                 {
-                  <span style={{ fontSize: 12, color: 'rgba(255,255,255,.68)' }}>
+                  <span style={{ fontSize: 12, color: 'var(--sb-text-2)' }}>
                     {'Studenti: ' + stats.studentCount}
                   </span>
                 }
@@ -176,7 +132,7 @@ function WordCloudModal(props: any) {
             );
           })()}
           {parole.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: 'rgba(255,255,255,.35)' }}>
+            <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--sb-text-3)' }}>
               {<div style={{ fontSize: 40, marginBottom: 8 }}>💬</div>}
               {
                 <div style={{ fontSize: 13 }}>
@@ -231,27 +187,25 @@ function WordCloudModal(props: any) {
               style={{
                 marginTop: 16,
                 paddingTop: 12,
-                borderTop: '1px solid rgba(255,255,255,.06)',
+                borderTop: '1px solid var(--sb-line)',
                 display: 'flex',
                 gap: 12,
                 flexWrap: 'wrap',
               }}
             >
               {
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,.35)' }}>
+                <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
                   {'Parole analizzate: ' + parole.length}
                 </span>
               }
               {
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,.35)' }}>
+                <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
                   {'Parola più usata: ' + parole[0][0] + ' (' + parole[0][1] + 'x)'}
                 </span>
               }
             </div>
           )}
-        </div>
-      }
-    </div>
+    </ModalShell>
   );
 }
 

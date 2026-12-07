@@ -1,11 +1,7 @@
-// SommarioModal.jsx · ScuolaBoard
-// Fix: import diretti di useState/useEffect — il refactor UMD→ES ha rimosso
-// i global React (window.React) e questo file lazy usava ancora `React` nudo
-// → ReferenceError "React is not defined" al click su "📝 Riassumi".
+// SommarioModal.tsx · ScuolaBoard
 import { useState, useEffect } from 'react';
 
 function SommarioModal__({ $ }: any) {
-  var isLight = !!$.isLight;
   var [expanded, setExpanded] = useState(false);
   // reset espansione quando cambia card
   var _showId = $.showSommario;
@@ -30,8 +26,9 @@ function SommarioModal__({ $ }: any) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: isLight ? 'rgba(15,23,42,.45)' : 'rgba(0,0,0,.8)',
-        backdropFilter: 'blur(4px)',
+        background: 'var(--sb-overlay-bg)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         zIndex: 600,
         display: 'flex',
         alignItems: 'center',
@@ -40,54 +37,57 @@ function SommarioModal__({ $ }: any) {
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Riassunto discussione"
         style={{
-          background: isLight ? '#ffffff' : '#1c1a2e',
-          border: isLight ? '1px solid rgba(15,23,42,.10)' : '1px solid rgba(34,197,94,.35)',
-          borderRadius: 20,
+          background: 'var(--sb-dialog-bg)',
+          border: '1px solid var(--sb-success-soft-border)',
+          borderRadius: 16,
           padding: 26,
           maxWidth: 500,
           width: '100%',
           maxHeight: '80vh',
           overflowY: 'auto',
-          boxShadow: isLight ? '0 20px 60px rgba(15,23,42,.15)' : 'none',
+          boxShadow: 'var(--sb-menu-shadow)',
         }}
         onClick={function (e: any) {
           e.stopPropagation();
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12, gap: 10 }}>
           <div>
-            <h3 style={{ margin: '0 0 4px', color: isLight ? '#0f172a' : '#f1f5f9', fontSize: 15, fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 4px', color: 'var(--sb-text-1)', fontSize: 16, fontWeight: 700 }}>
               📝 Riassunto discussione
             </h3>
-            <p style={{ margin: 0, color: isLight ? '#64748b' : 'rgba(255,255,255,.45)', fontSize: 11 }}>
+            <p style={{ margin: 0, color: 'var(--sb-text-3)', fontSize: 11.5 }}>
               {'"' + card.titolo + '" · ' + (card.commenti || []).length + ' commenti'}
             </p>
           </div>
           <button
             onClick={function () {
-              // force=true: la rigenerazione è ESCLICITA → ignora la cache
-              // persistita (altrimenti non farebbe nulla se i commenti
-              // non sono cambiati).
+              // force=true: la rigenerazione è ESPLICITA → ignora la cache
+              // persistita (altrimenti non farebbe nulla se i commenti non sono cambiati).
               $.riassuntiCommentiRun(card, true);
             }}
             disabled={loading}
             style={{
-              background: 'rgba(34,197,94,.15)',
-              border: '1px solid rgba(34,197,94,.3)',
+              background: 'var(--sb-success-soft-bg)',
+              border: '1px solid var(--sb-success-soft-border)',
               borderRadius: 8,
               padding: '4px 10px',
               cursor: loading ? 'not-allowed' : 'pointer',
               fontSize: 11,
-              color: 'var(--c-success, #4ade80)',
+              color: 'var(--sb-success-fg)',
               fontWeight: 700,
+              flexShrink: 0,
             }}
           >
             {loading ? '⏳' : '↻ Rigenera'}
           </button>
         </div>
         {loading && (
-          <div style={{ textAlign: 'center', padding: 30, color: isLight ? '#475569' : 'rgba(255,255,255,.58)' }}>
+          <div style={{ textAlign: 'center', padding: 30, color: 'var(--sb-text-2)' }}>
             <div style={{ fontSize: 28, animation: 'spin 1.5s linear infinite', display: 'inline-block' }}>⚙️</div>
             <div style={{ marginTop: 8, fontSize: 12 }}>Analisi in corso…</div>
           </div>
@@ -101,12 +101,12 @@ function SommarioModal__({ $ }: any) {
               <div>
                 <div
                   style={{
-                    background: isLight ? 'rgba(34,197,94,.06)' : 'rgba(34,197,94,.07)',
-                    border: isLight ? '1px solid rgba(34,197,94,.14)' : '1px solid rgba(34,197,94,.2)',
+                    background: 'var(--sb-surface-2)',
+                    border: '1px solid var(--sb-success-soft-border)',
                     borderRadius: 12,
                     padding: '14px 16px',
                     fontSize: 13,
-                    color: isLight ? '#1e293b' : 'rgba(255,255,255,.85)',
+                    color: 'var(--sb-text-1)',
                     lineHeight: 1.8,
                     whiteSpace: 'pre-wrap',
                   }}
@@ -122,12 +122,12 @@ function SommarioModal__({ $ }: any) {
                     }}
                     style={{
                       marginTop: 8,
-                      background: 'rgba(34,197,94,.12)',
-                      border: '1px solid rgba(34,197,94,.28)',
+                      background: 'var(--sb-success-soft-bg)',
+                      border: '1px solid var(--sb-success-soft-border)',
                       borderRadius: 8,
                       padding: '6px 12px',
                       fontSize: 12,
-                      color: 'var(--c-success, #4ade80)',
+                      color: 'var(--sb-success-fg)',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -143,21 +143,21 @@ function SommarioModal__({ $ }: any) {
             style={{
               marginTop: 10,
               paddingTop: 8,
-              borderTop: isLight ? '1px solid rgba(15,23,42,.08)' : '1px solid rgba(34,197,94,.15)',
+              borderTop: '1px solid var(--sb-line)',
               display: 'flex',
               alignItems: 'center',
               gap: 5,
             }}
           >
-            <span style={{ fontSize: 10, color: isLight ? '#64748b' : 'rgba(255,255,255,.35)' }}>🤖</span>
-            <span style={{ fontSize: 10, color: isLight ? '#64748b' : 'rgba(255,255,255,.35)', fontStyle: 'italic' }}>
+            <span style={{ fontSize: 10, color: 'var(--sb-text-3)' }}>🤖</span>
+            <span style={{ fontSize: 10, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
               Generato con IA – revisionato dal docente
             </span>
           </div>
         )}
         {!loading && !res && (
-          <div style={{ textAlign: 'center', color: isLight ? '#64748b' : 'rgba(255,255,255,.45)', padding: 20 }}>
-            Clicca Rigenera per avviare l'analisi
+          <div style={{ textAlign: 'center', color: 'var(--sb-text-3)', padding: 20 }}>
+            Clicca Rigenera per avviare l&apos;analisi
           </div>
         )}
         <button
@@ -168,10 +168,10 @@ function SommarioModal__({ $ }: any) {
             width: '100%',
             marginTop: 14,
             padding: 10,
-            background: isLight ? 'rgba(15,23,42,.06)' : 'rgba(255,255,255,.08)',
-            color: isLight ? '#334155' : 'rgba(255,255,255,.6)',
-            border: isLight ? '1px solid rgba(15,23,42,.08)' : 'none',
-            borderRadius: 11,
+            background: 'var(--sb-btn-soft-bg)',
+            color: 'var(--sb-text-2)',
+            border: '1px solid var(--sb-btn-soft-border)',
+            borderRadius: 10,
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',

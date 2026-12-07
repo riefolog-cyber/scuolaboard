@@ -58,13 +58,13 @@ function QuizBuilder(props: any) {
               {
                 <label
                   style={{
-                    background: 'rgba(255,255,255,.06)',
-                    border: '1px solid rgba(255,255,255,.15)',
+                    background: 'var(--sb-btn-soft-bg)',
+                    border: '1px solid var(--sb-btn-soft-border)',
                     borderRadius: 7,
                     padding: '4px 11px',
                     cursor: 'pointer',
                     fontSize: 11,
-                    color: 'rgba(255,255,255,.75)',
+                    color: 'var(--sb-text-2)',
                     fontWeight: 800,
                     display: 'flex',
                     alignItems: 'center',
@@ -94,13 +94,13 @@ function QuizBuilder(props: any) {
                     setShowAiQuizGen(true);
                   }}
                   style={{
-                    background: 'linear-gradient(135deg,rgba(var(--c-primary-rgb),.3),rgba(139,92,246,.25))',
-                    border: '1px solid rgba(var(--c-primary-rgb),.5)',
+                    background: 'var(--sb-primary-soft-bg)',
+                    border: '1px solid var(--sb-primary-soft-border)',
                     borderRadius: 7,
                     padding: '4px 11px',
                     cursor: 'pointer',
                     fontSize: 11,
-                    color: '#c4b5fd',
+                    color: 'var(--sb-primary-fg)',
                     fontWeight: 800,
                     display: 'flex',
                     alignItems: 'center',
@@ -110,7 +110,7 @@ function QuizBuilder(props: any) {
                   ✨ Genera con AI
                 </button>
               }
-              {<label style={{ fontSize: 11, color: 'rgba(255,255,255,.52)' }}>⏱ Timer (min):</label>}
+              {<label style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>⏱ Timer (min):</label>}
               {
                 <input
                   type="number"
@@ -134,13 +134,13 @@ function QuizBuilder(props: any) {
         <div
           role="status"
           style={{
-            background: esitoImport.errore ? 'rgba(239,68,68,.12)' : 'rgba(34,197,94,.12)',
-            border: '1px solid ' + (esitoImport.errore ? 'rgba(239,68,68,.35)' : 'rgba(34,197,94,.3)'),
+            background: esitoImport.errore ? 'var(--sb-danger-soft-bg)' : 'var(--sb-success-soft-bg)',
+            border: '1px solid ' + (esitoImport.errore ? 'var(--sb-danger-soft-border)' : 'var(--sb-success-soft-border)'),
             borderRadius: 8,
             padding: '7px 10px',
             marginBottom: 8,
             fontSize: 11,
-            color: esitoImport.errore ? '#fca5a5' : '#86efac',
+            color: esitoImport.errore ? 'var(--sb-danger-fg)' : 'var(--sb-success-fg)',
             lineHeight: 1.5,
           }}
         >
@@ -156,7 +156,7 @@ function QuizBuilder(props: any) {
               {esitoImport.scartate && esitoImport.scartate.length > 0 && (
                 // Niente silenzio: se 3 domande su 12 non sono entrate, il docente
                 // deve saperlo con il motivo, altrimenti crede che il file avesse 9 domande.
-                <div style={{ marginTop: 3, color: 'rgba(255,255,255,.5)' }}>
+                <div style={{ marginTop: 3, color: 'var(--sb-text-2)' }}>
                   ⚠️ {esitoImport.scartate.length} scartate — la prima (n. {esitoImport.scartate[0].indice}):{' '}
                   {esitoImport.scartate[0].motivo}
                 </div>
@@ -181,7 +181,7 @@ function QuizBuilder(props: any) {
                 // Il colore diverso della card della domanda è il segnale veloce per
                 // l'insegnante: sa subito quali domande ha scritto lui e quali sono
                 // uscite dall'IA, prima di pubblicare.
-                <div style={{ fontSize: 9, color: 'rgba(165,180,252,.75)', marginBottom: 5, fontStyle: 'italic' }}>
+                <div style={{ fontSize: 9, color: 'var(--sb-primary-fg)', marginBottom: 5, fontStyle: 'italic' }}>
                   🤖 Generata con l'IA — da rivedere prima di pubblicare
                 </div>
               )}
@@ -230,8 +230,8 @@ function QuizBuilder(props: any) {
                       padding: '3px 6px',
                       width: 'auto',
                       flex: 1,
-                      color: '#f1f5f9',
-                      background: '#1c1a2e',
+                      color: 'var(--sb-text-1)',
+                      background: 'var(--sb-input-bg)',
                     })}
                   >
                     {<option value="multipla">Scelta multipla</option>}
@@ -299,7 +299,7 @@ function QuizBuilder(props: any) {
                             width: 18,
                             height: 18,
                             borderRadius: '50%',
-                            border: '2px solid ' + (d.corretta === String(j) ? '#22c55e' : 'rgba(255,255,255,.2)'),
+                            border: '2px solid ' + (d.corretta === String(j) ? '#22c55e' : 'var(--sb-line-strong)'),
                             background: d.corretta === String(j) ? '#22c55e' : 'transparent',
                             cursor: 'pointer',
                             flexShrink: 0,
@@ -327,7 +327,7 @@ function QuizBuilder(props: any) {
                   );
                 })}
                 {
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,.45)', marginTop: 2 }}>
+                  <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginTop: 2 }}>
                     ● = risposta corretta
                   </div>
                 }
@@ -349,10 +349,10 @@ function QuizBuilder(props: any) {
                       style={{
                         flex: 1,
                         padding: '6px',
-                        border: '2px solid ' + (d.corretta === vf ? '#22c55e' : 'rgba(255,255,255,.15)'),
+                        border: '2px solid ' + (d.corretta === vf ? 'var(--sb-success-fg)' : 'var(--sb-line-strong)'),
                         borderRadius: 8,
-                        background: d.corretta === vf ? 'rgba(34,197,94,.15)' : 'transparent',
-                        color: d.corretta === vf ? 'var(--c-success, #4ade80)' : 'rgba(255,255,255,.65)',
+                        background: d.corretta === vf ? 'var(--sb-success-soft-bg)' : 'transparent',
+                        color: d.corretta === vf ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
                         cursor: 'pointer',
                         fontWeight: 700,
                         fontSize: 12,
@@ -365,7 +365,7 @@ function QuizBuilder(props: any) {
               </div>
             )}
             {d.tipo === 'aperta' && (
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.45)', padding: '4px 0', fontStyle: 'italic' }}>
+              <div style={{ fontSize: 11, color: 'var(--sb-text-3)', padding: '4px 0', fontStyle: 'italic' }}>
                 ✨ L'AI valuterà punti di forza, lacune e suggerirà un'azione didattica
               </div>
             )}

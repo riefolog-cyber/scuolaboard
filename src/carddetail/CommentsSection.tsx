@@ -53,8 +53,8 @@ function CommentsSection({ $, c }: any) {
               marginBottom: 4,
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: isReply ? 11 : 12, color: '#a5b4fc' }}>
-              {isReply && <span style={{ color: 'rgba(var(--c-primary-rgb),.55)', marginRight: 4 }}>↳</span>}
+            <span style={{ fontWeight: 700, fontSize: isReply ? 11.5 : 12.5, color: 'var(--sb-primary-fg)' }}>
+              {isReply && <span style={{ color: 'var(--sb-primary-fg)', opacity: 0.7, marginRight: 4 }}>↳</span>}
               {item.autore || 'Anonimo'}
               {item.modificato ? ' ✎' : ''}
               {tutti && item.classe && (
@@ -64,9 +64,9 @@ function CommentsSection({ $, c }: any) {
                     marginLeft: 6,
                     fontSize: 10,
                     fontWeight: 800,
-                    background: 'rgba(251,146,60,.18)',
-                    border: '1px solid rgba(251,146,60,.35)',
-                    color: '#fdba74',
+                    background: 'var(--sb-warn-soft-bg)',
+                    border: '1px solid var(--sb-warn-soft-border)',
+                    color: 'var(--sb-warn-fg)',
                     borderRadius: 6,
                     padding: '0 5px',
                   }}
@@ -76,7 +76,7 @@ function CommentsSection({ $, c }: any) {
               )}
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 10, color: 'rgba(255,255,255,.35)' }}>{$.timeAgo(item.data)}</span>
+              <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>{$.timeAgo(item.data)}</span>
               {!isEditing && (
                 <button
                   onClick={function (e: any) {
@@ -89,7 +89,7 @@ function CommentsSection({ $, c }: any) {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#a5b4fc',
+                    color: 'var(--sb-primary-fg)',
                     cursor: 'pointer',
                     fontSize: 11,
                     padding: '1px 4px',
@@ -110,7 +110,7 @@ function CommentsSection({ $, c }: any) {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#a5b4fc',
+                    color: 'var(--sb-primary-fg)',
                     cursor: 'pointer',
                     fontSize: 11,
                     padding: '1px 4px',
@@ -135,7 +135,7 @@ function CommentsSection({ $, c }: any) {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: 'rgba(248,113,113,.75)',
+                    color: 'var(--sb-danger-fg)',
                     cursor: 'pointer',
                     fontSize: 11,
                     padding: '1px 4px',
@@ -169,8 +169,8 @@ function CommentsSection({ $, c }: any) {
                   minHeight: 110,
                   maxHeight: 200,
                   padding: '12px 14px',
-                  background: 'rgba(255,255,255,.09)',
-                  border: '1.5px solid rgba(var(--c-primary-rgb),.5)',
+                  background: 'var(--sb-input-bg)',
+                  border: '1.5px solid var(--sb-primary-soft-border)',
                   borderRadius: 12,
                   fontSize: 14,
                   lineHeight: 1.6,
@@ -190,15 +190,13 @@ function CommentsSection({ $, c }: any) {
                   aria-label="Salva commento"
                   style={{
                     flex: 1,
-                    padding: '6px 10px',
+                    padding: '7px 10px',
                     background:
-                      $.editingCm.testo && $.editingCm.testo.trim()
-                        ? 'linear-gradient(135deg,var(--c-primary, #6366f1),#a855f7)'
-                        : 'rgba(255,255,255,.08)',
+                      $.editingCm.testo && $.editingCm.testo.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
-                    borderRadius: 8,
+                    borderRadius: 9,
                     color: '#fff',
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: 700,
                     cursor: $.editingCm.testo && $.editingCm.testo.trim() ? 'pointer' : 'not-allowed',
                   }}
@@ -211,12 +209,12 @@ function CommentsSection({ $, c }: any) {
                   }}
                   aria-label="Annulla modifica"
                   style={{
-                    padding: '6px 12px',
-                    background: 'rgba(255,255,255,.07)',
-                    border: '1px solid rgba(255,255,255,.12)',
-                    borderRadius: 8,
-                    color: 'var(--sb-text-3)',
-                    fontSize: 11,
+                    padding: '7px 12px',
+                    background: 'var(--sb-btn-soft-bg)',
+                    border: '1px solid var(--sb-btn-soft-border)',
+                    borderRadius: 9,
+                    color: 'var(--sb-text-2)',
+                    fontSize: 11.5,
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
@@ -247,7 +245,7 @@ function CommentsSection({ $, c }: any) {
                 border: '1px solid rgba(var(--c-primary-rgb),.18)',
               }}
             >
-              <div style={{ fontSize: 11, color: '#a5b4fc', marginBottom: 4, fontWeight: 700 }}>
+              <div style={{ fontSize: 11.5, color: 'var(--sb-primary-fg)', marginBottom: 4, fontWeight: 700 }}>
                 {'↩️ Rispondi a ' + ($.replyTo.autore || '')}
               </div>
               <textarea
@@ -269,8 +267,8 @@ function CommentsSection({ $, c }: any) {
                   minHeight: 110,
                   maxHeight: 180,
                   padding: '12px 14px',
-                  background: 'rgba(255,255,255,.09)',
-                  border: '1.5px solid rgba(var(--c-primary-rgb),.28)',
+                  background: 'var(--sb-input-bg)',
+                  border: '1.5px solid var(--sb-primary-soft-border)',
                   borderRadius: 12,
                   fontSize: 14,
                   lineHeight: 1.6,
@@ -290,15 +288,13 @@ function CommentsSection({ $, c }: any) {
                   aria-label="Invia risposta"
                   style={{
                     flex: 1,
-                    padding: '6px 10px',
+                    padding: '7px 10px',
                     background:
-                      $.replyTesto && $.replyTesto.trim()
-                        ? 'linear-gradient(135deg,var(--c-primary, #6366f1),#a855f7)'
-                        : 'rgba(255,255,255,.08)',
+                      $.replyTesto && $.replyTesto.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
-                    borderRadius: 8,
+                    borderRadius: 9,
                     color: '#fff',
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: 700,
                     cursor: $.replyTesto && $.replyTesto.trim() ? 'pointer' : 'not-allowed',
                   }}
@@ -312,12 +308,12 @@ function CommentsSection({ $, c }: any) {
                   }}
                   aria-label="Annulla risposta"
                   style={{
-                    padding: '6px 12px',
-                    background: 'rgba(255,255,255,.07)',
-                    border: '1px solid rgba(255,255,255,.12)',
-                    borderRadius: 8,
-                    color: 'var(--sb-text-3)',
-                    fontSize: 11,
+                    padding: '7px 12px',
+                    background: 'var(--sb-btn-soft-bg)',
+                    border: '1px solid var(--sb-btn-soft-border)',
+                    borderRadius: 9,
+                    color: 'var(--sb-text-2)',
+                    fontSize: 11.5,
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
@@ -338,8 +334,8 @@ function CommentsSection({ $, c }: any) {
                 background: 'none',
                 border: 'none',
                 // Colore di AVVISO (testo di ammonizione), non una superficie: ambra scura sul
-                  // chiaro, grigio sul scuro. Resta un ternario di proposito.
-                  color: isLight ? '#b45309' : 'rgba(255,255,255,.35)',
+                // chiaro, secondario sul scuro. Resta un ternario di proposito (tema-token.test).
+                color: isLight ? '#b45309' : 'var(--sb-text-3)',
                 cursor: 'pointer',
                 fontSize: 10,
                 fontWeight: 700,
@@ -406,14 +402,15 @@ function CommentsSection({ $, c }: any) {
         </div>
       )}
       {visibili.length === 0 && (
-        <div style={{ textAlign: 'center', padding: 16, color: 'rgba(255,255,255,.35)', fontSize: 12 }}>
+        <div style={{ textAlign: 'center', padding: 18, color: 'var(--sb-text-3)', fontSize: 12.5 }}>
           {!tutti && contesto ? 'Nessun commento della ' + contesto + '. Scrivi il primo!' : 'Nessun commento. Scrivi il primo!'}
         </div>
       )}
 
-      {/* Comment input - extra large per Android */}
+      {/* Comment input - id="cm-textarea" usato da CardItem ("Commenta") per scroll+focus */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <textarea
+          id="cm-textarea"
           value={$.nc.testo || ''}
           onInput={function (e: any) {
             $.setNc({ testo: e.target.value });
@@ -438,8 +435,8 @@ function CommentsSection({ $, c }: any) {
             minHeight: 120,
             maxHeight: 220,
             padding: '14px 16px',
-            background: 'rgba(255,255,255,.09)',
-            border: '1.5px solid rgba(var(--c-primary-rgb),.35)',
+            background: 'var(--sb-input-bg)',
+            border: '1.5px solid var(--sb-primary-soft-border)',
             borderRadius: 14,
             fontSize: 15,
             lineHeight: 1.6,
@@ -460,10 +457,10 @@ function CommentsSection({ $, c }: any) {
             minWidth: 80,
             alignSelf: 'flex-end',
             background:
-              $.nc.testo && $.nc.testo.trim() ? 'linear-gradient(135deg,var(--c-primary, #6366f1),#a855f7)' : 'rgba(255,255,255,.08)',
+              $.nc.testo && $.nc.testo.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
             border: 'none',
             borderRadius: 14,
-            color: '#fff',
+            color: $.nc.testo && $.nc.testo.trim() ? '#fff' : 'var(--sb-text-3)',
             fontSize: 14,
             fontWeight: 800,
             cursor: $.nc.testo && $.nc.testo.trim() ? 'pointer' : 'not-allowed',
