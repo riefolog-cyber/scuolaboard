@@ -335,7 +335,7 @@ function CommentsSection({ $, c }: any) {
                 border: 'none',
                 // Colore di AVVISO (testo di ammonizione), non una superficie: ambra scura sul
                 // chiaro, secondario sul scuro. Resta un ternario di proposito (tema-token.test).
-                color: isLight ? '#b45309' : 'var(--sb-text-3)',
+                color: isLight ? '#8a4b0f' : 'var(--sb-text-3)',
                 cursor: 'pointer',
                 fontSize: 10,
                 fontWeight: 700,
