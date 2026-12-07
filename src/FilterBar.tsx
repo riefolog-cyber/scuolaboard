@@ -14,9 +14,9 @@ function FilterBar__({ $: props$ }: any) {
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          padding: '4px 16px',
+          padding: '3px 16px',
           cursor: 'pointer',
-          minHeight: 30,
+          minHeight: 26,
           maxWidth: 1532,
           margin: '0 auto',
         }}
@@ -76,8 +76,8 @@ function FilterBar__({ $: props$ }: any) {
           className="filter-panel-open"
           style={{
             display: 'flex',
-            gap: 5,
-            padding: '4px 16px 10px',
+            gap: 4,
+            padding: '2px 16px 7px',
             flexWrap: 'wrap',
             alignItems: 'center',
             maxWidth: 1532,

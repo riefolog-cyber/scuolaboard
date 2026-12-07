@@ -87,11 +87,22 @@ function NuovaCardModal(props: any) {
               }}
             />
           }
-          {
-            <h3 id="nuova-card-modal-title" style={{ margin: '0 0 4px', color: 'var(--sb-text-1)', fontSize: 15, fontWeight: 800 }}>
+          <div className="sb-modal-header" style={{ marginBottom: 4 }}>
+            <h3 id="nuova-card-modal-title" className="sb-modal-title" style={{ fontSize: 15 }}>
               {editMode ? '✏️ Modifica card' : !isProf ? '💡 Proponi una card' : '➕ Nuova card'}
             </h3>
-          }
+            <button
+              type="button"
+              className="sb-modal-close"
+              aria-label="Chiudi modale"
+              onClick={function () {
+                setShowModal(false);
+                if (editMode) setEditMode(null);
+              }}
+            >
+              ✕
+            </button>
+          </div>
           {!editMode && props.bozzaAttiva && (
             <div
               style={{

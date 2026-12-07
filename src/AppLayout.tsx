@@ -16,7 +16,6 @@ import Toasts from './Toasts.tsx';
 import ScrollToTop from './ScrollToTop.tsx';
 import { etichettaSospesi } from './avvisi-classe.ts';
 import FocusTrap from './modals/focusTrap.tsx';
-import StudentiPanel from './StudentiPanel.tsx';
 import Modals from './Modals.tsx';
 
 // Tavolozza accenti «Atelier Lavagna»: ogni voce ha un colore solido AA (≥4.5:1 con testo bianco).
@@ -63,6 +62,9 @@ var LazySommarioModal = lazy(function () {
 });
 var LazyDiagnostica = lazy(function () {
   return import('./Diagnostica.tsx');
+});
+var LazyStudentiPanel = lazy(function () {
+  return import('./StudentiPanel.tsx');
 });
 
 function AppLayout(props: any) {
@@ -1169,7 +1171,15 @@ function AppLayout(props: any) {
 
       {$.viewStudenti && !$.simulaSt && (
         <main id="contenuto-principale" tabIndex={-1} style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-          <StudentiPanel $={$} />
+          <Suspense
+            fallback={
+              <div style={{ padding: 32, width: '100%', textAlign: 'center', color: 'var(--sb-text-3)' }}>
+                Caricamento elenco studenti…
+              </div>
+            }
+          >
+            <LazyStudentiPanel $={$} />
+          </Suspense>
         </main>
       )}
 

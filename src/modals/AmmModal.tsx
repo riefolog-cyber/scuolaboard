@@ -1,6 +1,8 @@
 // AmmModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
 
 import { S as SGlobal } from '../app-utils.tsx';
+import ModalShell from './ModalShell.tsx';
+
 function AmmModal(props: any) {
   if (!props.showAmm) return null;
   var showAmm = props.showAmm;
@@ -8,53 +10,28 @@ function AmmModal(props: any) {
   var S = props.S || SGlobal;
   var cards = props.cards || [];
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'var(--sb-overlay-bg)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        zIndex: 500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={function () {
+    <ModalShell
+      open={true}
+      onClose={function () {
         setShowAmm(null);
       }}
+      labelledBy="amm-modal-title"
+      maxWidth={420}
+      tone="warn"
+      style={{ padding: 26 }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="amm-modal-title"
+      <div style={{ fontSize: 36, textAlign: 'center', marginBottom: 8 }}>⚠️</div>
+      <h3
+        id="amm-modal-title"
+        className="sb-modal-title"
         style={{
-          background: 'var(--sb-dialog-bg)',
-          border: '1px solid var(--sb-warn-soft-border)',
-          borderRadius: 20,
-          padding: 26,
-          maxWidth: 420,
-          width: '100%',
-          boxShadow: 'var(--sb-menu-shadow)',
-        }}
-        onClick={function (e: any) {
-          e.stopPropagation();
+          margin: '0 0 4px',
+          color: 'var(--sb-warn-fg)',
+          textAlign: 'center',
         }}
       >
-        <div style={{ fontSize: 36, textAlign: 'center', marginBottom: 8 }}>⚠️</div>
-        <h3
-          id="amm-modal-title"
-          style={{
-            margin: '0 0 4px',
-            color: 'var(--sb-warn-fg)',
-            fontSize: 16,
-            fontWeight: 800,
-            textAlign: 'center',
-          }}
-        >
-          Ammonisci studente
-        </h3>
+        Ammonisci studente
+      </h3>
         <p
           style={{
             color: 'var(--sb-text-2)',
@@ -239,8 +216,7 @@ function AmmModal(props: any) {
             ⚠️ Invia ammonizione
           </button>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }
 

@@ -958,6 +958,29 @@ function CercaModal(props: any) {
           <span>↑↓ naviga</span>
           <span>↵ apri</span>
           <span>Esc chiudi</span>
+          {props.setShowScorciatoie ? (
+            <button
+              type="button"
+              onClick={function () {
+                setShowCerca(false);
+                props.setShowScorciatoie(true);
+              }}
+              style={{
+                marginLeft: 'auto',
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                color: 'var(--sb-text-3)',
+                fontSize: 10.5,
+                cursor: 'pointer',
+                fontWeight: 600,
+              }}
+            >
+              ? scorciatoie
+            </button>
+          ) : (
+            <span style={{ marginLeft: 'auto' }}>? scorciatoie</span>
+          )}
         </div>
       </div>
     </div>
