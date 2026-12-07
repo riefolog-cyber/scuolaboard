@@ -129,7 +129,7 @@ export function useCards(user: any, annoScolastico: string) {
   var [previewSt, setPreviewSt] = useState(false);
   var [previewClasse, setPreviewClasse] = useState('TUTTE');
   var [filterClasse, setFilterClasse] = useState('tutte');
-  var [filtroBarOpen, setFiltroBarOpen] = useState(false);
+  var [filtroBarOpen, setFiltroBarOpen] = useState(true);
   var [newCardsBanner, setNewCardsBanner] = useState([]);
   var [showBanner, setShowBanner] = useState(false);
   var [view, setView] = useState('bacheca');

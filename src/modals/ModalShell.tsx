@@ -57,7 +57,7 @@ function ModalShell(props: ModalShellProps) {
   return (
     <div
       className="sb-modal-backdrop"
-      style={props.zIndex != null ? { zIndex: props.zIndex } : undefined}
+      style={{ zIndex: props.zIndex != null ? props.zIndex : 500 }}
       onClick={function () {
         onClose && onClose();
       }}
