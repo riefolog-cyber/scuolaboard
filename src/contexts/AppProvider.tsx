@@ -12,6 +12,7 @@ import useAmmonizioni from '../hooks/useAmmonizioni.ts';
 import useClassi from '../hooks/useClassi.ts';
 import useNotifiche from '../hooks/useNotifiche.ts';
 import useTheme from '../hooks/useTheme.ts';
+import useCardDraft from '../hooks/useCardDraft.ts';
 import { segnaApertura } from '../utils/apertura-card.ts';
 import { aggiungiToast, nuovoIdToast } from '../utils/toast.ts';
 import { creaUndoEliminazioni } from '../undo-eliminazione.ts';
@@ -891,65 +892,15 @@ function AppProvider({ children }: any) {
   }
 
   // ── BOZZA NUOVA CARD (autosave in localStorage) ──────────────────────────
-  // Mentre si scrive una NUOVA card la bozza viene salvata (campi di testo,
-  // niente immagini/allegati base64) e ripristinata alla riapertura del FAB:
-  // niente più lavoro perso per chiusura accidentale della modale o refresh.
-  var [bozzaAttiva, setBozzaAttiva] = useState(false);
-
-  // Riduce il form ai soli campi leggeri da persistere (niente base64).
-  function formToDraft(f: any) {
-    return {
-      tipo: f.tipo,
-      titolo: f.titolo || '',
-      testo: f.testo || '',
-      opzioni: (f.opzioni || []).slice(),
-      links: (f.links || []).map(function (l: any) {
-        return { url: l.url || '', label: l.label || '' };
-      }),
-      classi: (f.classi || []).slice(),
-      quizDomande: (f.quizDomande || []).slice(),
-      quizTimer: f.quizTimer,
-      salvata: Date.now(),
-    };
-  }
-
-  // Ricostruisce il form dalla bozza salvata (campi assenti → default FORM0).
-  function draftToForm(d: any) {
-    var base: any = Object.assign({}, FORM0);
-    ['tipo', 'titolo', 'testo', 'opzioni', 'links', 'classi', 'quizDomande', 'quizTimer'].forEach(function (k) {
-      if (d && d[k] != null) base[k] = d[k];
-    });
-    return base;
-  }
-
-  // Apre la modale NUOVA card; se esiste una bozza per questo utente la
-  // ripristina nel form (con toast) invece di partire da FORM0 vuoto.
-  function apriNuovaCard() {
-    setEditMode(null);
-    var d = null;
-    try {
-      if (user && user.uid && SB.LS && SB.LS.draft) d = SB.LS.draft.get(user.uid);
-    } catch (e) {}
-    if (d && (String(d.titolo || '').trim() || String(d.testo || '').trim())) {
-      setForm(draftToForm(d));
-      setBozzaAttiva(true);
-      showToast('📋 Bozza caricata', 'ok');
-    } else {
-      setForm(Object.assign({}, FORM0));
-      setBozzaAttiva(false);
-    }
-    modals.setShowModal(true);
-  }
-
-  // Scarta la bozza salvata e azzera il form (chip ✕ nella modale).
-  function scartaBozza() {
-    try {
-      if (user && user.uid && SB.LS && SB.LS.draft) SB.LS.draft.rm(user.uid);
-    } catch (e) {}
-    setBozzaAttiva(false);
-    setForm(Object.assign({}, FORM0));
-    showToast('Bozza scartata', 'warn');
-  }
+  var { bozzaAttiva, setBozzaAttiva, formToDraft, apriNuovaCard, scartaBozza } = useCardDraft({
+    user: user,
+    form0: FORM0,
+    setForm: setForm,
+    setEditMode: setEditMode,
+    setShowModal: modals.setShowModal,
+    showToast: showToast,
+    draftStorage: SB.LS && SB.LS.draft,
+  });
 
   async function handleImgUpload(e: any, isCover: any) {
     var files = Array.from(e.target.files) as File[];

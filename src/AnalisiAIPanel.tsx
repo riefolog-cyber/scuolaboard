@@ -1,0 +1,286 @@
+// AnalisiAIPanel.tsx · vista dedicata all'Analisi AI della bacheca (caricata lazy)
+
+function AnalisiAIPanel({ $ }: any) {
+  return (
+    <div style={{ maxWidth: 920, margin: '0 auto' }}>
+      <div className="surface-card" style={{ borderRadius: 18, padding: '20px 22px', marginBottom: 18 }}>
+        <h2
+          style={{
+            fontSize: 21,
+            fontWeight: 900,
+            color: 'var(--sb-text-1)',
+            marginBottom: 4,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          🤖 Analisi AI della bacheca
+        </h2>
+        <p style={{ fontSize: 13, color: 'var(--sb-text-3)', margin: '0 0 16px' }}>
+          L'AI analizza le card della bacheca per fornire spunti didattici, riepiloghi e suggerimenti.
+        </p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <select
+            aria-label="Tipo di analisi AI"
+            value={$.aiTarget}
+            onChange={function (e: any) {
+              $.setAiTarget(e.target.value);
+            }}
+            style={{
+              background: 'var(--sb-input-bg)',
+              border: '1px solid var(--sb-primary-soft-border)',
+              borderRadius: 11,
+              padding: '9px 14px',
+              fontSize: 13,
+              color: 'var(--sb-text-1)',
+              cursor: 'pointer',
+              fontWeight: 600,
+            }}
+          >
+            <option value="tutte">📊 Analisi unica (tutte le classi)</option>
+            <option value="suddivisa">📋 Analisi suddivisa per classe</option>
+            <option disabled value="">
+              ──────────────
+            </option>
+            {$.CLASSI_LIST.map(function (cl: any) {
+              return (
+                <option key={cl} value={cl}>
+                  {'📌 ' + cl}
+                </option>
+              );
+            })}
+          </select>
+          <button
+            onClick={function () {
+              $.runAI();
+            }}
+            disabled={$.aiRunning}
+            className="btn btn-primary"
+            style={{
+              padding: '9px 22px',
+              fontWeight: 800,
+              cursor: $.aiRunning ? 'not-allowed' : 'pointer',
+              opacity: $.aiRunning ? 0.6 : 1,
+            }}
+          >
+            {$.aiRunning ? '⏳ Analisi in corso…' : '🚀 Avvia analisi AI'}
+          </button>
+        </div>
+      </div>
+
+      {$.aiErr && (
+        <div
+          style={{
+            background: 'var(--sb-danger-soft-bg)',
+            border: '1px solid var(--sb-danger-soft-border)',
+            borderRadius: 14,
+            padding: '13px 16px',
+            marginBottom: 16,
+            color: 'var(--sb-danger-fg)',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          {'⚠️ ' + $.aiErr}
+        </div>
+      )}
+
+      {$.aiResult &&
+        !$.aiRunning &&
+        (function () {
+          if ($.aiTarget !== 'suddivisa' || $.aiResult.riepilogo) {
+            var r = $.aiResult;
+            return (
+              <div
+                style={{
+                  background: 'var(--sb-surface)',
+                  border: '1px solid var(--sb-primary-soft-border)',
+                  borderRadius: 18,
+                  padding: '22px 24px',
+                  boxShadow: 'var(--sb-card-shadow)',
+                }}
+              >
+                <div style={{ marginBottom: 18 }}>
+                  <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-primary-fg)', marginBottom: 6 }}>
+                    📝 Riepilogo
+                  </h3>
+                  <p style={{ fontSize: 13.5, color: 'var(--sb-text-2)', lineHeight: 1.7, margin: 0 }}>{r.riepilogo}</p>
+                </div>
+                {r.dibattito && (
+                  <div style={{ marginBottom: 18 }}>
+                    <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-success-fg)', marginBottom: 6 }}>
+                      💬 Dibattito
+                    </h3>
+                    <p style={{ fontSize: 13.5, color: 'var(--sb-text-2)', lineHeight: 1.7, margin: 0 }}>{r.dibattito}</p>
+                  </div>
+                )}
+                {r.punti_chiave && r.punti_chiave.length > 0 && (
+                  <div style={{ marginBottom: 18 }}>
+                    <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-warn-fg)', marginBottom: 8 }}>
+                      🔑 Punti chiave
+                    </h3>
+                    {r.punti_chiave.map(function (p: any, i: any) {
+                      return (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: 13.5,
+                            color: 'var(--sb-text-2)',
+                            padding: '5px 0',
+                            display: 'flex',
+                            gap: 8,
+                            alignItems: 'flex-start',
+                          }}
+                        >
+                          <span style={{ color: 'var(--sb-warn-fg)', fontWeight: 800, flexShrink: 0 }}>{i + 1}.</span>
+                          {p}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {r.spunti_dibattito && r.spunti_dibattito.length > 0 && (
+                  <div>
+                    <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-pin-fg)', marginBottom: 8 }}>
+                      💡 Spunti didattici
+                    </h3>
+                    {r.spunti_dibattito.map(function (s: any, i: any) {
+                      return (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: 13.5,
+                            color: 'var(--sb-text-2)',
+                            padding: '5px 0',
+                            display: 'flex',
+                            gap: 8,
+                            alignItems: 'flex-start',
+                          }}
+                        >
+                          <span style={{ color: 'var(--sb-pin-fg)', fontWeight: 800, flexShrink: 0 }}>▶</span>
+                          {s}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <div
+                  style={{
+                    marginTop: 16,
+                    paddingTop: 10,
+                    borderTop: '1px solid var(--sb-line)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                >
+                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>🤖</span>
+                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
+                    Analisi generata con IA – revisionata dal docente
+                  </span>
+                </div>
+              </div>
+            );
+          }
+
+          var classi = Object.keys($.aiResult).sort();
+          return classi.map(function (cl) {
+            var r = $.aiResult[cl];
+            if (!r || !r.riepilogo) return null;
+            return (
+              <div
+                key={cl}
+                style={{
+                  background: 'var(--sb-surface)',
+                  border: '1px solid var(--sb-primary-soft-border)',
+                  borderRadius: 16,
+                  padding: '18px 20px',
+                  marginBottom: 14,
+                  boxShadow: 'var(--sb-card-shadow)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    marginBottom: 12,
+                    paddingBottom: 10,
+                    borderBottom: '1px solid var(--sb-line)',
+                  }}
+                >
+                  <span
+                    style={{
+                      background: $.classeColor(cl, $.classiCustom),
+                      color: '#fff',
+                      borderRadius: 8,
+                      padding: '4px 12px',
+                      fontSize: 13,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {cl}
+                  </span>
+                  <span style={{ fontSize: 13.5, color: 'var(--sb-text-1)', fontWeight: 700 }}>{r.riepilogo}</span>
+                </div>
+                {r.punti_chiave && r.punti_chiave.length > 0 && (
+                  <div style={{ marginBottom: 8 }}>
+                    {r.punti_chiave.map(function (p: any, i: any) {
+                      return (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: 13,
+                            color: 'var(--sb-text-2)',
+                            padding: '3px 0',
+                            display: 'flex',
+                            gap: 6,
+                          }}
+                        >
+                          {'🔹 ' + p}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <div
+                  style={{
+                    marginTop: 10,
+                    paddingTop: 8,
+                    borderTop: '1px solid var(--sb-line)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                >
+                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>🤖</span>
+                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
+                    Analisi generata con IA – revisionata dal docente
+                  </span>
+                </div>
+              </div>
+            );
+          });
+        })()}
+
+      {!$.aiResult && !$.aiRunning && !$.aiErr && (
+        <div
+          className="empty-state surface-card"
+          style={{ padding: '44px 24px', borderRadius: 18, borderStyle: 'dashed' }}
+        >
+          <div className="empty-state-icon" style={{ fontSize: 50 }}>
+            🤖
+          </div>
+          <div className="empty-state-title">Analisi AI disponibile</div>
+          <div className="empty-state-sub">
+            Scegli l'ambito e clicca "Avvia analisi AI" per ottenere un riepilogo didattico, punti chiave e spunti di
+            dibattito basati sulle card della bacheca.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default AnalisiAIPanel;

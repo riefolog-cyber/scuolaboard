@@ -274,7 +274,7 @@ describe('AppLayout', () => {
     expect(openGuida).toHaveBeenCalledWith(true);
   });
 
-  it('nella vista Analisi AI senza risultati mostra un solo empty state (non duplicato)', () => {
+  it('nella vista Analisi AI senza risultati mostra un solo empty state (non duplicato)', async () => {
     var Wrapper = wrap(
       {
         user: { uid: '123', nome: 'Prof', cognome: 'Test', photoURL: null, classe: null, classiPerAnno: {} },
@@ -285,6 +285,7 @@ describe('AppLayout', () => {
       { view: 'analisi' }
     );
     var { container } = render(React.createElement(AppLayout), { wrapper: Wrapper });
+    await screen.findByText('Analisi AI disponibile');
     expect(container.querySelectorAll('.empty-state').length).toBe(1);
   });
 

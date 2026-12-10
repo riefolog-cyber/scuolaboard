@@ -38,17 +38,25 @@ function PrintModal(props: any) {
   else if (fc && fc !== 'tutte') filtri.push('classe ' + fc);
   if (props.isProf && !props.simulaSt && filtri.length === 0) filtri.push('tutte le classi');
 
-  // Blocca lo scroll di sfondo mentre l'anteprima è aperta.
+  // Blocca lo scroll di sfondo e consente la chiusura con Escape mentre l'anteprima è aperta.
   useEffect(
     function () {
       if (!props.showStampa) return;
       var prev = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      function onKeyDown(e: KeyboardEvent) {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          props.setShowStampa(false);
+        }
+      }
+      document.addEventListener('keydown', onKeyDown);
       return function () {
         document.body.style.overflow = prev;
+        document.removeEventListener('keydown', onKeyDown);
       };
     },
-    [props.showStampa]
+    [props.showStampa, props.setShowStampa]
   );
 
   if (!props.showStampa) return null;
@@ -93,18 +101,11 @@ function PrintModal(props: any) {
           </div>
         </div>
         <button
+          type="button"
+          className="sb-modal-close"
           aria-label="Chiudi anteprima stampa"
           onClick={function () {
             props.setShowStampa(false);
-          }}
-          style={{
-            background: 'var(--sb-btn-soft-bg)',
-            border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 8,
-            padding: '5px 10px',
-            cursor: 'pointer',
-            fontSize: 13,
-            color: 'var(--sb-text-2)',
           }}
         >
           ✕

@@ -1,6 +1,8 @@
 // ClasseModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
 
 import { S as SGlobal } from '../app-utils.tsx';
+import ModalShell from './ModalShell.tsx';
+
 function ClasseModal(props: any) {
   if (!props.showClasseModal) return null;
   var S = props.S || SGlobal;
@@ -33,41 +35,19 @@ function ClasseModal(props: any) {
   var listaVuota = CLASSI_LIST.length === 0 && !isDisabled;
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'var(--sb-overlay-bg)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        zIndex: 500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={function () {
-        if (!isObbligatoria) props.setShowClasseModal(false);
-      }}
+    <ModalShell
+      open={true}
+      onClose={
+        isObbligatoria
+          ? undefined
+          : function () {
+              props.setShowClasseModal(false);
+            }
+      }
+      labelledBy="classe-modal-title"
+      maxWidth={440}
+      style={{ padding: 28 }}
     >
-      {
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="classe-modal-title"
-          style={{
-            background: 'var(--sb-dialog-bg)',
-            border: '1px solid var(--sb-line-strong)',
-            borderRadius: 20,
-            padding: 28,
-            maxWidth: 440,
-            width: '100%',
-            boxShadow: 'var(--sb-menu-shadow)',
-          }}
-          onClick={function (e: any) {
-            e.stopPropagation();
-          }}
-        >
           {
             <div style={{ textAlign: 'center', marginBottom: 16 }}>
               {<div style={{ fontSize: 44, marginBottom: 8 }}>🏫</div>}
@@ -268,9 +248,7 @@ function ClasseModal(props: any) {
               )}
             </div>
           )}
-        </div>
-      }
-    </div>
+    </ModalShell>
   );
 }
 

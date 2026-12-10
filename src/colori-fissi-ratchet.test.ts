@@ -52,6 +52,7 @@ import allegatoHtmlPreviewRaw from './carddetail/AllegatoHtmlPreview.tsx?raw';
 import lightboxModalRaw from './modals/LightboxModal.tsx?raw';
 import modalShellRaw from './modals/ModalShell.tsx?raw';
 import scorciatoieModalRaw from './modals/ScorciatoieModal.tsx?raw';
+import analisiAIPanelRaw from './AnalisiAIPanel.tsx?raw';
 import appUtilsRaw from './app-utils.tsx?raw';
 
 var BIANCO_FISSO = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,/g;
@@ -96,6 +97,7 @@ var SOGLIE: Record<string, number> = {
   'modals/LightboxModal.tsx': 0,
   'modals/ModalShell.tsx': 0,
   'modals/ScorciatoieModal.tsx': 0,
+  'AnalisiAIPanel.tsx': 0,
   'app-utils.tsx': 0,
 };
 
@@ -137,6 +139,7 @@ var FILE: Record<string, string> = {
   'modals/LightboxModal.tsx': lightboxModalRaw,
   'modals/ModalShell.tsx': modalShellRaw,
   'modals/ScorciatoieModal.tsx': scorciatoieModalRaw,
+  'AnalisiAIPanel.tsx': analisiAIPanelRaw,
   'app-utils.tsx': appUtilsRaw,
 };
 
