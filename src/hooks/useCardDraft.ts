@@ -14,7 +14,7 @@ export function formToDraft(f: any): CardDraft {
     links: (f.links || []).map(function (l: any): CardLink {
       return { url: l.url || '', label: l.label || '' };
     }),
-    classi: (f.classi || []).slice(),
+    classi: Array.isArray(f.classi) ? f.classi.slice() : [],
     quizDomande: (f.quizDomande || []).slice(),
     quizTimer: f.quizTimer,
     salvata: Date.now(),
