@@ -217,9 +217,9 @@ describe('Import quiz da file (docente)', () => {
     fireEvent.input(screen.getByPlaceholderText('Es. Riflessione su…'), { target: { value: t } });
   }
 
-  function carica(nome: string, contenuto: string, tipo: string) {
+  async function carica(nome: string, contenuto: string, tipo: string) {
     const file = new File([contenuto], nome, { type: tipo });
-    fireEvent.change(screen.getByLabelText('Importa quiz da file JSON o HTML'), { target: { files: [file] } });
+    fireEvent.change(await screen.findByLabelText('Importa quiz da file JSON o HTML'), { target: { files: [file] } });
   }
 
   it('importa un .json con 2 domande e le salva nella card con le risposte corrette', async () => {
@@ -228,7 +228,7 @@ describe('Import quiz da file (docente)', () => {
     scriviTitolo('Quiz importato');
     scegliTipoQuiz();
 
-    carica(
+    await carica(
       'quiz.json',
       JSON.stringify({
         domande: [
@@ -263,7 +263,7 @@ describe('Import quiz da file (docente)', () => {
     scriviTitolo('Quiz rotto');
     scegliTipoQuiz();
 
-    carica('rotto.json', '{ non e json', 'application/json');
+    await carica('rotto.json', '{ non e json', 'application/json');
 
     await waitFor(() => expect(screen.getByText(/JSON non valido/)).toBeTruthy());
     expect(screen.queryByText(/domande importate/)).toBeNull();
@@ -283,7 +283,7 @@ describe('Import quiz da file (docente)', () => {
     scriviTitolo('Da html');
     scegliTipoQuiz();
 
-    carica(
+    await carica(
       'quiz.html',
       '<!doctype html><html><body><div class="q" style="display:none">Domanda</div><script>quizData=[' +
         '{"question":"Perche rispondere peggiora le cose?","hint":"un aiuto",' +
