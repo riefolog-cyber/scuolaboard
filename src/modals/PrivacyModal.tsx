@@ -1,6 +1,7 @@
 // PrivacyModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
 // Esteso: mostra procedura privacy completa quando showPrivacyInfo è attivo
 import { salvaConsenso } from '../consensi-servizio.ts';
+import ModalShell from './ModalShell.tsx';
 
 var SB = window.SB || {};
 
@@ -10,117 +11,59 @@ function PrivacyModal(props: any) {
 
   if (!isOpen) return null;
 
-  // Modal "Prima di iniziare" — prima accettazione
+  // Modal "Prima di iniziare" — prima accettazione (non chiudibile via Escape o backdrop)
   if (!isInfo) {
     return (
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'var(--sb-overlay-bg)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          zIndex: 500,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 20,
-        }}
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="privacy-consent-title"
-          style={{
-            background: 'var(--sb-dialog-bg)',
-            border: '1px solid var(--sb-line-strong)',
-            borderRadius: 20,
-            padding: 28,
-            maxWidth: 440,
-            width: '100%',
-            boxShadow: 'var(--sb-menu-shadow)',
+      <ModalShell open={true} labelledBy="privacy-consent-title" maxWidth={440} style={{ padding: 28 }}>
+        <div style={{ textAlign: 'center', marginBottom: 16 }}>
+          <div style={{ fontSize: 44, marginBottom: 8 }}>🔒</div>
+          <div id="privacy-consent-title" style={{ fontWeight: 900, color: 'var(--sb-text-1)', fontSize: 18, marginBottom: 4 }}>
+            Prima di iniziare
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--sb-text-3)', lineHeight: 1.6 }}>
+            Questa bacheca è uno strumento didattico del tuo insegnante.
+          </div>
+        </div>
+        <button
+          onClick={function () {
+            try {
+              if (props.user && props.user.uid) SB.LS.privacy.set(props.user.uid);
+            } catch (e) {}
+            // L'accettazione non resta solo in questo browser: la prova
+            // durevole va in consensi/{uid} (vedi consensi-servizio.ts).
+            if (props.user && props.user.uid) salvaConsenso(props.user.uid).catch(function () {});
+            props.setShowPrivacy(false);
           }}
-          onClick={function (e: any) {
-            e.stopPropagation();
+          style={{
+            width: '100%',
+            padding: 13,
+            background: 'var(--sb-accent-grad)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 12,
+            fontSize: 14,
+            fontWeight: 800,
+            cursor: 'pointer',
           }}
         >
-          <div style={{ textAlign: 'center', marginBottom: 16 }}>
-            <div style={{ fontSize: 44, marginBottom: 8 }}>🔒</div>
-            <div id="privacy-consent-title" style={{ fontWeight: 900, color: 'var(--sb-text-1)', fontSize: 18, marginBottom: 4 }}>
-              Prima di iniziare
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--sb-text-3)', lineHeight: 1.6 }}>
-              Questa bacheca è uno strumento didattico del tuo insegnante.
-            </div>
-          </div>
-          <button
-            onClick={function () {
-              try {
-                if (props.user && props.user.uid) SB.LS.privacy.set(props.user.uid);
-              } catch (e) {}
-              // L'accettazione non resta solo in questo browser: la prova
-              // durevole va in consensi/{uid} (vedi consensi-servizio.ts).
-              if (props.user && props.user.uid) salvaConsenso(props.user.uid).catch(function () {});
-              props.setShowPrivacy(false);
-            }}
-            style={{
-              width: '100%',
-              padding: 13,
-              background: 'var(--sb-accent-grad)',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 12,
-              fontSize: 14,
-              fontWeight: 800,
-              cursor: 'pointer',
-            }}
-          >
-            ✓ Ho capito, accetto
-          </button>
-        </div>
-      </div>
+          ✓ Ho capito, accetto
+        </button>
+      </ModalShell>
     );
   }
 
   // Modal informativa privacy — spiegazione procedura AI
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'var(--sb-overlay-bg)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        zIndex: 500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-      onClick={function () {
+    <ModalShell
+      open={true}
+      onClose={function () {
         props.setShowPrivacyInfo(false);
       }}
+      labelledBy="privacy-info-title"
+      maxWidth={520}
+      style={{ padding: '28px 24px', maxHeight: '85vh', overflowY: 'auto' }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="privacy-info-title"
-        style={{
-          background: 'var(--sb-dialog-bg)',
-          border: '1px solid var(--sb-line-strong)',
-          borderRadius: 20,
-          padding: '28px 24px',
-          maxWidth: 520,
-          width: '100%',
-          maxHeight: '85vh',
-          overflowY: 'auto',
-          boxShadow: 'var(--sb-menu-shadow)',
-        }}
-        onClick={function (e: any) {
-          e.stopPropagation();
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: 20 }}>
+      <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>🛡️</div>
           <div id="privacy-info-title" style={{ fontWeight: 900, color: 'var(--sb-text-1)', fontSize: 18, marginBottom: 4 }}>
             La tua privacy è protetta
@@ -281,8 +224,7 @@ function PrivacyModal(props: any) {
         >
           ✕ Chiudi
         </button>
-      </div>
-    </div>
+    </ModalShell>
   );
 }
 

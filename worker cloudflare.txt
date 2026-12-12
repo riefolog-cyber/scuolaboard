@@ -11,7 +11,7 @@ export default {
     const origin = request.headers.get('Origin');
 
     const makeCorsHeaders = (origin) => ({
-      'Access-Control-Allow-Origin': origin || allowedOrigin,
+      'Access-Control-Allow-Origin': origin && allowedOrigins.includes(origin) ? origin : allowedOrigin,
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Vary': 'Origin'

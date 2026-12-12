@@ -1,9 +1,52 @@
 // LightboxModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
+import { useEffect } from 'react';
+import { sbSafeUrl } from '../utils/format.ts';
+
+function urlImmagineSicura(u: any): string {
+  if (typeof u !== 'string') return '';
+  var trimmed = u.trim();
+  if (!trimmed) return '';
+  if (trimmed.indexOf('data:image/') === 0 || trimmed.indexOf('blob:') === 0) return trimmed;
+  return sbSafeUrl(trimmed) ? trimmed : '';
+}
 
 function LightboxModal(props: any) {
-  if (!props.lightbox) return null;
   var lb = props.lightbox;
   var setLb = props.setLightbox;
+
+  useEffect(
+    function () {
+      if (!lb || typeof setLb !== 'function') return;
+      function onKeyDown(e: KeyboardEvent) {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          setLb(null);
+          return;
+        }
+        if (lb.tutti && lb.tutti.length > 1) {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            var prev = (lb.idx - 1 + lb.tutti.length) % lb.tutti.length;
+            var imgPrev = lb.tutti[prev];
+            setLb({ url: imgPrev.url, didascalia: imgPrev.didascalia || '', tutti: lb.tutti, idx: prev });
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            var next = (lb.idx + 1) % lb.tutti.length;
+            var imgNext = lb.tutti[next];
+            setLb({ url: imgNext.url, didascalia: imgNext.didascalia || '', tutti: lb.tutti, idx: next });
+          }
+        }
+      }
+      document.addEventListener('keydown', onKeyDown);
+      return function () {
+        document.removeEventListener('keydown', onKeyDown);
+      };
+    },
+    [lb, setLb]
+  );
+
+  if (!lb) return null;
+  var imgSrc = urlImmagineSicura(lb.url);
   return (
     <div
       role="dialog"
@@ -77,7 +120,7 @@ function LightboxModal(props: any) {
       )}
       {
         <img
-          src={lb.url}
+          src={imgSrc}
           alt={lb.didascalia || ''}
           onClick={function (e: any) {
             e.stopPropagation();
@@ -109,8 +152,11 @@ function LightboxModal(props: any) {
         <div style={{ marginTop: 8, display: 'flex', gap: 6 }}>
           {lb.tutti.map(function (_: any, i: number) {
             return (
-              <div
+              <button
                 key={i}
+                type="button"
+                aria-label={'Immagine ' + (i + 1) + ' di ' + lb.tutti.length}
+                aria-current={i === lb.idx ? 'true' : undefined}
                 onClick={function (e: any) {
                   e.stopPropagation();
                   var img = lb.tutti[i];
@@ -119,6 +165,8 @@ function LightboxModal(props: any) {
                 style={{
                   width: 8,
                   height: 8,
+                  padding: 0,
+                  border: 'none',
                   borderRadius: '50%',
                   background: i === lb.idx ? '#fff' : 'rgba(244, 241, 232, .45)',
                   cursor: 'pointer',

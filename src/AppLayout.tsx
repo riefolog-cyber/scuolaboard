@@ -9,7 +9,9 @@ import LoginScreen from './LoginScreen.tsx';
 import Header from './Header.tsx';
 import AIOverlay from './AIOverlay.tsx';
 import FilterBar from './FilterBar.tsx';
-import ProposalsPanel from './ProposalsPanel.tsx';
+var LazyProposalsPanel = lazy(function () {
+  return import('./ProposalsPanel.tsx');
+});
 import CardGrid from './CardGrid.tsx';
 import FAB from './FAB.tsx';
 import Toasts from './Toasts.tsx';
@@ -561,7 +563,14 @@ function AppLayout(props: any) {
           </div>
 
           <FilterBar $={$} />
-          <ProposalsPanel $={$} />
+          {(($.cards || []).some(function (c: any) {
+            return c && c.proposta === true;
+          }) ||
+            ($.preferiti && $.preferiti.length > 0)) && (
+            <Suspense fallback={null}>
+              <LazyProposalsPanel $={$} />
+            </Suspense>
+          )}
 
           {/* Area principale bacheca: 1 sola barra controlli + griglia subito in alto */}
           <div style={{ flex: 1, padding: '14px 18px 36px' }}>

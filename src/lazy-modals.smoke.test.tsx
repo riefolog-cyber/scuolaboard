@@ -28,7 +28,23 @@ const LAZY = [
   ['CercaModal', () => import('./modals/CercaModal.tsx'), { showCerca: false, isProf: true }],
   ['ProfiloModal', () => import('./modals/ProfiloModal.tsx'), { showProfilo: false }],
   ['TimerModal', () => import('./modals/TimerModal.tsx'), { showTimerModal: false, showCard: null }],
+  ['PrintModal', () => import('./modals/PrintModal.tsx'), { showStampa: false }],
+  ['ScorciatoieModal', () => import('./modals/ScorciatoieModal.tsx'), { showScorciatoie: false }],
   ['Diagnostica', () => import('./Diagnostica.tsx'), { isLight: false }],
+  ['StudentiPanel', () => import('./StudentiPanel.tsx'), { $: { studenti: [], loadStudenti: () => {} } }],
+  ['AnalisiAIPanel', () => import('./AnalisiAIPanel.tsx'), { $: { CLASSI_LIST: [], aiTarget: 'tutte' } }],
+  ['ProposalsPanel', () => import('./ProposalsPanel.tsx'), { $: { isProf: false, simulaSt: false, cards: [], preferiti: [], myName: () => '' } }],
+  [
+    'AllegatoHtmlPreview',
+    () => import('./carddetail/AllegatoHtmlPreview.tsx'),
+    { al: { name: 'test.html', url: '' }, indice: 0, onChiudi: () => {}, onCompletato: () => {} },
+  ],
+  ['QuizPanel', () => import('./carddetail/QuizPanel.tsx'), { $: {}, c: { quizDomande: [] } }],
+  [
+    'QuizBuilder',
+    () => import('./modals/QuizBuilder.tsx'),
+    { form: { quizDomande: [] }, setForm: () => {}, S: {}, setShowAiQuizGen: () => {} },
+  ],
 ] as const;
 
 describe('smoke test componenti lazy-loaded', () => {

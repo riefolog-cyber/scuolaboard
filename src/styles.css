@@ -56,7 +56,6 @@
   --sb-header-border: rgba(244, 241, 232, .1);
   --sb-header-shadow: 0 2px 14px rgba(4, 10, 8, .34);
   --sb-live-grad: linear-gradient(90deg, rgba(20, 32, 28, .92) 0%, rgba(16, 26, 23, .92) 100%);
-  --sb-live-shadow: none;
   --sb-live-fg: #cfc9ba;
   --sb-live-sep: rgba(244, 241, 232, .28);
   --sb-live-meta: #99a69f;
@@ -95,7 +94,6 @@
   --sb-privacy-grad: transparent;
   --sb-privacy-border: transparent;
   --sb-privacy-fg: #a7d7be;
-  --sb-privacy-check-border: #0f1916;
 
   /* ── Pannello dettaglio & bolle commenti ── */
   --sb-panel-grad: linear-gradient(180deg, rgba(22, 34, 30, .99) 0%, rgba(15, 25, 22, .98) 100%);
@@ -148,7 +146,6 @@ html[data-theme="light"] {
   --sb-header-border: rgba(22, 34, 30, .09);
   --sb-header-shadow: 0 2px 12px rgba(22, 34, 30, .05);
   --sb-live-grad: linear-gradient(90deg, rgba(246, 241, 230, .92) 0%, rgba(241, 234, 219, .92) 100%);
-  --sb-live-shadow: none;
   --sb-live-fg: #3b4b45;
   --sb-live-sep: #9ca7a0;
   --sb-live-meta: #56665f;
@@ -185,7 +182,6 @@ html[data-theme="light"] {
   --sb-privacy-grad: transparent;
   --sb-privacy-border: transparent;
   --sb-privacy-fg: #166534;
-  --sb-privacy-check-border: #fffdf8;
 
   --sb-panel-grad: linear-gradient(180deg, #fffdf8 0%, #f5efe2 100%);
   --sb-panel-shadow: 0 -12px 54px rgba(22, 34, 30, .16);

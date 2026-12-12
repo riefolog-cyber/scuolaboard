@@ -109,7 +109,11 @@
     },
     privacy: {
       get: function (uid: string) {
-        return typeof localStorage !== 'undefined' ? localStorage.getItem(CFG.LS_KEYS.privacy(uid)) : null;
+        try {
+          return typeof localStorage !== 'undefined' ? localStorage.getItem(CFG.LS_KEYS.privacy(uid)) : null;
+        } catch (e) {
+          return null;
+        }
       },
       set: function (uid: string) {
         try {

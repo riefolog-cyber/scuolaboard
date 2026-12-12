@@ -2,21 +2,46 @@
 // filterBtn ora vive in src/modals/filterBtn.ts (estratto con lo split):
 // il vecchio monolite lo esponeva come globale di script; in un ES module
 // va importato esplicitamente.
+import { lazy, Suspense, useEffect } from 'react';
 import filterBtn from './filterBtn.ts';
 import { S as SGlobal } from '../app-utils.tsx';
 import { imgUsageKB } from '../app-provider-helpers.ts';
 import AllegatiPanel from './AllegatiPanel.tsx';
-import QuizBuilder from './QuizBuilder.tsx';
 import OpzioniSondaggio from './OpzioniSondaggio.tsx';
 
+var LazyQuizBuilder = lazy(function () {
+  return import('./QuizBuilder.tsx');
+});
+
 function NuovaCardModal(props: any) {
-  if (!props.showModal) return null;
-  var isProf = props.isProf,
-    form = props.form,
-    setForm = props.setForm;
+  var showModal = !!props.showModal;
+  var showAiQuizGen = !!props.showAiQuizGen;
   var setShowModal = props.setShowModal,
     editMode = props.editMode,
     setEditMode = props.setEditMode;
+
+  useEffect(
+    function () {
+      if (!showModal || showAiQuizGen || typeof setShowModal !== 'function') return;
+      function onKeyDown(e: KeyboardEvent) {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          setShowModal(false);
+          if (editMode && typeof setEditMode === 'function') setEditMode(null);
+        }
+      }
+      document.addEventListener('keydown', onKeyDown);
+      return function () {
+        document.removeEventListener('keydown', onKeyDown);
+      };
+    },
+    [showModal, showAiQuizGen, setShowModal, editMode, setEditMode]
+  );
+
+  if (!showModal) return null;
+  var isProf = props.isProf,
+    form = props.form,
+    setForm = props.setForm;
   var S = props.S || SGlobal,
     CLASSI_LIST = props.CLASSI_LIST || [];
   var addCard = props.addCard,
@@ -706,7 +731,9 @@ function NuovaCardModal(props: any) {
               figli di un elemento React viene RENDUTO come testo e la nota
               compariva in pagina. Non riproporre qui la forma `//`. */}
           {isProf && form.tipo === 'quiz' && (
-            <QuizBuilder form={form} setForm={setForm} S={S} setShowAiQuizGen={props.setShowAiQuizGen} />
+            <Suspense fallback={null}>
+              <LazyQuizBuilder form={form} setForm={setForm} S={S} setShowAiQuizGen={props.setShowAiQuizGen} />
+            </Suspense>
           )}
           {
             <button

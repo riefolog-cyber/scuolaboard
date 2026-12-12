@@ -1,5 +1,5 @@
 // CardDetail.jsx · ScuolaBoard
-import { useContext, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import { normalizeLinks } from './app-utils.tsx';
 import { scrollInVista, scrollInCima } from './utils/scroll.ts';
 import { testoSecondario } from './grafica-testi.ts';
@@ -19,12 +19,16 @@ import { haVotato, totaleVoti, votiDi } from './sondaggi.ts';
 // componente), quindi con `lazy` il chunk si scaricherebbe comunque all'apertura
 // di ogni card: quattro richieste in più e un pop-in, senza risparmio. Per
 // renderlo utile servirebbe spostare la condizione fuori, duplicandola.
-import QuizPanel from './carddetail/QuizPanel.tsx';
+var LazyQuizPanel = lazy(function () {
+  return import('./carddetail/QuizPanel.tsx');
+});
 import AIPanel from './carddetail/AIPanel.tsx';
 import PartecipazionePanel from './carddetail/PartecipazionePanel.tsx';
 import DomandeLiberePanel from './carddetail/DomandeLiberePanel.tsx';
 import CommentsSection from './carddetail/CommentsSection.tsx';
-import AllegatoHtmlPreview from './carddetail/AllegatoHtmlPreview.tsx';
+var LazyAllegatoHtmlPreview = lazy(function () {
+  return import('./carddetail/AllegatoHtmlPreview.tsx');
+});
 import { chiaveAllegato, giaCompletato, leggiConsegne, registraConsegna } from './allegato-consegna-servizio.ts';
 
 // Il tick del countdown sta in una FOGLIA, non in CardDetail__: qui lo stato
@@ -672,27 +676,29 @@ function CardDetail__({ $: props$ }: any) {
                 );
               })}
               {htmlPreview && (
-                <AllegatoHtmlPreview
-                  al={htmlPreview.al}
-                  indice={htmlPreview.i}
-                  onChiudi={function () {
-                    setHtmlPreview(null);
-                  }}
-                  onCompletato={function () {
-                    // L'allegato dichiara di essere finito. Lo registriamo per non
-                    // riproporglielo: NON è un voto (vedi allegato-consegna.ts).
-                    var u = $.user && $.user.uid;
-                    if (!u) return;
-                    var chiave = chiaveAllegato(c.id, htmlPreview.i);
-                    registraConsegna(u, chiave);
-                    // Aggiorna anche in memoria: senza, la riga resterebbe riapribile
-                    // finché non si ricarica la pagina, e sembrerebbe che il
-                    // "non ripeterlo" non funzioni.
-                    setConsegne(function (precedente) {
-                      return Object.assign({}, precedente, { [chiave]: new Date().toISOString() });
-                    });
-                  }}
-                />
+                <Suspense fallback={null}>
+                  <LazyAllegatoHtmlPreview
+                    al={htmlPreview.al}
+                    indice={htmlPreview.i}
+                    onChiudi={function () {
+                      setHtmlPreview(null);
+                    }}
+                    onCompletato={function () {
+                      // L'allegato dichiara di essere finito. Lo registriamo per non
+                      // riproporglielo: NON è un voto (vedi allegato-consegna.ts).
+                      var u = $.user && $.user.uid;
+                      if (!u) return;
+                      var chiave = chiaveAllegato(c.id, htmlPreview.i);
+                      registraConsegna(u, chiave);
+                      // Aggiorna anche in memoria: senza, la riga resterebbe riapribile
+                      // finché non si ricarica la pagina, e sembrerebbe che il
+                      // "non ripeterlo" non funzioni.
+                      setConsegne(function (precedente) {
+                        return Object.assign({}, precedente, { [chiave]: new Date().toISOString() });
+                      });
+                    }}
+                  />
+                </Suspense>
               )}
             </div>
           )}
@@ -816,7 +822,11 @@ function CardDetail__({ $: props$ }: any) {
           )}
 
           {/* Quiz */}
-          <QuizPanel $={$} c={c} />
+          {c.quizDomande && c.quizDomande.length > 0 && (
+            <Suspense fallback={null}>
+              <LazyQuizPanel $={$} c={c} />
+            </Suspense>
+          )}
           </div>
 
           {/* AI Analysis Panel */}

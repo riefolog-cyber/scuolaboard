@@ -1,10 +1,32 @@
 // AiQuizGenModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
+import { useEffect } from 'react';
 import { S as SGlobal } from '../app-utils.tsx';
 
 function AiQuizGenModal(props: any) {
-  if (!props.showAiQuizGen) return null;
-  var S = props.S || SGlobal;
+  var show = !!props.showAiQuizGen;
   var aqg = props.aqg || {};
+  var isLoading = !!aqg.loading;
+  var setShowAiQuizGen = props.setShowAiQuizGen;
+
+  useEffect(
+    function () {
+      if (!show || isLoading || typeof setShowAiQuizGen !== 'function') return;
+      function onKeyDown(e: KeyboardEvent) {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          setShowAiQuizGen(false);
+        }
+      }
+      document.addEventListener('keydown', onKeyDown);
+      return function () {
+        document.removeEventListener('keydown', onKeyDown);
+      };
+    },
+    [show, isLoading, setShowAiQuizGen]
+  );
+
+  if (!show) return null;
+  var S = props.S || SGlobal;
   var setAqg = props.setAqg;
   function saqg(patch: any) {
     setAqg(function (p: any) {

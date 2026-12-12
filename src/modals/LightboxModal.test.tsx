@@ -1,0 +1,82 @@
+// LightboxModal.test.tsx — test accessibilità tastiera, navigazione e sicurezza URL
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, fireEvent, cleanup } from '@testing-library/react';
+import LightboxModal from './LightboxModal.tsx';
+
+describe('LightboxModal', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('non renderizza nulla quando lightbox è null', () => {
+    var { container } = render(<LightboxModal lightbox={null} setLightbox={vi.fn()} />);
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('chiude la modale premendo Escape', () => {
+    var setLightbox = vi.fn();
+    render(
+      <LightboxModal
+        lightbox={{ url: 'https://example.com/foto.jpg', didascalia: 'Lavagna', tutti: [], idx: 0 }}
+        setLightbox={setLightbox}
+      />
+    );
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(setLightbox).toHaveBeenCalledWith(null);
+  });
+
+  it('naviga avanti e indietro con ArrowRight e ArrowLeft (con wrap-around)', () => {
+    var tutti = [
+      { url: 'https://example.com/1.jpg', didascalia: 'Uno' },
+      { url: 'https://example.com/2.jpg', didascalia: 'Due' },
+      { url: 'https://example.com/3.jpg', didascalia: 'Tre' },
+    ];
+    var setLightbox = vi.fn();
+    render(
+      <LightboxModal
+        lightbox={{ url: tutti[0].url, didascalia: 'Uno', tutti: tutti, idx: 0 }}
+        setLightbox={setLightbox}
+      />
+    );
+
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(setLightbox).toHaveBeenLastCalledWith({ url: tutti[1].url, didascalia: 'Due', tutti: tutti, idx: 1 });
+
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(setLightbox).toHaveBeenLastCalledWith({ url: tutti[2].url, didascalia: 'Tre', tutti: tutti, idx: 2 });
+  });
+
+  it('seleziona immagine cliccando sui pulsanti indicatori accessibili', () => {
+    var tutti = [
+      { url: 'https://example.com/1.jpg', didascalia: 'Uno' },
+      { url: 'https://example.com/2.jpg', didascalia: 'Due' },
+      { url: 'https://example.com/3.jpg', didascalia: 'Tre' },
+    ];
+    var setLightbox = vi.fn();
+    var { getByRole } = render(
+      <LightboxModal
+        lightbox={{ url: tutti[0].url, didascalia: 'Uno', tutti: tutti, idx: 0 }}
+        setLightbox={setLightbox}
+      />
+    );
+
+    fireEvent.click(getByRole('button', { name: 'Immagine 2 di 3' }));
+    expect(setLightbox).toHaveBeenCalledWith({ url: tutti[1].url, didascalia: 'Due', tutti: tutti, idx: 1 });
+  });
+
+  it('neutralizza URL pericolosi e consente https:// e data:image/', () => {
+    var r1 = render(<LightboxModal lightbox={{ url: 'javascript:alert(1)', didascalia: '' }} setLightbox={vi.fn()} />);
+    var img1 = r1.container.querySelector('img');
+    expect(img1).not.toBeNull();
+    expect(img1?.getAttribute('src')).toBe('');
+    cleanup();
+
+    var r2 = render(
+      <LightboxModal
+        lightbox={{ url: 'data:image/png;base64,iVBORw0KGgo=', didascalia: 'Schema' }}
+        setLightbox={vi.fn()}
+      />
+    );
+    expect(r2.container.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,iVBORw0KGgo=');
+  });
+});
