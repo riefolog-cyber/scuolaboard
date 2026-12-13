@@ -22,9 +22,7 @@ import { haVotato, totaleVoti, votiDi } from './sondaggi.ts';
 var LazyQuizPanel = lazy(function () {
   return import('./carddetail/QuizPanel.tsx');
 });
-var LazyAIPanel = lazy(function () {
-  return import('./carddetail/AIPanel.tsx');
-});
+import AIPanel from './carddetail/AIPanel.tsx';
 import PartecipazionePanel from './carddetail/PartecipazionePanel.tsx';
 import DomandeLiberePanel from './carddetail/DomandeLiberePanel.tsx';
 import CommentsSection from './carddetail/CommentsSection.tsx';
@@ -853,11 +851,7 @@ function CardDetail__({ $: props$ }: any) {
           </div>
 
           {/* AI Analysis Panel */}
-          {$.cardAiOpen === String(c.id) && (
-            <Suspense fallback={null}>
-              <LazyAIPanel $={$} c={c} />
-            </Suspense>
-          )}
+          <AIPanel $={$} c={c} />
 
           {/* Like + Reactions row */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>

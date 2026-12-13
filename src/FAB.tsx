@@ -29,7 +29,7 @@ function FAB__({ $ }: any) {
         fontSize: 28,
         fontWeight: 700,
         cursor: 'pointer',
-        boxShadow: '0 12px 30px var(--sb-accent-glow), 0 1px 0 rgba(255,255,255,.24) inset',
+        boxShadow: '0 12px 30px var(--sb-accent-glow)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
