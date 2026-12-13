@@ -81,7 +81,7 @@ function StudentiPanel(props: any) {
                 flexShrink: 0,
               }}
             >
-              👥
+              🎓
             </div>
             <div>
               <h2
@@ -92,7 +92,7 @@ function StudentiPanel(props: any) {
                   marginBottom: 4,
                 }}
               >
-                Gestione Studenti
+                👥 Gestione Studenti
               </h2>
               <p style={{ fontSize: 13, color: 'var(--sb-text-3)', margin: 0 }}>
                 Visualizza e gestisci gli studenti registrati, assegna classi e monitora le attività.
@@ -177,10 +177,11 @@ function StudentiPanel(props: any) {
               }}
             >
               {[
-                { label: 'Iscritti totali', val: stats.totale, color: 'var(--sb-primary-fg)' },
-                { label: 'Classi attive', val: stats.classiAttive, color: 'var(--sb-info-fg)' },
+                { label: 'Iscritti totali', icon: '👥', val: stats.totale, color: 'var(--sb-primary-fg)' },
+                { label: 'Classi attive', icon: '🏫', val: stats.classiAttive, color: 'var(--sb-info-fg)' },
                 {
                   label: 'Da assegnare',
+                  icon: stats.daAssegnare > 0 ? '⚠️' : '✅',
                   val: stats.daAssegnare,
                   color: stats.daAssegnare > 0 ? 'var(--sb-warn-fg)' : 'var(--sb-success-fg)',
                 },
@@ -205,7 +206,7 @@ function StudentiPanel(props: any) {
                         lineHeight: 1.15,
                       }}
                     >
-                      {k.val}
+                      {k.icon + ' ' + k.val}
                     </div>
                     <div style={{ fontSize: 11.5, color: 'var(--sb-text-3)', fontWeight: 600, marginTop: 2 }}>
                       {k.label}
