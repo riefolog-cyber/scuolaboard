@@ -95,6 +95,23 @@ describe('StudentiPanel', () => {
     expect(screen.queryByLabelText(/Assegna classe/)).toBeNull();
   });
 
+  it('filtra gli studenti in tempo reale per nome o email e permette di resettare il filtro', () => {
+    renderPanel({
+      studenti: [
+        { uid: '1', nome: 'Mario', cognome: 'Rossi', classe: '1AO', email: 'mario@x.it' },
+        { uid: '2', nome: 'Anna', cognome: 'Bianchi', classe: '1AI', email: 'anna@x.it' },
+      ],
+    });
+    const search = screen.getByLabelText('Filtra studenti') as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'anna' } });
+    expect(screen.getByText('Anna Bianchi')).toBeInTheDocument();
+    expect(screen.queryByText('Mario Rossi')).toBeNull();
+
+    fireEvent.click(screen.getByLabelText('Pulisci filtro studenti'));
+    expect(screen.getByText('Mario Rossi')).toBeInTheDocument();
+    expect(screen.getByText('Anna Bianchi')).toBeInTheDocument();
+  });
+
   it('exports CSV with BOM and semicolons when students exist', async () => {
     const createObjectURL = vi.fn<any>();
     createObjectURL.mockReturnValue('blob:url');

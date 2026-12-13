@@ -1089,10 +1089,12 @@ html.projection .list-pill { font-size: 12px; }
   body { font-size: 15px; }
   button { min-height: 40px; }
 }
+.sb-mobile-handle { display: none; }
 @media (max-width: 480px) {
   .scuola-header { padding: 6px 10px !important; gap: 5px !important; }
   .card-grid { grid-template-columns: minmax(0, 1fr) !important; }
   .sb-sheet-backdrop { align-items: flex-end !important; padding: 0 !important; }
+  .sb-mobile-handle { display: block; }
   .modal-inner {
     border-radius: 18px 18px 0 0 !important;
     padding: 14px !important;

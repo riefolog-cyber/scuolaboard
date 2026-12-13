@@ -29,7 +29,7 @@ function DuplicaModal(props: any) {
       }}
       labelledBy="duplica-modal-title"
       maxWidth={440}
-      tone="warn"
+      tone="primary"
     >
       <div style={{ fontSize: 34, marginBottom: 8 }}>📋</div>
       <h3 id="duplica-modal-title" className="sb-modal-title" style={{ margin: '0 0 4px' }}>
@@ -53,9 +53,9 @@ function DuplicaModal(props: any) {
               style={{
                 padding: '6px 12px',
                 borderRadius: 20,
-                border: '1px solid ' + (sel ? 'var(--sb-warn-soft-border)' : 'var(--sb-btn-soft-border)'),
-                background: sel ? 'var(--sb-warn-soft-bg)' : 'var(--sb-btn-soft-bg)',
-                color: sel ? 'var(--sb-warn-fg)' : 'var(--sb-text-2)',
+                border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+                background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -98,7 +98,7 @@ function DuplicaModal(props: any) {
             fontSize: 14,
             fontWeight: 800,
             cursor: duplicaClassi.length ? 'pointer' : 'not-allowed',
-            background: duplicaClassi.length ? 'linear-gradient(135deg,#f59e0b,#f97316)' : 'var(--sb-btn-soft-bg)',
+            background: duplicaClassi.length ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
             color: duplicaClassi.length ? '#fff' : 'var(--sb-text-3)',
           }}
         >

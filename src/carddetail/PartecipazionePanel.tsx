@@ -51,23 +51,75 @@ function PartecipazionePanel({ $, c }: any) {
         >
           📋 PARTECIPAZIONE
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: 70, textAlign: 'center' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--sb-primary-fg)' }}>{totPart.length}</div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 70,
+              textAlign: 'center',
+              background: 'var(--sb-bubble)',
+              border: '1px solid var(--sb-line)',
+              borderRadius: 12,
+              padding: '10px 8px',
+            }}
+          >
+            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--sb-primary-fg)', fontVariantNumeric: 'tabular-nums' }}>
+              {totPart.length}
+            </div>
             <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>Partecipanti</div>
           </div>
-          <div style={{ flex: 1, minWidth: 70, textAlign: 'center' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--c-success, #4ade80)' }}>{commentiV.length}</div>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 70,
+              textAlign: 'center',
+              background: 'var(--sb-bubble)',
+              border: '1px solid var(--sb-line)',
+              borderRadius: 12,
+              padding: '10px 8px',
+            }}
+          >
+            <div
+              style={{ fontSize: 18, fontWeight: 800, color: 'var(--c-success, #4ade80)', fontVariantNumeric: 'tabular-nums' }}
+            >
+              {commentiV.length}
+            </div>
             <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>Commenti</div>
           </div>
           {c.opzioni && (
-            <div style={{ flex: 1, minWidth: 70, textAlign: 'center' }}>
-              <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--c-warn, #fbbf24)' }}>{votanti.length}</div>
+            <div
+              style={{
+                flex: 1,
+                minWidth: 70,
+                textAlign: 'center',
+                background: 'var(--sb-bubble)',
+                border: '1px solid var(--sb-line)',
+                borderRadius: 12,
+                padding: '10px 8px',
+              }}
+            >
+              <div
+                style={{ fontSize: 18, fontWeight: 800, color: 'var(--c-warn, #fbbf24)', fontVariantNumeric: 'tabular-nums' }}
+              >
+                {votanti.length}
+              </div>
               <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>Votanti</div>
             </div>
           )}
-          <div style={{ flex: 1, minWidth: 70, textAlign: 'center' }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#f97316' }}>{likers.length}</div>
+          <div
+            style={{
+              flex: 1,
+              minWidth: 70,
+              textAlign: 'center',
+              background: 'var(--sb-bubble)',
+              border: '1px solid var(--sb-line)',
+              borderRadius: 12,
+              padding: '10px 8px',
+            }}
+          >
+            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--sb-info-fg)', fontVariantNumeric: 'tabular-nums' }}>
+              {likers.length}
+            </div>
             <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>Like</div>
           </div>
         </div>

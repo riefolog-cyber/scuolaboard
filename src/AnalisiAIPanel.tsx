@@ -4,22 +4,33 @@ function AnalisiAIPanel({ $ }: any) {
   return (
     <div style={{ maxWidth: 920, margin: '0 auto' }}>
       <div className="surface-card" style={{ borderRadius: 18, padding: '20px 22px', marginBottom: 18 }}>
-        <h2
-          style={{
-            fontSize: 21,
-            fontWeight: 900,
-            color: 'var(--sb-text-1)',
-            marginBottom: 4,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          🤖 Analisi AI della bacheca
-        </h2>
-        <p style={{ fontSize: 13, color: 'var(--sb-text-3)', margin: '0 0 16px' }}>
-          L'AI analizza le card della bacheca per fornire spunti didattici, riepiloghi e suggerimenti.
-        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
+          <div
+            aria-hidden="true"
+            style={{
+              width: 42,
+              height: 42,
+              borderRadius: 12,
+              background: 'var(--sb-accent-grad)',
+              boxShadow: '0 6px 18px var(--sb-accent-glow)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 20,
+              flexShrink: 0,
+            }}
+          >
+            🤖
+          </div>
+          <div>
+            <h2 style={{ fontSize: 21, fontWeight: 900, color: 'var(--sb-text-1)', marginBottom: 4 }}>
+              Analisi AI della bacheca
+            </h2>
+            <p style={{ fontSize: 13, color: 'var(--sb-text-3)', margin: 0 }}>
+              L'AI analizza le card della bacheca per fornire spunti didattici, riepiloghi e suggerimenti.
+            </p>
+          </div>
+        </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <select
             aria-label="Tipo di analisi AI"
@@ -30,7 +41,7 @@ function AnalisiAIPanel({ $ }: any) {
             style={{
               background: 'var(--sb-input-bg)',
               border: '1px solid var(--sb-primary-soft-border)',
-              borderRadius: 11,
+              borderRadius: 12,
               padding: '9px 14px',
               fontSize: 13,
               color: 'var(--sb-text-1)',
@@ -101,14 +112,30 @@ function AnalisiAIPanel({ $ }: any) {
                   boxShadow: 'var(--sb-card-shadow)',
                 }}
               >
-                <div style={{ marginBottom: 18 }}>
+                <div
+                  style={{
+                    background: 'var(--sb-bubble)',
+                    border: '1px solid var(--sb-line)',
+                    borderRadius: 14,
+                    padding: '14px 16px',
+                    marginBottom: 12,
+                  }}
+                >
                   <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-primary-fg)', marginBottom: 6 }}>
                     📝 Riepilogo
                   </h3>
                   <p style={{ fontSize: 13.5, color: 'var(--sb-text-2)', lineHeight: 1.7, margin: 0 }}>{r.riepilogo}</p>
                 </div>
                 {r.dibattito && (
-                  <div style={{ marginBottom: 18 }}>
+                  <div
+                    style={{
+                      background: 'var(--sb-bubble)',
+                      border: '1px solid var(--sb-line)',
+                      borderRadius: 14,
+                      padding: '14px 16px',
+                      marginBottom: 12,
+                    }}
+                  >
                     <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-success-fg)', marginBottom: 6 }}>
                       💬 Dibattito
                     </h3>
@@ -116,7 +143,15 @@ function AnalisiAIPanel({ $ }: any) {
                   </div>
                 )}
                 {r.punti_chiave && r.punti_chiave.length > 0 && (
-                  <div style={{ marginBottom: 18 }}>
+                  <div
+                    style={{
+                      background: 'var(--sb-bubble)',
+                      border: '1px solid var(--sb-line)',
+                      borderRadius: 14,
+                      padding: '14px 16px',
+                      marginBottom: 12,
+                    }}
+                  >
                     <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-warn-fg)', marginBottom: 8 }}>
                       🔑 Punti chiave
                     </h3>

@@ -1,5 +1,6 @@
 // ProfiloModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
 import { haVotato } from '../sondaggi.ts';
+import { urlImmagineSicura } from '../utils/format.ts';
 import ModalShell from './ModalShell.tsx';
 
 function ProfiloModal(props: any) {
@@ -55,9 +56,9 @@ function ProfiloModal(props: any) {
     >
           {
             <div style={{ textAlign: 'center', marginBottom: 20 }}>
-              {user.photoURL && (
+              {urlImmagineSicura(user.photoURL) && (
                 <img
-                  src={user.photoURL}
+                  src={urlImmagineSicura(user.photoURL)}
                   alt=""
                   style={{
                     width: 60,
@@ -76,10 +77,11 @@ function ProfiloModal(props: any) {
               {props.classeCorrente && (
                 <span
                   style={{
-                    background: 'rgba(251,146,60,.2)',
-                    color: '#fb923c',
-                    borderRadius: 20,
-                    padding: '2px 10px',
+                    background: 'var(--sb-primary-soft-bg)',
+                    color: 'var(--sb-primary-fg)',
+                    border: '1px solid var(--sb-primary-soft-border)',
+                    borderRadius: 999,
+                    padding: '2px 11px',
                     fontSize: 12,
                     fontWeight: 700,
                   }}
@@ -101,14 +103,14 @@ function ProfiloModal(props: any) {
                   <div
                     key={s.l}
                     style={{
-                      background: 'var(--sb-surface)',
+                      background: 'var(--sb-bubble)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 12,
+                      borderRadius: 14,
                       padding: '12px 14px',
                       textAlign: 'center',
                     }}
                   >
-                    {<div style={{ fontSize: 26, fontWeight: 800, color: s.c }}>{s.v}</div>}
+                    {<div style={{ fontSize: 26, fontWeight: 800, color: s.c, fontVariantNumeric: 'tabular-nums' }}>{s.v}</div>}
                     {
                       <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginTop: 2 }}>
                         {s.i + ' ' + s.l}

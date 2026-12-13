@@ -309,7 +309,10 @@ function CardDetail__({ $: props$ }: any) {
             background: 'var(--sb-handle-grad)',
           }}
         >
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--sb-line-strong)', marginTop: 6 }} />
+          <div
+            className="sb-mobile-handle"
+            style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--sb-line-strong)', marginTop: 6 }}
+          />
           <button
             onClick={function (e: any) {
               e.stopPropagation();
@@ -398,9 +401,6 @@ function CardDetail__({ $: props$ }: any) {
                   transition: 'filter .4s ease, transform .4s ease, opacity .4s ease',
                 }}
               />
-              <div style={{ position: 'absolute', left: 16, bottom: 14, zIndex: 2, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 999, background: 'rgba(15,23,42,.72)', border: '1px solid var(--sb-line-strong)', color: '#fff', backdropFilter: 'blur(8px)', fontWeight: 800, fontSize: 12 }}>
-                <span>{tema.icon}</span><span>{etichettaTipo(c.tipo)}</span>
-              </div>
             </div>
           );
         })()}
@@ -416,8 +416,8 @@ function CardDetail__({ $: props$ }: any) {
                 // scura del tema, già usata da CardItem per lo stesso chip.
                 background: tema.chipBg,
                 color: '#fff',
-                borderRadius: 9,
-                padding: '5px 11px',
+                borderRadius: 999,
+                padding: '5px 12px',
                 fontSize: 11,
                 fontWeight: 800,
                 letterSpacing: 0.6,
@@ -440,7 +440,7 @@ function CardDetail__({ $: props$ }: any) {
               >
                 {cc.slice(0, 3).map(function (cl: any, i: any) {
                   var isCustom = $.CLASSI_DEFAULT.indexOf(cl) < 0;
-                  var ccc = isCustom ? $.classeColor(cl, $.classiCustom) : '#fb923c';
+                  var ccc = isCustom ? $.classeColor(cl, $.classiCustom) : '#4f46e5';
                   return (
                     <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                       <span

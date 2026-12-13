@@ -41,8 +41,8 @@ function CommentsSection({ $, c }: any) {
           style={{
             background: bubbleBg,
             border: '1px solid ' + bubbleBorder,
-            borderRadius: 10,
-            padding: '8px 12px',
+            borderRadius: 14,
+            padding: '10px 14px',
           }}
         >
           <div
@@ -67,8 +67,8 @@ function CommentsSection({ $, c }: any) {
                     background: 'var(--sb-warn-soft-bg)',
                     border: '1px solid var(--sb-warn-soft-border)',
                     color: 'var(--sb-warn-fg)',
-                    borderRadius: 6,
-                    padding: '0 5px',
+                    borderRadius: 999,
+                    padding: '1px 7px',
                   }}
                 >
                   {item.classe}

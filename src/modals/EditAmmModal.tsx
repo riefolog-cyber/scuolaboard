@@ -63,7 +63,7 @@ function EditAmmModal(props: any) {
           style={{
             flex: 2,
             padding: 10,
-            background: 'linear-gradient(135deg,#f59e0b,#f97316)',
+            background: 'linear-gradient(135deg, #b45309, #92400e)',
             color: '#fff',
             border: 'none',
             borderRadius: 10,

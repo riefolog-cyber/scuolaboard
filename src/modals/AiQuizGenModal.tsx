@@ -88,6 +88,7 @@ function AiQuizGenModal(props: any) {
         >
           {
             <div
+              className="sb-mobile-handle"
               style={{
                 width: 32,
                 height: 3,

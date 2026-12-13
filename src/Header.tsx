@@ -1,4 +1,5 @@
 // Header.tsx · ScuolaBoard
+import { urlImmagineSicura } from './utils/format.ts';
 var SB = window.SB || {};
 
 function Header__({ $ }: any) {
@@ -69,8 +70,12 @@ function Header__({ $ }: any) {
           padding: '2px 8px',
         }}
       >
-        {$.user.photoURL && (
-          <img src={$.user.photoURL} alt="" style={{ width: 16, height: 16, borderRadius: '50%', objectFit: 'cover' }} />
+        {urlImmagineSicura($.user.photoURL) && (
+          <img
+            src={urlImmagineSicura($.user.photoURL)}
+            alt=""
+            style={{ width: 16, height: 16, borderRadius: '50%', objectFit: 'cover' }}
+          />
         )}
         {$.isProf ? '👨‍🏫 Prof' : '🎒 ' + $.user.nome}
       </span>
