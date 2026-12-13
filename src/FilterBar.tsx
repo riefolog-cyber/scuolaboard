@@ -8,89 +8,102 @@ function FilterBar__({ $: props$ }: any) {
   var $ = Object.assign({}, props$, useContext(FormContext));
   if (!$.isProf || $.simulaSt || $.view !== 'bacheca') return null;
   return (
-    <div style={{ background: 'var(--sb-surface-2)', borderBottom: '1px solid var(--sb-line)' }}>
+    <div style={{ padding: '10px 18px 0' }}>
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '3px 16px',
-          cursor: 'pointer',
-          minHeight: 26,
-          maxWidth: 1532,
+          maxWidth: 1500,
           margin: '0 auto',
-        }}
-        onClick={function () {
-          $.setFiltroBarOpen(function (v: any) {
-            return !v;
-          });
+          background: 'var(--sb-surface)',
+          border: '1px solid var(--sb-line)',
+          borderRadius: 16,
+          boxShadow: 'var(--sb-card-shadow)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 6,
+          padding: '7px 12px',
         }}
       >
-        <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.6 }}>
-          {$.filterClasse === 'tutte' ? '🏫 FILTRA PER CLASSE' : '🏫 CLASSE: ' + $.filterClasse}
-        </span>
-        {$.filterClasse !== 'tutte' && (
-          <span
-            style={{
-              background: 'var(--sb-accent-solid)',
-              color: '#fff',
-              borderRadius: 999,
-              padding: '1px 8px',
-              fontSize: 10,
-              fontWeight: 800,
-              lineHeight: '16px',
-            }}
-          >
-            {$.filterClasse}
-          </span>
-        )}
-        {$.filterClasse !== 'tutte' && (
-          <button
-            onClick={function (e: any) {
-              e.stopPropagation();
-              $.setFilterClasse('tutte');
-            }}
-            aria-label="×"
-            title="Mostra tutte"
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--sb-text-3)',
-              cursor: 'pointer',
-              fontSize: 12,
-              lineHeight: 1,
-              padding: '0 2px',
-              minWidth: 24,
-              minHeight: 24,
-            }}
-          >
-            ×
-          </button>
-        )}
-        <span style={{ fontSize: 11, color: 'var(--sb-text-3)', marginLeft: 'auto' }}>
-          {$.filtroBarOpen ? '▴' : '▾'}
-        </span>
-      </div>
-      {$.filtroBarOpen && (
         <div
-          className="filter-panel-open"
           style={{
-            display: 'flex',
-            gap: 4,
-            padding: '2px 16px 7px',
-            flexWrap: 'wrap',
+            display: 'inline-flex',
             alignItems: 'center',
-            maxWidth: 1532,
-            margin: '0 auto',
+            gap: 6,
+            padding: '3px 10px',
+            borderRadius: 999,
+            background: 'var(--sb-bubble)',
+            border: '1px solid var(--sb-line)',
+            cursor: 'pointer',
+            minHeight: 26,
+          }}
+          onClick={function () {
+            $.setFiltroBarOpen(function (v: any) {
+              return !v;
+            });
           }}
         >
-          <span style={{ fontSize: 10, color: 'var(--sb-text-3)', fontWeight: 800, letterSpacing: 0.6 }}>
-            CLASSE:
+          <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.6 }}>
+            {$.filterClasse === 'tutte' ? '🏫 FILTRA PER CLASSE' : '🏫 CLASSE: ' + $.filterClasse}
           </span>
-          {$.CLASSI_LIST.map(function (cl: any) {
-            var sel = $.filterClasse === cl;
-            var isCustom = $.CLASSI_DEFAULT.indexOf(cl) < 0;
-            var cc = isCustom ? $.classeColor(cl, $.classiCustom) : '#f97316';
+          {$.filterClasse !== 'tutte' && (
+            <span
+              style={{
+                background: 'var(--sb-accent-solid)',
+                color: '#fff',
+                borderRadius: 999,
+                padding: '1px 8px',
+                fontSize: 10,
+                fontWeight: 800,
+                lineHeight: '16px',
+              }}
+            >
+              {$.filterClasse}
+            </span>
+          )}
+          {$.filterClasse !== 'tutte' && (
+            <button
+              onClick={function (e: any) {
+                e.stopPropagation();
+                $.setFilterClasse('tutte');
+              }}
+              aria-label="×"
+              title="Mostra tutte"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--sb-text-3)',
+                cursor: 'pointer',
+                fontSize: 12,
+                lineHeight: 1,
+                padding: '0 2px',
+                minWidth: 24,
+                minHeight: 24,
+              }}
+            >
+              ×
+            </button>
+          )}
+          <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+            {$.filtroBarOpen ? '▴' : '▾'}
+          </span>
+        </div>
+        {$.filtroBarOpen && (
+          <div
+            className="filter-panel-open"
+            style={{
+              display: 'inline-flex',
+              gap: 4,
+              flexWrap: 'wrap',
+              alignItems: 'center',
+            }}
+          >
+            <span style={{ fontSize: 10, color: 'var(--sb-text-3)', fontWeight: 800, letterSpacing: 0.6 }}>
+              CLASSE:
+            </span>
+            {$.CLASSI_LIST.map(function (cl: any) {
+              var sel = $.filterClasse === cl;
+              var isCustom = $.CLASSI_DEFAULT.indexOf(cl) < 0;
+              var cc = isCustom ? $.classeColor(cl, $.classiCustom) : '#4f46e5';
             return (
               <span
                 key={cl}
@@ -379,6 +392,7 @@ function FilterBar__({ $: props$ }: any) {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

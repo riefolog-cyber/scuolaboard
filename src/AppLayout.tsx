@@ -20,14 +20,14 @@ import { etichettaSospesi } from './avvisi-classe.ts';
 import FocusTrap from './modals/focusTrap.tsx';
 import Modals from './Modals.tsx';
 
-// Tavolozza accenti «Atelier Lavagna»: ogni voce ha un colore solido AA (≥4.5:1 con testo bianco).
+// Tavolozza accenti «Nordic Studio»: ogni voce ha un colore solido AA (≥4.5:1 con testo bianco).
 var ACCENTI_TEMA: Record<string, { rgb: string; solid: string; grad: string }> = {
-  terracotta: { rgb: '217, 119, 87', solid: '#b54728', grad: 'linear-gradient(135deg, #c24d2c 0%, #9a3412 100%)' },
-  bosco: { rgb: '45, 138, 108', solid: '#1f6450', grad: 'linear-gradient(135deg, #236e58 0%, #174c3c 100%)' },
-  prussia: { rgb: '59, 130, 182', solid: '#1e4e79', grad: 'linear-gradient(135deg, #256094 0%, #173d60 100%)' },
-  ocra: { rgb: '217, 138, 43', solid: '#8c5311', grad: 'linear-gradient(135deg, #a66214 0%, #78440c 100%)' },
-  bordeaux: { rgb: '205, 86, 106', solid: '#9f1239', grad: 'linear-gradient(135deg, #be123c 0%, #881337 100%)' },
-  ardesia: { rgb: '120, 144, 156', solid: '#334155', grad: 'linear-gradient(135deg, #475569 0%, #1e293b 100%)' },
+  indaco: { rgb: '99, 102, 241', solid: '#4f46e5', grad: 'linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%)' },
+  cobalto: { rgb: '59, 130, 246', solid: '#1d4ed8', grad: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' },
+  smeraldo: { rgb: '20, 184, 166', solid: '#0f766e', grad: 'linear-gradient(135deg, #0d9488 0%, #115e59 100%)' },
+  ametista: { rgb: '139, 92, 246', solid: '#6d28d9', grad: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)' },
+  rubino: { rgb: '244, 63, 94', solid: '#be123c', grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)' },
+  ambra: { rgb: '245, 158, 11', solid: '#b45309', grad: 'linear-gradient(135deg, #d97706 0%, #92400e 100%)' },
 };
 
 // Chip dei filtri rapidi a livello di modulo: evita perdita focus al click.
@@ -112,9 +112,9 @@ function AppLayout(props: any) {
   var [accento, setAccento] = useState(function () {
     try {
       var v = typeof window !== 'undefined' ? window.localStorage.getItem('sb_accento') : null;
-      return v && v in ACCENTI_TEMA ? v : 'terracotta';
+      return v && v in ACCENTI_TEMA ? v : 'indaco';
     } catch (e) {
-      return 'terracotta';
+      return 'indaco';
     }
   });
   var [qfTipo, setQfTipo] = useState('tutti');
@@ -175,7 +175,7 @@ function AppLayout(props: any) {
   useEffect(
     function () {
       try {
-        if (typeof window !== 'undefined') window.localStorage.setItem('sb_accento', accento || 'terracotta');
+        if (typeof window !== 'undefined') window.localStorage.setItem('sb_accento', accento || 'indaco');
       } catch (e) {}
     },
     [accento]
@@ -186,7 +186,7 @@ function AppLayout(props: any) {
         if (typeof document === 'undefined') return;
         document.documentElement.classList.toggle('projection', !!proiezione);
         document.documentElement.classList.toggle('high-contrast', !!altoContrasto);
-        if (accento && accento !== 'terracotta' && ACCENTI_TEMA[accento]) {
+        if (accento && accento !== 'indaco' && ACCENTI_TEMA[accento]) {
           var pal = ACCENTI_TEMA[accento];
           document.documentElement.style.setProperty('--c-primary-rgb', pal.rgb);
           document.documentElement.style.setProperty('--sb-accent-solid', pal.solid);
@@ -255,6 +255,15 @@ function AppLayout(props: any) {
       };
     },
     [$base.user, $base.setShowCerca]
+  );
+
+  var nonProposteCount = useMemo(
+    function () {
+      return ($base.cards || []).filter(function (c: any) {
+        return c && !c.proposta;
+      }).length;
+    },
+    [$base.cards]
   );
 
   var quickFiltered = useMemo(
@@ -414,16 +423,16 @@ function AppLayout(props: any) {
           tabIndex={-1}
           style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
         >
-          {/* Fascia stato ultra-compatta (1 riga): LIVE + contatori + sigilli informativi */}
-          <div style={{ background: 'var(--sb-live-grad)', borderBottom: '1px solid var(--sb-line)' }}>
+          {/* Eyebrow bar trasparente centrata sul canvas: LIVE + contatori + sigilli informativi */}
+          <div style={{ padding: '8px 18px 0' }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                padding: '5px 18px',
+                padding: '2px 4px',
                 flexWrap: 'wrap',
-                maxWidth: 1536,
+                maxWidth: 1500,
                 margin: '0 auto',
               }}
             >
@@ -436,9 +445,7 @@ function AppLayout(props: any) {
               </span>
               <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
               <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                {$.cards.filter(function (c: any) {
-                  return !c.proposta;
-                }).length + ' card'}
+                {nonProposteCount + ' card'}
               </span>
               <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
               <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
@@ -573,7 +580,7 @@ function AppLayout(props: any) {
           )}
 
           {/* Area principale bacheca: 1 sola barra controlli + griglia subito in alto */}
-          <div style={{ flex: 1, padding: '14px 18px 36px' }}>
+          <div style={{ flex: 1, padding: '10px 18px 36px' }}>
             <div style={{ maxWidth: 1500, margin: '0 auto' }}>
               <div
                 className="surface-card bacheca-tools-compact"
@@ -581,7 +588,7 @@ function AppLayout(props: any) {
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,
-                  padding: '6px 0 10px',
+                  padding: '10px 14px',
                   margin: '0 0 16px',
                 }}
               >
@@ -784,14 +791,14 @@ function AppLayout(props: any) {
                           </div>
                           <div className="sb-popover-title">COLORE ACCENTO</div>
                           <div className="accent-picker" aria-label="Colore accento">
-                            {['terracotta', 'bosco', 'prussia', 'ocra', 'bordeaux', 'ardesia'].map(function (k) {
+                            {['indaco', 'cobalto', 'smeraldo', 'ametista', 'rubino', 'ambra'].map(function (k) {
                               var colors: any = {
-                                terracotta: '#b54728',
-                                bosco: '#1f6450',
-                                prussia: '#1e4e79',
-                                ocra: '#8c5311',
-                                bordeaux: '#9f1239',
-                                ardesia: '#334155',
+                                indaco: '#4f46e5',
+                                cobalto: '#1d4ed8',
+                                smeraldo: '#0f766e',
+                                ametista: '#6d28d9',
+                                rubino: '#be123c',
+                                ambra: '#b45309',
                               };
                               return (
                                 <button

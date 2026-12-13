@@ -324,14 +324,14 @@ export function renderLinks(card: any, setShowCard: any) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: 'rgba(59,130,246,.15)',
-                color: '#60a5fa',
+                background: 'var(--sb-primary-soft-bg)',
+                color: 'var(--sb-primary-fg)',
                 padding: '5px 10px',
                 borderRadius: 7,
                 textDecoration: 'none',
                 fontSize: 11,
                 fontWeight: 600,
-                border: '1px solid rgba(59,130,246,.3)',
+                border: '1px solid var(--sb-primary-soft-border)',
               }}
             >
               {'🔗 ' + (l.label || 'Approfondisci')}

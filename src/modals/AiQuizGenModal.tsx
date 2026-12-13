@@ -46,6 +46,7 @@ function AiQuizGenModal(props: any) {
   var bloccato = aqg.regenIdx !== null || importabili === 0;
   return (
     <div
+      className="sb-sheet-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -54,9 +55,9 @@ function AiQuizGenModal(props: any) {
         WebkitBackdropFilter: 'blur(8px)',
         zIndex: 700,
         display: 'flex',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0',
+        padding: 16,
       }}
       onClick={function () {
         if (!aqg.loading) {
@@ -66,19 +67,19 @@ function AiQuizGenModal(props: any) {
     >
       {
         <div
+          className="modal-inner"
           role="dialog"
           aria-modal="true"
           aria-label="Genera quiz con AI"
           style={{
             background: 'var(--sb-dialog-bg)',
-            borderRadius: '20px 20px 0 0',
+            borderRadius: 24,
             padding: 24,
             width: '100%',
             maxWidth: 580,
-            maxHeight: '92vh',
+            maxHeight: '90vh',
             overflowY: 'auto',
             border: '1px solid var(--sb-line-strong)',
-            borderBottom: 'none',
             boxShadow: 'var(--sb-panel-shadow)',
           }}
           onClick={function (e: any) {

@@ -8,6 +8,7 @@ import Countdown from './Countdown.tsx';
 import { temaTipo, etichettaTipo } from './card-tipo-tema.ts';
 import { statoScadenza, labelScadenza, coloreScadenza } from './urgenza.ts';
 import { testoSecondario } from './grafica-testi.ts';
+import { urlImmagineSicura } from './utils/format.ts';
 import { badgeStato } from './stato-card.ts';
 import { totaleVoti, votiDi } from './sondaggi.ts';
 
@@ -42,7 +43,7 @@ function CardItem__({ $, c, idx }: any) {
   var tipoCol = tema.color;
 
   var [azioniOpen, setAzioniOpen] = useState(false);
-  var copertinaSrc = c.copertinaThumb || c.copertina;
+  var copertinaSrc = urlImmagineSicura(c.copertinaThumb || c.copertina);
   var [copertinaLoadedSrc, setCopertinaLoadedSrc] = useState<string | null>(null);
   var copertinaCaricata = copertinaLoadedSrc === copertinaSrc;
   var statoBadges = badgeStato({ pinned: !!c.pinned, nascosta: nascosta, nuova: nuova, isProf: !!$.isProf });
@@ -78,10 +79,10 @@ function CardItem__({ $, c, idx }: any) {
         return {
           background: nascosta ? 'var(--sb-bubble)' : 'var(--sb-surface)',
           border: '1px solid var(--sb-line)',
-          borderRadius: 6,
+          borderRadius: 14,
           overflow: 'hidden',
           opacity: nascosta ? 0.52 : 1,
-          borderLeft: '4px solid ' + tipoBorder,
+          borderTop: '3px solid ' + tipoBorder,
           animationDelay: Math.min(idx || 0, 12) * 22 + 'ms',
         };
       })()}
@@ -92,7 +93,7 @@ function CardItem__({ $, c, idx }: any) {
           $.openCard(c);
         }}
       >
-        {c.copertina && (
+        {copertinaSrc && (
           <div
             className="card-cover"
             style={{
@@ -139,27 +140,6 @@ function CardItem__({ $, c, idx }: any) {
                 pointerEvents: 'none',
               }}
             />
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                left: 10,
-                bottom: 10,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '4px 10px',
-                borderRadius: 999,
-                background: 'rgba(15,23,42,.56)',
-                border: '1px solid var(--sb-line-strong)',
-                color: '#fff',
-                fontSize: 10.5,
-                fontWeight: 800,
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              {tema.icon} {etichettaTipo(c.tipo)}
-            </div>
             {c.immagini && c.immagini.length > 0 && (
               <span
                 style={{
@@ -198,11 +178,10 @@ function CardItem__({ $, c, idx }: any) {
                 style={{
                   background: tema.chipBg,
                   color: '#fff',
-                  padding: '2px 8px',
+                  padding: '2px 9px',
                   fontSize: 10,
                   fontWeight: 800,
                   letterSpacing: 0.7,
-                  borderRadius: 4,
                 }}
               >
                 {tema.icon + ' ' + etichettaTipo(c.tipo)}
@@ -281,7 +260,7 @@ function CardItem__({ $, c, idx }: any) {
                 >
                   {cc.slice(0, 3).map(function (cl: any, i: any) {
                     var isCustom = $.CLASSI_DEFAULT.indexOf(cl) < 0;
-                    var ccc = isCustom ? $.classeColor(cl, $.classiCustom) : '#f97316';
+                    var ccc = isCustom ? $.classeColor(cl, $.classiCustom) : '#4f46e5';
                     return (
                       <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                         <span
@@ -501,7 +480,8 @@ function CardItem__({ $, c, idx }: any) {
       {/* Barra azioni separata da una linea sottile */}
       <div
         style={{
-          padding: '10px 16px 12px',
+          padding: '9px 16px 11px',
+          background: 'var(--sb-bubble)',
           borderTop: '1px solid var(--sb-line)',
           display: 'flex',
           alignItems: 'center',

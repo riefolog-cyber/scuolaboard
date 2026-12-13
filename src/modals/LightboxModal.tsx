@@ -1,14 +1,6 @@
 // LightboxModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
 import { useEffect } from 'react';
-import { sbSafeUrl } from '../utils/format.ts';
-
-function urlImmagineSicura(u: any): string {
-  if (typeof u !== 'string') return '';
-  var trimmed = u.trim();
-  if (!trimmed) return '';
-  if (trimmed.indexOf('data:image/') === 0 || trimmed.indexOf('blob:') === 0) return trimmed;
-  return sbSafeUrl(trimmed) ? trimmed : '';
-}
+import { urlImmagineSicura } from '../utils/format.ts';
 
 function LightboxModal(props: any) {
   var lb = props.lightbox;

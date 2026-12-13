@@ -115,6 +115,22 @@ export function sbSafeUrl(s: string) {
   }
 }
 
+// Allowlist URL immagini: consente https/http, data:image/* e blob:, neutralizzando altri schemi.
+export function urlImmagineSicura(u: any): string {
+  if (typeof u !== 'string') return '';
+  var trimmed = u.trim();
+  if (!trimmed) return '';
+  if (trimmed.indexOf('data:image/') === 0 || trimmed.indexOf('blob:') === 0) return trimmed;
+  return sbSafeUrl(trimmed) ? trimmed : '';
+}
+
+// Wrapper sicuro per CSS backgroundImage: blocca caratteri di breakout (", ', (, ), \, CR/LF).
+export function cssUrlSicura(u: any): string {
+  var safe = urlImmagineSicura(u);
+  if (!safe || /["'()\\\r\n]/.test(safe)) return 'none';
+  return 'url("' + safe + '")';
+}
+
 // ── SAFE DOC ID ──
 // Firestore rifiuta docId che contengono / . [ ] # $ *
 // (vedi https://firebase.google.com/docs/firestore/quotas#limits).

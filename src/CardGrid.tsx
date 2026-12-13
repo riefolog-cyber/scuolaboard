@@ -12,8 +12,8 @@ import { testoSecondario } from './grafica-testi.ts';
 // Griglia ROW-MAJOR (riga per riga, da sinistra a destra).
 export const GRID_STYLE = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fill, minmax(min(306px, 100%), 1fr))',
-  gap: 18,
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
+  gap: 20,
   alignItems: 'start',
 } as const;
 
@@ -71,7 +71,7 @@ function ListRow({ $, c }: any) {
         alignItems: 'center',
         color: 'inherit',
         boxShadow: c.pinned
-          ? '0 0 0 1px rgba(180,120,20,.30), 0 8px 22px rgba(180,120,20,.10)'
+          ? '0 0 0 1px rgba(var(--c-primary-rgb),.32), 0 8px 22px rgba(var(--c-primary-rgb),.10)'
           : 'var(--sb-card-shadow)',
         opacity: nascosta ? 0.55 : 1,
       }}

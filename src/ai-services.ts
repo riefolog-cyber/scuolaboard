@@ -85,6 +85,14 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
     if (typeof AbortSignal !== 'undefined' && typeof (AbortSignal as any).timeout === 'function') {
       return (AbortSignal as any).timeout(ms);
     }
+    if (typeof AbortController !== 'undefined') {
+      var ctrl = new AbortController();
+      var t = setTimeout(function () {
+        ctrl.abort();
+      }, ms);
+      if (t && typeof (t as any).unref === 'function') (t as any).unref();
+      return ctrl.signal;
+    }
   } catch (e) {}
   return undefined;
 }

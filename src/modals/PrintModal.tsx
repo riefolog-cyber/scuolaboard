@@ -186,7 +186,7 @@ function PrintModal(props: any) {
                       {(i + 1) + '. ' + c.titolo}
                     </div>
                     <div style={{ fontSize: 11, marginTop: 3 }}>
-                      <span style={{ fontWeight: 800, color: '#9f3a1e' }}>
+                      <span style={{ fontWeight: 800, color: '#3730a3' }}>
                         {(props.tipoIcon ? props.tipoIcon(c.tipo) : '') + ' ' + (c.tipo || '').toUpperCase()}
                       </span>
                       <span style={{ color: '#64748b' }}>{' · ' + cc}</span>

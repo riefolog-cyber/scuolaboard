@@ -4,7 +4,7 @@ import { normalizeLinks } from './app-utils.tsx';
 import { scrollInVista, scrollInCima } from './utils/scroll.ts';
 import { testoSecondario } from './grafica-testi.ts';
 import { segnaCardPronta } from './utils/apertura-card.ts';
-import { sbSafeUrl } from './utils/format.ts';
+import { sbSafeUrl, urlImmagineSicura, cssUrlSicura } from './utils/format.ts';
 import { allegatoIcona, allegatoNome, isHtmlAllegato, urlAllegatoSicuro } from './allegati.ts';
 import { caricaAllegati } from './allegati-card-servizio.ts';
 import BadgeAi from './BadgeAi.tsx';
@@ -22,7 +22,9 @@ import { haVotato, totaleVoti, votiDi } from './sondaggi.ts';
 var LazyQuizPanel = lazy(function () {
   return import('./carddetail/QuizPanel.tsx');
 });
-import AIPanel from './carddetail/AIPanel.tsx';
+var LazyAIPanel = lazy(function () {
+  return import('./carddetail/AIPanel.tsx');
+});
 import PartecipazionePanel from './carddetail/PartecipazionePanel.tsx';
 import DomandeLiberePanel from './carddetail/DomandeLiberePanel.tsx';
 import CommentsSection from './carddetail/CommentsSection.tsx';
@@ -93,6 +95,14 @@ function CardDetail__({ $: props$ }: any) {
   var [htmlPreview, setHtmlPreview] = useState<any>(null);
   var [activeSection, setActiveSection] = useState('cd-testo');
   var scrollRef = useRef<any>(null);
+  var scrollRafRef = useRef<number | null>(null);
+  useEffect(function () {
+    return function () {
+      if (scrollRafRef.current != null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
   // Le consegne di questo studente sugli allegati già finiti. Servono solo per
   // decidere che cosa è ancora riapribile, quindi si leggono una volta sola
   // all'apertura della card e non seguono i cambi di card.
@@ -220,6 +230,7 @@ function CardDetail__({ $: props$ }: any) {
 
   return (
     <div
+      className="sb-sheet-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -227,9 +238,9 @@ function CardDetail__({ $: props$ }: any) {
         backdropFilter: 'blur(8px)',
         zIndex: 200,
         display: 'flex',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         justifyContent: 'center',
-        padding: '0',
+        padding: 16,
       }}
       onPointerDown={function (e: any) {
         // Chiude SOLO se il click PARTE dal backdrop: una selezione testo / drag
@@ -254,25 +265,35 @@ function CardDetail__({ $: props$ }: any) {
           background: 'var(--sb-panel-grad)',
           backdropFilter: 'blur(24px)',
           WebkitBackdropFilter: 'blur(24px)',
-          border: '1px solid var(--sb-line)',
-          borderRadius: '22px 22px 0 0',
+          border: '1px solid var(--sb-line-strong)',
+          borderRadius: 24,
           boxShadow: 'var(--sb-panel-shadow)',
           width: '100%',
           maxWidth: 760,
-          maxHeight: '94vh',
+          maxHeight: '90vh',
           overflow: 'auto',
         }}
         onScroll={function () {
-          var root = scrollRef.current;
-          if (!root) return;
-          var ids = ['cd-testo', 'cd-allegati', 'cd-interattivo', 'cd-ai', 'cd-commenti'];
-          var current = activeSection;
-          var top = root.scrollTop + 120;
-          for (var i = 0; i < ids.length; i++) {
-            var el = root.querySelector('#' + ids[i]);
-            if (el && (el as any).offsetTop <= top) current = ids[i];
-          }
-          if (current !== activeSection) setActiveSection(current);
+          if (scrollRafRef.current != null) return;
+          var sched =
+            typeof requestAnimationFrame === 'function'
+              ? requestAnimationFrame
+              : function (fn: () => void) {
+                  return window.setTimeout(fn, 16);
+                };
+          scrollRafRef.current = sched(function () {
+            scrollRafRef.current = null;
+            var root = scrollRef.current;
+            if (!root) return;
+            var ids = ['cd-testo', 'cd-allegati', 'cd-interattivo', 'cd-ai', 'cd-commenti'];
+            var current = activeSection;
+            var top = root.scrollTop + 120;
+            for (var i = 0; i < ids.length; i++) {
+              var el = root.querySelector('#' + ids[i]);
+              if (el && (el as any).offsetTop <= top) current = ids[i];
+            }
+            if (current !== activeSection) setActiveSection(current);
+          });
         }}
         onClick={function (e: any) {
           e.stopPropagation();
@@ -326,15 +347,16 @@ function CardDetail__({ $: props$ }: any) {
         </div>
 
         {/* Cover image */}
-        {c.copertina && (function () {
-          var copertinaCaricata = copertinaLoadedSrc === c.copertina;
+        {c.copertina && urlImmagineSicura(c.copertina) && (function () {
+          var copertinaSafe = urlImmagineSicura(c.copertina);
+          var copertinaCaricata = copertinaLoadedSrc === copertinaSafe;
           return (
             <div
               className="card-detail-hero"
               style={{ width: '100%', background: 'var(--sb-hero-bg)', cursor: 'pointer', overflow: 'hidden', position: 'relative', maxHeight: 340 }}
               onClick={function (e: any) {
                 e.stopPropagation();
-                $.setLightbox({ url: c.copertina, didascalia: c.titolo });
+                $.setLightbox({ url: copertinaSafe, didascalia: c.titolo });
               }}
             >
               {/* Riempie le bande del letterbox con l'immagine stessa sfocata:
@@ -345,7 +367,7 @@ function CardDetail__({ $: props$ }: any) {
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  backgroundImage: 'url("' + c.copertina + '")',
+                  backgroundImage: cssUrlSicura(copertinaSafe),
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   filter: 'blur(20px) saturate(.8)',
@@ -354,15 +376,15 @@ function CardDetail__({ $: props$ }: any) {
                 }}
               />
               <img
-                src={c.copertina}
+                src={copertinaSafe}
                 alt=""
                 loading="lazy"
                 decoding="async"
                 onLoad={function () {
-                  setCopertinaLoadedSrc(c.copertina);
+                  setCopertinaLoadedSrc(copertinaSafe);
                 }}
                 onError={function () {
-                  setCopertinaLoadedSrc(c.copertina);
+                  setCopertinaLoadedSrc(copertinaSafe);
                 }}
                 style={{
                   position: 'relative',
@@ -509,7 +531,8 @@ function CardDetail__({ $: props$ }: any) {
               {c.immagini.map(function (img: any, i: any) {
                 // Le immagini galleria sono oggetti { id, url, didascalia } (con
                 // retro-compatibilità per vecchie card con url stringa).
-                var url = img && img.url ? img.url : img;
+                var url = urlImmagineSicura(img && img.url ? img.url : img);
+                if (!url) return null;
                 var dida = img && img.didascalia ? img.didascalia : '';
                 var tutti = (c.immagini || []).map(function (x: any) {
                   return {
@@ -724,7 +747,7 @@ function CardDetail__({ $: props$ }: any) {
                     rel="noopener noreferrer"
                     style={{
                       display: 'block',
-                      color: '#60a5fa',
+                      color: 'var(--sb-primary-fg)',
                       fontSize: 13,
                       marginBottom: 6,
                       wordBreak: 'break-all',
@@ -830,7 +853,11 @@ function CardDetail__({ $: props$ }: any) {
           </div>
 
           {/* AI Analysis Panel */}
-          <AIPanel $={$} c={c} />
+          {$.cardAiOpen === String(c.id) && (
+            <Suspense fallback={null}>
+              <LazyAIPanel $={$} c={c} />
+            </Suspense>
+          )}
 
           {/* Like + Reactions row */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>

@@ -14,10 +14,10 @@ function Header__({ $ }: any) {
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         borderBottom: '1px solid var(--sb-header-border)',
-        padding: '6px 12px',
+        padding: '7px 14px',
         display: 'flex',
         alignItems: 'center',
-        gap: 6,
+        gap: 5,
         position: 'sticky',
         top: 0,
         zIndex: 50,
@@ -32,8 +32,9 @@ function Header__({ $ }: any) {
           style={{
             width: 28,
             height: 28,
-            borderRadius: 6,
-            background: 'var(--sb-accent-solid)',
+            borderRadius: 10,
+            background: 'var(--sb-accent-grad)',
+            boxShadow: '0 4px 12px var(--sb-accent-glow)',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -48,13 +49,12 @@ function Header__({ $ }: any) {
             display: 'flex',
             alignItems: 'center',
             gap: 0,
-            fontFamily: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif",
           }}
         >
-          <span style={{ fontWeight: 700, fontSize: 15.5, color: 'var(--sb-text-1)', letterSpacing: 1 }}>
+          <span style={{ fontWeight: 900, fontSize: 15, color: 'var(--sb-text-1)', letterSpacing: '0.04em' }}>
             SCUOLA
           </span>
-          <span style={{ fontWeight: 700, fontSize: 15.5, color: 'var(--sb-primary-fg)', letterSpacing: 1 }}>
+          <span style={{ fontWeight: 900, fontSize: 15, color: 'var(--sb-primary-fg)', letterSpacing: '0.04em' }}>
             BOARD
           </span>
         </div>
@@ -603,7 +603,7 @@ function Header__({ $ }: any) {
           style={{
             background: $.simulaSt ? 'var(--sb-warn-soft-bg)' : 'var(--sb-btn-soft-bg)',
             border: '1px solid ' + ($.simulaSt ? 'var(--sb-warn-soft-border)' : 'var(--sb-btn-soft-border)'),
-            borderRadius: 8,
+            borderRadius: 10,
             height: 32,
             padding: '0 8px',
             cursor: 'pointer',
@@ -625,7 +625,7 @@ function Header__({ $ }: any) {
           style={{
             background: 'var(--sb-primary-soft-bg)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 8,
+            borderRadius: 10,
             height: 32,
             padding: '0 8px',
             cursor: 'pointer',

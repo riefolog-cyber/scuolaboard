@@ -54,6 +54,7 @@ function NuovaCardModal(props: any) {
   var allegatiUploading = props.allegatiUploading;
   return (
     <div
+      className="sb-sheet-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -62,8 +63,9 @@ function NuovaCardModal(props: any) {
         WebkitBackdropFilter: 'blur(8px)',
         zIndex: 500,
         display: 'flex',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         justifyContent: 'center',
+        padding: 16,
       }}
       onPointerDown={function (e: any) {
         // Solo un click che PARTE dal backdrop può chiuderla. Se parte dentro la
@@ -82,19 +84,19 @@ function NuovaCardModal(props: any) {
     >
       {
         <div
+          className="modal-inner"
           role="dialog"
           aria-modal="true"
           aria-labelledby="nuova-card-modal-title"
           style={{
             background: 'var(--sb-dialog-bg)',
-            borderRadius: '20px 20px 0 0',
+            borderRadius: 24,
             padding: 20,
             width: '100%',
             maxWidth: 540,
             maxHeight: '90vh',
             overflow: 'auto',
             border: '1px solid var(--sb-line-strong)',
-            borderBottom: 'none',
             boxShadow: 'var(--sb-panel-shadow)',
           }}
           onClick={function (e: any) {

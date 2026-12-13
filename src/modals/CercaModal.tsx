@@ -280,7 +280,7 @@ function CercaModal(props: any) {
           id: 'cmd-tema',
           icona: props.isLight ? '🌙' : '☀️',
           titolo: props.isLight ? 'Passa al tema scuro' : 'Passa al tema chiaro',
-          sottotitolo: props.isLight ? 'Lavagna Notturna' : 'Carta & Inchiostro',
+          sottotitolo: props.isLight ? 'Ossidiana & Cobalto' : 'Carta Tecnica & Indaco',
           chiavi: 'tema scuro chiaro dark light colore aspetto',
           esegui: function () {
             setShowCerca(false);

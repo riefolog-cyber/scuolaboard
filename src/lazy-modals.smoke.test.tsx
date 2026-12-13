@@ -45,6 +45,7 @@ const LAZY = [
     () => import('./modals/QuizBuilder.tsx'),
     { form: { quizDomande: [] }, setForm: () => {}, S: {}, setShowAiQuizGen: () => {} },
   ],
+  ['AIPanel', () => import('./carddetail/AIPanel.tsx'), { $: { isProf: true, cardAiOpen: null }, c: { id: 'c1' } }],
 ] as const;
 
 describe('smoke test componenti lazy-loaded', () => {
