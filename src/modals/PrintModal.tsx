@@ -2,7 +2,7 @@
 // Mostra un'anteprima "foglio" delle card VISIBILI (la griglia applica già i
 // filtri classe/anno) e stampa con window.print(). I pulsanti e il backdrop
 // sono nascosti alla stampa dalla regola @media print (classe .print-area).
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { etichettaClassi } from '../card-classi.ts';
 
 function fmtData(d: any) {
@@ -16,32 +16,22 @@ function fmtData(d: any) {
 function PrintModal(props: any) {
   // ATTENZIONE: nessun early-return prima degli hook (regola React: stesso
   // numero di hook a ogni render). Il return null arriva DOPO tutti gli hook.
-  // Il foglio è un documento che finisce in classe: proposte non ancora
-  // approvate e card nascoste restano fuori. `visibleSorted` è già filtrato per
-  // anno/classe, ma NON per lo stato di pubblicazione: il prof con filtro 'tutte'
-  // ci trova dentro anche le proposte e le card che ha nascosto (`visibileAlProf`
-  // gliele mostra apposta, per poterle gestire) — prima finivano sul foglio.
-  var tutte = props.visibleSorted || props.cards || [];
-  var cards = tutte.filter(function (c: any) {
-    return c && !c.proposta && c.visibile !== false;
-  });
-  var fuori = tutte.length - cards.length;
-  var filtri: string[] = [];
-  // `filterClasse` vale 'tutte', '_solo' o il nome della classe (minuscoli per i
-  // due segnaposto, vedi cards.ts). Il confronto era con 'TUTTE' MAIUSCOLO, quindi
-  // non scattava mai: il foglio annunciava «classe tutte» e, nella vista solo
-  // prof, perfino «classe _solo» — un identificatore interno stampato su un
-  // documento che finisce in mano agli studenti. Ora i due segnaposto hanno il
-  // loro testo leggibile e il resto resta «classe <nome>».
-  var fc = String(props.filterClasse || '');
-  if (fc === '_solo') filtri.push('solo prof');
-  else if (fc && fc !== 'tutte') filtri.push('classe ' + fc);
-  if (props.isProf && !props.simulaSt && filtri.length === 0) filtri.push('tutte le classi');
+  var [copiato, setCopiato] = useState(false);
+  var copiaTimerRef = useRef<any>(null);
+
+  useEffect(function () {
+    return function () {
+      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+    };
+  }, []);
 
   // Blocca lo scroll di sfondo e consente la chiusura con Escape mentre l'anteprima è aperta.
   useEffect(
     function () {
-      if (!props.showStampa) return;
+      if (!props.showStampa) {
+        setCopiato(false);
+        return;
+      }
       var prev = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       function onKeyDown(e: KeyboardEvent) {
@@ -60,6 +50,43 @@ function PrintModal(props: any) {
   );
 
   if (!props.showStampa) return null;
+
+  // Il foglio è un documento che finisce in classe: proposte non ancora
+  // approvate e card nascoste restano fuori. `visibleSorted` è già filtrato per
+  // anno/classe, ma NON per lo stato di pubblicazione.
+  var tutte = props.visibleSorted || props.cards || [];
+  var cards = tutte.filter(function (c: any) {
+    return c && !c.proposta && c.visibile !== false;
+  });
+  var fuori = tutte.length - cards.length;
+  var filtri: string[] = [];
+  var fc = String(props.filterClasse || '');
+  if (fc === '_solo') filtri.push('solo prof');
+  else if (fc && fc !== 'tutte') filtri.push('classe ' + fc);
+  if (props.isProf && !props.simulaSt && filtri.length === 0) filtri.push('tutte le classi');
+
+  function copiaTestoBacheca() {
+    if (!cards.length) return;
+    var righe: string[] = [
+      'SCUOLABOARD — BACHECA (' + (props.annoScolastico || '') + (filtri.length ? ' · ' + filtri.join(', ') : '') + ')',
+      '',
+    ];
+    cards.forEach(function (c: any, i: number) {
+      var cc = etichettaClassi(c);
+      righe.push(i + 1 + '. ' + (c.titolo || '') + ' [' + (c.tipo || '').toUpperCase() + ' · ' + cc + ']');
+      if (c.testo) righe.push('   ' + String(c.testo).replace(/\s+/g, ' ').trim());
+    });
+    var nav: any = typeof navigator !== 'undefined' ? navigator : null;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      // gestisce eventuale rifiuto clipboard in browser senza permessi
+      Promise.resolve(nav.clipboard.writeText(righe.join('\n'))).catch(function () {});
+    }
+    setCopiato(true);
+    if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+    copiaTimerRef.current = setTimeout(function () {
+      setCopiato(false);
+    }, 2000);
+  }
 
   return (
     <div
@@ -245,6 +272,26 @@ function PrintModal(props: any) {
           }}
         >
           Annulla
+        </button>
+        <button
+          type="button"
+          aria-label="Copia testo bacheca"
+          disabled={cards.length === 0}
+          onClick={copiaTestoBacheca}
+          className="print-hide"
+          style={{
+            padding: '10px 18px',
+            background: 'var(--sb-btn-soft-bg)',
+            border: '1px solid var(--sb-btn-soft-border)',
+            borderRadius: 11,
+            cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
+            fontSize: 13,
+            fontWeight: 700,
+            color: 'var(--sb-text-1)',
+            opacity: cards.length === 0 ? 0.5 : 1,
+          }}
+        >
+          {copiato ? '✓ Copiato' : '📋 Copia testo'}
         </button>
         <button
           onClick={function () {

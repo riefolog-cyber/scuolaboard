@@ -132,4 +132,27 @@ describe('PrintModal', () => {
     expect(container.textContent).not.toContain('Card nascosta');
     expect(container.textContent).toContain('2 card fuori dal foglio');
   });
+
+  it('chiude l anteprima stampa con il tasto Escape', () => {
+    const setShowStampa = vi.fn();
+    renderModal({ setShowStampa });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(setShowStampa).toHaveBeenCalledWith(false);
+  });
+
+  it('copia il riepilogo testuale della bacheca negli appunti', () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    renderModal();
+    fireEvent.click(screen.getByRole('button', { name: 'Copia testo bacheca' }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copied = writeText.mock.calls[0][0];
+    expect(copied).toContain('SCUOLABOARD — BACHECA (2026/2027 · classe 3A)');
+    expect(copied).toContain('1. Le frazioni [INFO · 3A]');
+    expect(copied).toContain('2. Quiz su Roma [QUIZ · 3A]');
+    expect(screen.getByText('✓ Copiato')).toBeInTheDocument();
+  });
 });

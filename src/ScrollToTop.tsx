@@ -1,17 +1,33 @@
 // ScrollToTop.tsx — pulsante "torna in cima" per bacheche lunghe.
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { scrollInCima } from './utils/scroll.ts';
 
 export default function ScrollToTop() {
   var [visibile, setVisibile] = useState(false);
+  var rafRef = useRef<number | null>(null);
   useEffect(function () {
+    function aggiorna() {
+      rafRef.current = null;
+      var prossimo = window.scrollY > 600;
+      setVisibile(function (prev) {
+        return prev === prossimo ? prev : prossimo;
+      });
+    }
     function onScroll() {
-      setVisibile(window.scrollY > 600);
+      if (rafRef.current != null) return;
+      if (typeof requestAnimationFrame === 'function') {
+        rafRef.current = requestAnimationFrame(aggiorna);
+      } else {
+        aggiorna();
+      }
     }
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    aggiorna();
     return function () {
       window.removeEventListener('scroll', onScroll);
+      if (rafRef.current != null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafRef.current);
+      }
     };
   }, []);
   if (!visibile) return null;
@@ -23,12 +39,12 @@ export default function ScrollToTop() {
       onClick={scrollInCima}
       style={{
         position: 'fixed',
-        right: 33,
-        bottom: 96,
+        right: 29,
+        bottom: 148,
         zIndex: 890,
         width: 44,
         height: 44,
-        borderRadius: 14,
+        borderRadius: 999,
         border: '1px solid var(--sb-line-strong)',
         background: 'var(--sb-dialog-bg)',
         backdropFilter: 'blur(12px)',

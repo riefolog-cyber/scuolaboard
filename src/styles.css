@@ -1248,6 +1248,7 @@ html.projection .list-pill { font-size: 12px; }
   .scuola-header .sb-kbd { display: none; }
   .sb-nav-label { display: none; }
   .fab-btn { bottom: 118px !important; right: 16px !important; }
+  .scroll-top-btn { bottom: 184px !important; right: 21px !important; }
 }
 @media (max-width: 760px) {
   .sb-header-shell {

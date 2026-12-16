@@ -125,6 +125,7 @@ function GuidaModal(props: any) {
             <iframe
               title="Mappa di ScuolaBoard"
               src={urlDiagramma()}
+              sandbox="allow-scripts allow-same-origin"
               loading="lazy"
               style={{ width: '100%', height: '56vh', minHeight: 320, border: 'none', display: 'block' }}
             />
