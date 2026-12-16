@@ -20,27 +20,24 @@ function FAB__({ $ }: any) {
         bottom: 24,
         right: 24,
         zIndex: 100,
-        height: 52,
-        padding: '0 20px',
+        width: 54,
+        height: 54,
         borderRadius: 999,
         border: 'none',
         background: 'var(--sb-accent-grad)',
         color: '#fff',
-        fontSize: 14,
-        fontWeight: 800,
-        letterSpacing: '0.01em',
+        fontSize: 28,
+        fontWeight: 700,
         cursor: 'pointer',
         boxShadow: '0 14px 34px var(--sb-accent-glow)',
-        display: 'inline-flex',
+        display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 8,
         transition: 'transform var(--t-base), box-shadow var(--t-fast)',
       }}
       title={$.isProf ? 'Nuova card' : 'Proponi card'}
     >
-      <span style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>+</span>
-      <span>{$.isProf ? 'Nuova card' : 'Proponi'}</span>
+      +
     </button>
   );
 }
