@@ -175,3 +175,16 @@ describe('css: il buco dell\'harness E2E è ancora un buco', () => {
     expect(harness).toMatch(/non carica src\/styles\.css/);
   });
 });
+
+describe('css: bottom dock mobile non copre il viewport', () => {
+  it('.sb-header-shell è fissato in basso e non imposta mai top ≠ auto', () => {
+    // Un residuo `top: 6px` sotto i 640px insieme a `position: fixed; bottom: 10px`
+    // estende `.sb-header-shell` sull'intero schermo su Android bloccando i tap.
+    const blocchi = CSS.match(/\.sb-header-shell\s*\{[^}]*\}/g) || [];
+    expect(blocchi.length).toBeGreaterThan(0);
+    expect(blocchi.some((b) => /position\s*:\s*fixed/i.test(b) && /bottom\s*:/i.test(b))).toBe(true);
+    for (const b of blocchi) {
+      expect(b, `blocco .sb-header-shell con top inatteso: ${b}`).not.toMatch(/[;{\s]top\s*:\s*(?!auto\b)/i);
+    }
+  });
+});
