@@ -4,30 +4,19 @@ import { scrollInCima } from './utils/scroll.ts';
 
 export default function ScrollToTop() {
   var [visibile, setVisibile] = useState(false);
-  var rafRef = useRef<number | null>(null);
+  var visRef = useRef(false);
   useEffect(function () {
-    function aggiorna() {
-      rafRef.current = null;
-      var prossimo = window.scrollY > 600;
-      setVisibile(function (prev) {
-        return prev === prossimo ? prev : prossimo;
-      });
-    }
     function onScroll() {
-      if (rafRef.current != null) return;
-      if (typeof requestAnimationFrame === 'function') {
-        rafRef.current = requestAnimationFrame(aggiorna);
-      } else {
-        aggiorna();
+      var prossimo = window.scrollY > 600;
+      if (prossimo !== visRef.current) {
+        visRef.current = prossimo;
+        setVisibile(prossimo);
       }
     }
     window.addEventListener('scroll', onScroll, { passive: true });
-    aggiorna();
+    onScroll();
     return function () {
       window.removeEventListener('scroll', onScroll);
-      if (rafRef.current != null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(rafRef.current);
-      }
     };
   }, []);
   if (!visibile) return null;
