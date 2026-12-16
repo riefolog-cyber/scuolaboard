@@ -83,6 +83,13 @@ function ScadenzaDetail({ scadenza, id, isProf, simulaSt, setCardTimer, isLight 
   );
 }
 
+var DETAIL_TIPO_CLASS: Record<string, string> = {
+  nota: 'card-detail-nota',
+  domanda: 'card-detail-domanda',
+  quiz: 'card-detail-quiz',
+  sondaggio: 'card-detail-sondaggio',
+};
+
 function CardDetail__({ $: props$ }: any) {
   // Merge del FormContext (split di UIContext): i pannelli (commenti, quiz,
   // rifiuta) leggono editingCm/replyTesto/nc/qRisposte… che ora vivono qui.
@@ -255,7 +262,7 @@ function CardDetail__({ $: props$ }: any) {
     >
       <div
         ref={scrollRef}
-        className="modal-inner"
+        className={'modal-inner ' + (DETAIL_TIPO_CLASS[c.tipo] || 'card-detail-nota')}
         role="dialog"
         aria-modal="true"
         aria-label={'Dettaglio card: ' + (c.titolo || '')}

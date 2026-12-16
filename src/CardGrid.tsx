@@ -1,5 +1,5 @@
 // CardGrid.tsx · ScuolaBoard
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import CardItem from './CardItem.tsx';
 import { FORM0 } from './app-utils.tsx';
 import { temaTipo, etichettaTipo } from './card-tipo-tema.ts';
@@ -37,7 +37,8 @@ function UrgencyBadge({ scadenza, isLight }: any) {
   );
 }
 
-function ListRow({ $, c }: any) {
+var ListRow = memo(
+  function ListRowBase({ $, c }: any) {
   var tema = temaTipo(c.tipo);
   var isLight = !!$.isLight;
   var nuova = !($.seenRef && $.seenRef.current && $.seenRef.current.has(String(c.id)));
@@ -190,7 +191,17 @@ function ListRow({ $, c }: any) {
       </div>
     </div>
   );
-}
+  },
+  function (prev: any, next: any) {
+    return (
+      prev.c === next.c &&
+      prev.$.isLight === next.$.isLight &&
+      prev.$.isProf === next.$.isProf &&
+      prev.$.simulaSt === next.$.simulaSt &&
+      prev.$.filterClasse === next.$.filterClasse
+    );
+  }
+);
 
 function groupCards(cards: any[], $: any) {
   var seen = $.seenRef && $.seenRef.current;

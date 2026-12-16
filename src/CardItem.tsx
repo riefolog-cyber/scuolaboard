@@ -12,6 +12,13 @@ import { urlImmagineSicura } from './utils/format.ts';
 import { badgeStato } from './stato-card.ts';
 import { totaleVoti, votiDi } from './sondaggi.ts';
 
+var CARD_TIPO_CLASS: Record<string, string> = {
+  nota: 'card-tipo-nota',
+  domanda: 'card-tipo-domanda',
+  quiz: 'card-tipo-quiz',
+  sondaggio: 'card-tipo-sondaggio',
+};
+
 function CardItem__({ $, c, idx }: any) {
   var isLight = !!$.isLight;
   // Letture esplicite di $.classeCorrente/$.filterClasse/$.previewClasse richieste
@@ -53,7 +60,8 @@ function CardItem__({ $, c, idx }: any) {
       id={'card-' + c.id}
       key={c.id}
       className={
-        'card-wrap fadein' +
+        'card-wrap fadein ' +
+        (CARD_TIPO_CLASS[c.tipo] || 'card-tipo-nota') +
         ($.bulkMode && $.isProf ? ' bulk-card' : '') +
         ($.bulkMode && $.isProf && $.bulkSelected.indexOf(String(c.id)) >= 0 ? ' bulk-selected' : '') +
         (c.pinned ? ' card-pinned' : '')
@@ -77,14 +85,14 @@ function CardItem__({ $, c, idx }: any) {
       style={(function () {
         var tipoBorder = nascosta ? 'var(--sb-line)' : tipoCol;
         return {
-          background: nascosta ? 'var(--sb-bubble)' : 'var(--sb-surface)',
+          background: nascosta ? 'var(--sb-bubble)' : undefined,
           border: '1px solid var(--sb-line)',
-          borderRadius: 14,
+          borderRadius: 22,
           overflow: 'hidden',
           opacity: nascosta ? 0.52 : 1,
-          borderTop: '3px solid ' + tipoBorder,
+          '--card-accent': tipoBorder,
           animationDelay: Math.min(idx || 0, 12) * 22 + 'ms',
-        };
+        } as any;
       })()}
     >
       <div

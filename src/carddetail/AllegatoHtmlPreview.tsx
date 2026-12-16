@@ -45,12 +45,13 @@
 // messaggio a mano). Per questo la registrazione è "lo studente dice di aver
 // finito" e NON un voto: serve solo a non riproporgli l'allegato.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { allegatoNome, htmlSrcDoc, ospitiDiRisorse, risorseEsterneHtml, urlAllegatoSicuro, verificaRisorseEsterne } from '../allegati.ts';
 import { isMessaggioAllegatoCompletato } from '../allegato-consegna.ts';
 
 function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
+  var iframeRef = useRef<HTMLIFrameElement | null>(null);
   var nome = allegatoNome(al, indice);
   var scaricabile = urlAllegatoSicuro(al.url);
   // Si decodifica una volta sola: serve sia all'iframe sia al controllo CDN qui sotto.
@@ -97,6 +98,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
   // che non gli riproponiamo l'allegato.
   useEffect(function () {
     function suMessaggio(e: any) {
+      if (iframeRef.current && iframeRef.current.contentWindow && e && e.source && e.source !== iframeRef.current.contentWindow) {
+        return;
+      }
       if (!isMessaggioAllegatoCompletato(e && e.data)) return;
       setCompletato(true);
       if (onCompletato) onCompletato();
@@ -289,6 +293,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
       ) : null}
 
       <iframe
+        ref={iframeRef}
         title={'Anteprima di ' + nome}
         // allow-scripts serve (i file allegati sono app web: senza script restano
         // vuoti). NON aggiungere allow-same-origin: darebbe al file la nostra origine

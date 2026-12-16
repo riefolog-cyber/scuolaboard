@@ -16,6 +16,8 @@ function AIOverlay__({ $ }: any) {
       }}
     >
       <div
+        role="status"
+        aria-live="polite"
         className="glass-panel"
         style={{
           borderRadius: 20,

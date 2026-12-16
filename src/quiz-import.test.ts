@@ -196,4 +196,20 @@ describe('import quiz — compatibilità con il QuizBuilder', () => {
     });
     expect(esito.domande.map((d: any) => d.corretta)).toEqual(['0', '1']);
   });
+
+  it('rifiuta file oltre 500 KB (anti-DoS)', () => {
+    const r = importaQuizDaTesto('[' + ' '.repeat(500010) + ']');
+    expect(r.domande).toEqual([]);
+    expect(r.errore).toMatch(/troppo grande/i);
+  });
+
+  it('limita l’importazione a 100 domande e scarta le eccedenti con motivazione', () => {
+    const lista = Array.from({ length: 105 }, function (_v, i) {
+      return { question: 'Domanda ' + (i + 1), options: ['A', 'B'], corretta: 0 };
+    });
+    const r = importaQuizDaTesto(JSON.stringify(lista));
+    expect(r.domande).toHaveLength(100);
+    expect(r.scartate).toHaveLength(5);
+    expect(r.scartate[0].motivo).toMatch(/100/);
+  });
 });

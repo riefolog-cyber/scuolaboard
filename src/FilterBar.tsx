@@ -13,15 +13,15 @@ function FilterBar__({ $: props$ }: any) {
         style={{
           maxWidth: 1500,
           margin: '0 auto',
-          background: 'var(--sb-surface)',
-          border: '1px solid var(--sb-line)',
-          borderRadius: 16,
-          boxShadow: 'var(--sb-card-shadow)',
+          background: 'transparent',
+          border: 'none',
+          borderRadius: 18,
+          boxShadow: 'none',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           gap: 6,
-          padding: '7px 12px',
+          padding: '4px 0',
         }}
       >
         <div

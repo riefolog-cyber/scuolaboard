@@ -472,8 +472,10 @@ function CercaModal(props: any) {
         aria-label="Cerca nelle card"
         style={{
           background: 'var(--sb-dialog-bg)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
           border: '1px solid var(--sb-line-strong)',
-          borderRadius: 18,
+          borderRadius: 22,
           width: '100%',
           maxWidth: 600,
           maxHeight: '80vh',

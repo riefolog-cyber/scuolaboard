@@ -8,43 +8,41 @@ function Header__({ $ }: any) {
   var prossimoTema = ['chiaro', 'scuro'][Number(isLight === true)];
   var toggleTheme = $.toggleTheme || function () {};
   return (
-    <header
-      className="scuola-header"
-      style={{
-        background: 'var(--sb-header-bg)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid var(--sb-header-border)',
-        padding: '7px 14px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 5,
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-        flexWrap: 'wrap',
-        boxShadow: 'var(--sb-header-shadow)',
-      }}
-    >
-      {/* 1. Identità: Brand + Ruolo + Anno */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <span
-          aria-hidden="true"
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 10,
-            background: 'var(--sb-accent-grad)',
-            boxShadow: '0 4px 12px var(--sb-accent-glow)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 14,
-            flexShrink: 0,
-          }}
-        >
-          🎓
-        </span>
+    <div className="sb-header-shell">
+      <header
+        className="scuola-header"
+        style={{
+          background: 'var(--sb-header-bg)',
+          border: '1px solid var(--sb-header-border)',
+          borderRadius: 999,
+          maxWidth: '100%',
+          margin: '0 auto',
+          padding: '6px 12px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 5,
+          flexWrap: 'wrap',
+        }}
+      >
+        {/* 1. Identità: Brand + Ruolo + Anno */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <span
+            aria-hidden="true"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 11,
+              background: 'var(--sb-accent-grad)',
+              boxShadow: '0 4px 14px var(--sb-accent-glow)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 15,
+              flexShrink: 0,
+            }}
+          >
+            🎓
+          </span>
         <div
           style={{
             display: 'flex',
@@ -187,6 +185,7 @@ function Header__({ $ }: any) {
         </button>
         {$.showAnnoMenu && (
           <div
+            className="sb-anno-menu"
             style={{
               position: 'absolute',
               top: 'calc(100% + 8px)',
@@ -319,10 +318,11 @@ function Header__({ $ }: any) {
         </nav>
       )}
 
-      <div style={{ flex: 1 }} />
+      <div className="sb-header-spacer" style={{ flex: 1 }} />
 
       {/* 3. Azioni destra: Ricerca prominente + Gruppo strumenti sobrio + Account */}
       <button
+        className="sb-search-trigger"
         aria-label="Cerca nelle card"
         title="Cerca nelle card"
         onClick={function () {
@@ -395,6 +395,7 @@ function Header__({ $ }: any) {
           </button>
           {$.showNotifiche && (
             <div
+              className="sb-notif-menu"
               onClick={function (e: any) {
                 e.stopPropagation();
               }}
@@ -648,6 +649,7 @@ function Header__({ $ }: any) {
         Esci
       </button>
     </header>
+    </div>
   );
 }
 

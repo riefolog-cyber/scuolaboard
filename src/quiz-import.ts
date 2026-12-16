@@ -35,6 +35,8 @@ var CAMPI_TESTO = ['testo', 'question', 'domanda', 'testo_domanda', 'titolo'];
 var CAMPI_OPZIONI = ['opzioni', 'options', 'risposte', 'choices'];
 var CAMPI_CORRETTA = ['corretta', 'correctIndex', 'correct', 'isCorrect', 'correct_answer', 'rispostaCorretta'];
 var CAMPI_RATIONALE = ['rationale', 'motivo', 'spiegazione', 'explanation'];
+var MAX_IMPORT_CHARS = 500000;
+var MAX_IMPORT_DOMANDE = 100;
 
 /** Tasto: legge il primo campo presente truthy. */
 function primo(obj: any, campi: string[]): any {
@@ -258,6 +260,7 @@ export function importaQuizDaTesto(testoGrezzo: string): EsitoImport {
   var vuoto: EsitoImport = { domande: [], scartate: [], totaleLetture: 0 };
   var grezzo = String(testoGrezzo || '').trim();
   if (!grezzo) return Object.assign({}, vuoto, { errore: 'File vuoto' });
+  if (grezzo.length > MAX_IMPORT_CHARS) return Object.assign({}, vuoto, { errore: 'File troppo grande (massimo 500 KB)' });
 
   var lista: any[] | null;
   var daHtml = false;
@@ -279,6 +282,10 @@ export function importaQuizDaTesto(testoGrezzo: string): EsitoImport {
 
   var esito: EsitoImport = { domande: [], scartate: [], totaleLetture: lista.length };
   lista.forEach(function (g: any, i: number) {
+    if (esito.domande.length >= MAX_IMPORT_DOMANDE) {
+      esito.scartate.push({ indice: i + 1, motivo: 'oltre il limite massimo di ' + MAX_IMPORT_DOMANDE + ' domande' });
+      return;
+    }
     var r = normalizzaDomanda(g);
     if (r.domanda) esito.domande.push(r.domanda);
     else esito.scartate.push({ indice: i + 1, motivo: r.motivo || 'non riconosciuta' });

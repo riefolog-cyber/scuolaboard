@@ -4,8 +4,8 @@
 // (lazy-loaded, quindi il crash appariva solo al click su "📝 Riassumi").
 // Il test monta il componente VERO e verifica che non esploda e che renda
 // il contenuto atteso.
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import SommarioModal from './SommarioModal.tsx';
 
@@ -59,5 +59,28 @@ describe('SommarioModal', () => {
   it('ritorna null senza card aperta', () => {
     const { container } = render(React.createElement(SommarioModal, { $: mk$({ showSommario: null }) }));
     expect(container.innerHTML).toBe('');
+  });
+
+  it('chiude la modale alla pressione del tasto Escape', () => {
+    const setShowSommario = vi.fn();
+    render(React.createElement(SommarioModal, { $: mk$({ setShowSommario }) }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(setShowSommario).toHaveBeenCalledWith(null);
+  });
+
+  it('copia il riassunto negli appunti dal pulsante Copia', () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    render(
+      React.createElement(SommarioModal, {
+        $: mk$({ sommarioResult: { c1: 'Riassunto sintetico pronto' } }),
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copia riassunto' }));
+    expect(writeText).toHaveBeenCalledWith('Riassunto sintetico pronto');
+    expect(screen.getByText('✓ Copiato')).toBeTruthy();
   });
 });

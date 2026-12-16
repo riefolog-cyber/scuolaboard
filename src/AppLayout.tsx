@@ -25,7 +25,7 @@ var ACCENTI_TEMA: Record<string, { rgb: string; solid: string; grad: string }> =
   indaco: { rgb: '99, 102, 241', solid: '#4f46e5', grad: 'linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%)' },
   cobalto: { rgb: '59, 130, 246', solid: '#1d4ed8', grad: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' },
   smeraldo: { rgb: '20, 184, 166', solid: '#0f766e', grad: 'linear-gradient(135deg, #0d9488 0%, #115e59 100%)' },
-  ametista: { rgb: '139, 92, 246', solid: '#6d28d9', grad: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)' },
+  ametista: { rgb: '124, 58, 237', solid: '#6d28d9', grad: 'linear-gradient(135deg, #7c3aed 0%, #2563eb 52%, #06b6d4 100%)' },
   rubino: { rgb: '244, 63, 94', solid: '#be123c', grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)' },
   ambra: { rgb: '245, 158, 11', solid: '#b45309', grad: 'linear-gradient(135deg, #d97706 0%, #92400e 100%)' },
 };
@@ -112,9 +112,9 @@ function AppLayout(props: any) {
   var [accento, setAccento] = useState(function () {
     try {
       var v = typeof window !== 'undefined' ? window.localStorage.getItem('sb_accento') : null;
-      return v && v in ACCENTI_TEMA ? v : 'indaco';
+      return v && v in ACCENTI_TEMA ? v : 'ametista';
     } catch (e) {
-      return 'indaco';
+      return 'ametista';
     }
   });
   var [qfTipo, setQfTipo] = useState('tutti');
@@ -186,7 +186,7 @@ function AppLayout(props: any) {
         if (typeof document === 'undefined') return;
         document.documentElement.classList.toggle('projection', !!proiezione);
         document.documentElement.classList.toggle('high-contrast', !!altoContrasto);
-        if (accento && accento !== 'indaco' && ACCENTI_TEMA[accento]) {
+        if (accento && accento !== 'ametista' && ACCENTI_TEMA[accento]) {
           var pal = ACCENTI_TEMA[accento];
           document.documentElement.style.setProperty('--c-primary-rgb', pal.rgb);
           document.documentElement.style.setProperty('--sb-accent-solid', pal.solid);
@@ -400,13 +400,13 @@ function AppLayout(props: any) {
   if (!$.user) return <LoginScreen $={$} />;
 
   var aula = !!(proiezione && altoContrasto);
-  var aspettoAttivo = bachecaRaggruppa || proiezione || altoContrasto || accento !== 'terracotta';
+  var aspettoAttivo = bachecaRaggruppa || proiezione || altoContrasto || accento !== 'ametista';
 
   return (
     <div
+      className="sb-app-canvas"
       style={{
         minHeight: '100vh',
-        background: 'var(--sb-app-grad)',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -423,149 +423,222 @@ function AppLayout(props: any) {
           tabIndex={-1}
           style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
         >
-          {/* Eyebrow bar trasparente centrata sul canvas: LIVE + contatori + sigilli informativi */}
-          <div style={{ padding: '8px 18px 0' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '2px 4px',
-                flexWrap: 'wrap',
-                maxWidth: 1500,
-                margin: '0 auto',
-              }}
-            >
-              <span
-                className="pulse"
-                style={{ width: 6, height: 6, background: '#22c55e', borderRadius: '50%', display: 'inline-block' }}
-              />
-              <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: 'var(--sb-live-fg)' }}>
-                LIVE
-              </span>
-              <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                {nonProposteCount + ' card'}
-              </span>
-              <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                {$.totC + ' commenti'}
-              </span>
-
-              {$.isProf && !$.simulaSt && $.proposte.length > 0 && (
-                <span
-                  style={{
-                    background: 'var(--sb-danger-soft-bg)',
-                    color: 'var(--sb-danger-fg)',
-                    borderRadius: 999,
-                    padding: '1px 8px',
-                    fontSize: 10.5,
-                    fontWeight: 800,
-                    border: '1px solid var(--sb-danger-soft-border)',
-                  }}
-                >
-                  {'⏳ ' + $.proposte.length + ' in attesa'}
-                </span>
-              )}
-
-              {$.isProf && !$.simulaSt && $.annunciSospesi.length > 0 && (
-                <span
-                  className="annunci-sospesi"
-                  title="La classe non ha ricevuto l'annuncio di queste card"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    background: 'var(--sb-warn-soft-bg)',
-                    color: 'var(--sb-warn-fg)',
-                    borderRadius: 999,
-                    padding: '1px 4px 1px 8px',
-                    fontSize: 10.5,
-                    fontWeight: 800,
-                    border: '1px solid var(--sb-warn-soft-border)',
-                  }}
-                >
-                  {etichettaSospesi($.annunciSospesi.length)}
-                  <button
-                    type="button"
-                    aria-label="Riprova tutti gli avvisi"
-                    title="Riprova ora tutti gli avvisi in sospeso"
-                    onClick={function () {
-                      $.riprovaTuttiAnnunci();
-                    }}
+          {/* Bento Command Hero: identità classe, stato LIVE e KPI interattive */}
+          <div style={{ padding: '12px 18px 0' }}>
+            <div style={{ maxWidth: 1500, margin: '0 auto' }}>
+              <div className="sb-bento-hero">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flex: '1 1 280px' }}>
+                  <span
                     style={{
-                      border: 'none',
-                      background: 'rgba(245,158,11,.32)',
-                      color: 'var(--sb-warn-btn-fg)',
-                      borderRadius: 999,
-                      padding: '1px 7px',
-                      fontSize: 10,
+                      fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
+                      fontSize: 10.5,
                       fontWeight: 800,
-                      cursor: 'pointer',
-                      fontFamily: 'inherit',
+                      letterSpacing: 1.5,
+                      color: 'var(--sb-primary-fg)',
+                      textTransform: 'uppercase',
                     }}
                   >
-                    {'↻ Riprova tutti'}
-                  </button>
-                </span>
-              )}
+                    {'SCUOLABOARD · ANNO ' + $.annoScolastico}
+                  </span>
+                  <h1 className="sb-hero-title">
+                    {$.filterClasse && $.filterClasse !== 'tutte' ? 'Classe ' + $.filterClasse : 'Bacheca della classe'}
+                  </h1>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span
+                      className="pulse"
+                      style={{ width: 6, height: 6, background: '#22c55e', borderRadius: '50%', display: 'inline-block' }}
+                    />
+                    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: 'var(--sb-live-fg)' }}>
+                      LIVE
+                    </span>
+                    <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
+                      {nonProposteCount + ' card'}
+                    </span>
+                    <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
+                      {$.totC + ' commenti'}
+                    </span>
 
-              <button
-                type="button"
-                className="guida-badge"
-                onClick={function () {
-                  $.setShowGuida(true);
-                }}
-                aria-label="Cos'è la bacheca: spiegazione e mappa del sistema"
-                title="Cos'è la bacheca: spiegazione e mappa del sistema"
-                style={{
-                  marginLeft: 'auto',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  background: 'var(--sb-guida-grad)',
-                  border: '1px solid var(--sb-guida-border)',
-                  borderRadius: 6,
-                  padding: '2px 7px',
-                  cursor: 'pointer',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: 'var(--sb-guida-fg)',
-                  fontFamily: 'inherit',
-                  lineHeight: 1.2,
-                }}
-              >
-                <span aria-hidden="true">🗺️</span>
-                <span>Cos'è la bacheca</span>
-              </button>
+                    {$.isProf && !$.simulaSt && $.proposte.length > 0 && (
+                      <span
+                        style={{
+                          background: 'var(--sb-danger-soft-bg)',
+                          color: 'var(--sb-danger-fg)',
+                          borderRadius: 999,
+                          padding: '1px 8px',
+                          fontSize: 10.5,
+                          fontWeight: 800,
+                          border: '1px solid var(--sb-danger-soft-border)',
+                        }}
+                      >
+                        {'⏳ ' + $.proposte.length + ' in attesa'}
+                      </span>
+                    )}
 
-              <button
-                type="button"
-                className="privacy-badge"
-                onClick={function () {
-                  $.setShowPrivacyInfo(true);
-                }}
-                aria-label="Privacy e trasparenza: nomi anonimi, IA trasparente, dati verificati dal docente"
-                title="Privacy e trasparenza: nomi anonimi, IA trasparente, dati verificati dal docente"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  background: 'var(--sb-privacy-grad)',
-                  border: '1px solid var(--sb-privacy-border)',
-                  borderRadius: 6,
-                  padding: '2px 7px',
-                  cursor: 'pointer',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: 'var(--sb-privacy-fg)',
-                  fontFamily: 'inherit',
-                  lineHeight: 1.2,
-                }}
-              >
-                <span aria-hidden="true">🛡️</span>
-                <span>Privacy protetta</span>
-              </button>
+                    {$.isProf && !$.simulaSt && $.annunciSospesi.length > 0 && (
+                      <span
+                        className="annunci-sospesi"
+                        title="La classe non ha ricevuto l'annuncio di queste card"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          background: 'var(--sb-warn-soft-bg)',
+                          color: 'var(--sb-warn-fg)',
+                          borderRadius: 999,
+                          padding: '1px 4px 1px 8px',
+                          fontSize: 10.5,
+                          fontWeight: 800,
+                          border: '1px solid var(--sb-warn-soft-border)',
+                        }}
+                      >
+                        {etichettaSospesi($.annunciSospesi.length)}
+                        <button
+                          type="button"
+                          aria-label="Riprova tutti gli avvisi"
+                          title="Riprova ora tutti gli avvisi in sospeso"
+                          onClick={function () {
+                            $.riprovaTuttiAnnunci();
+                          }}
+                          style={{
+                            border: 'none',
+                            background: 'rgba(245,158,11,.32)',
+                            color: 'var(--sb-warn-btn-fg)',
+                            borderRadius: 999,
+                            padding: '1px 7px',
+                            fontSize: 10,
+                            fontWeight: 800,
+                            cursor: 'pointer',
+                            fontFamily: 'inherit',
+                          }}
+                        >
+                          {'↻ Riprova tutti'}
+                        </button>
+                      </span>
+                    )}
+
+                    <button
+                      type="button"
+                      className="guida-badge"
+                      onClick={function () {
+                        $.setShowGuida(true);
+                      }}
+                      aria-label="Cos'è la bacheca: spiegazione e mappa del sistema"
+                      title="Cos'è la bacheca: spiegazione e mappa del sistema"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        background: 'var(--sb-guida-grad)',
+                        border: '1px solid var(--sb-guida-border)',
+                        borderRadius: 999,
+                        padding: '2px 8px',
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: 'var(--sb-guida-fg)',
+                        fontFamily: 'inherit',
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      <span aria-hidden="true">🗺️</span>
+                      <span>Cos'è la bacheca</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="privacy-badge"
+                      onClick={function () {
+                        $.setShowPrivacyInfo(true);
+                      }}
+                      aria-label="Privacy e trasparenza: nomi anonimi, IA trasparente, dati verificati dal docente"
+                      title="Privacy e trasparenza: nomi anonimi, IA trasparente, dati verificati dal docente"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        background: 'var(--sb-privacy-grad)',
+                        border: '1px solid var(--sb-privacy-border)',
+                        borderRadius: 999,
+                        padding: '2px 8px',
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: 'var(--sb-privacy-fg)',
+                        fontFamily: 'inherit',
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      <span aria-hidden="true">🛡️</span>
+                      <span>Privacy protetta</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="sb-kpi-grid" role="group" aria-label="Indicatori rapidi bacheca">
+                  <div className="sb-kpi-tile">
+                    <span className="sb-kpi-num">{$.bachecaOverview.visibili}</span>
+                    <span className="sb-kpi-lbl">{$.bachecaOverview.filtrati ? 'filtrate' : 'card'}</span>
+                  </div>
+
+                  {(counts.nuove > 0 || qfStato === 'nuove') && (
+                    <button
+                      type="button"
+                      className={'sb-kpi-tile kpi-nuove' + (qfStato === 'nuove' ? ' active' : '')}
+                      aria-pressed={qfStato === 'nuove'}
+                      onClick={function () {
+                        setQfStato(qfStato === 'nuove' ? 'tutti' : 'nuove');
+                      }}
+                    >
+                      <span className="sb-kpi-num">{counts.nuove}</span>
+                      <span className="sb-kpi-lbl">Nuove</span>
+                    </button>
+                  )}
+
+                  {(counts.fissate > 0 || qfStato === 'fissate') && (
+                    <button
+                      type="button"
+                      className={'sb-kpi-tile kpi-fissate' + (qfStato === 'fissate' ? ' active' : '')}
+                      aria-pressed={qfStato === 'fissate'}
+                      onClick={function () {
+                        setQfStato(qfStato === 'fissate' ? 'tutti' : 'fissate');
+                      }}
+                    >
+                      <span className="sb-kpi-num">{counts.fissate}</span>
+                      <span className="sb-kpi-lbl">Fissate</span>
+                    </button>
+                  )}
+
+                  {(counts.scadenza > 0 || qfStato === 'scadenza') && (
+                    <button
+                      type="button"
+                      className={'sb-kpi-tile kpi-scadenza' + (qfStato === 'scadenza' ? ' active' : '')}
+                      aria-pressed={qfStato === 'scadenza'}
+                      onClick={function () {
+                        setQfStato(qfStato === 'scadenza' ? 'tutti' : 'scadenza');
+                      }}
+                    >
+                      <span className="sb-kpi-num">{counts.scadenza}</span>
+                      <span className="sb-kpi-lbl">Scadenza 48h</span>
+                    </button>
+                  )}
+
+                  {$.isProf && !$.simulaSt && counts.avviso > 0 ? (
+                    <button
+                      type="button"
+                      className={'sb-kpi-tile kpi-avviso' + (qfStato === 'avviso' ? ' active' : '')}
+                      aria-pressed={qfStato === 'avviso'}
+                      onClick={function () {
+                        setQfStato(qfStato === 'avviso' ? 'tutti' : 'avviso');
+                      }}
+                    >
+                      <span className="sb-kpi-num">{counts.avviso}</span>
+                      <span className="sb-kpi-lbl">Con avviso</span>
+                    </button>
+                  ) : null}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -593,63 +666,67 @@ function AppLayout(props: any) {
                 }}
               >
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <span className="overview-kpi">
-                    <strong>{$.bachecaOverview.visibili}</strong>
-                    <span>{$.bachecaOverview.filtrati ? 'filtrate' : 'card'}</span>
-                  </span>
-
-                  {(counts.nuove > 0 || qfStato === 'nuove') && (
-                    <Chip
-                      label="Nuove"
-                      n={counts.nuove}
-                      active={qfStato === 'nuove'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'nuove' ? 'tutti' : 'nuove');
-                      }}
-                    />
-                  )}
-                  {(counts.fissate > 0 || qfStato === 'fissate') && (
-                    <Chip
-                      label="Fissate"
-                      n={counts.fissate}
-                      active={qfStato === 'fissate'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'fissate' ? 'tutti' : 'fissate');
-                      }}
-                    />
-                  )}
-                  {(counts.scadenza > 0 || qfStato === 'scadenza') && (
-                    <Chip
-                      label="Scadenza 48h"
-                      n={counts.scadenza}
-                      active={qfStato === 'scadenza'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'scadenza' ? 'tutti' : 'scadenza');
-                      }}
-                    />
-                  )}
-                  {$.isProf && !$.simulaSt && counts.avviso > 0 ? (
-                    <Chip
-                      label="Con avviso"
-                      n={counts.avviso}
-                      active={qfStato === 'avviso'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'avviso' ? 'tutti' : 'avviso');
-                      }}
-                    />
-                  ) : null}
+                  <button
+                    type="button"
+                    className={'sb-tipo-pill tipo-nota' + (qfTipo === 'nota' ? ' active' : '')}
+                    aria-pressed={qfTipo === 'nota'}
+                    onClick={function () {
+                      setQfTipo(qfTipo === 'nota' ? 'tutti' : 'nota');
+                    }}
+                  >
+                    <span>📝</span>
+                    <span>Note</span>
+                    <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.nota}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={'sb-tipo-pill tipo-domanda' + (qfTipo === 'domanda' ? ' active' : '')}
+                    aria-pressed={qfTipo === 'domanda'}
+                    onClick={function () {
+                      setQfTipo(qfTipo === 'domanda' ? 'tutti' : 'domanda');
+                    }}
+                  >
+                    <span>💬</span>
+                    <span>Domande</span>
+                    <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.domanda}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={'sb-tipo-pill tipo-sondaggio' + (qfTipo === 'sondaggio' ? ' active' : '')}
+                    aria-pressed={qfTipo === 'sondaggio'}
+                    onClick={function () {
+                      setQfTipo(qfTipo === 'sondaggio' ? 'tutti' : 'sondaggio');
+                    }}
+                  >
+                    <span>📊</span>
+                    <span>Sondaggi</span>
+                    <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.sondaggio}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={'sb-tipo-pill tipo-quiz' + (qfTipo === 'quiz' ? ' active' : '')}
+                    aria-label="Filtra tipo QCM"
+                    aria-pressed={qfTipo === 'quiz'}
+                    onClick={function () {
+                      setQfTipo(qfTipo === 'quiz' ? 'tutti' : 'quiz');
+                    }}
+                  >
+                    <span>✅</span>
+                    <span>QCM</span>
+                    <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.quiz}</span>
+                  </button>
 
                   <button
                     type="button"
-                    className={'view-toggle-btn' + (showFiltriToolbar || qfTipo !== 'tutti' || qfExtra !== 'tutti' ? ' active' : '')}
+                    className={'view-toggle-btn' + (showFiltriToolbar || qfExtra !== 'tutti' ? ' active' : '')}
                     aria-pressed={showFiltriToolbar}
                     onClick={function () {
                       setShowFiltriToolbar(function (v: boolean) {
                         return !v;
                       });
                     }}
-                    title="Mostra o nascondi filtri per tipo e contenuti"
-                    style={{ padding: '4px 10px', fontSize: 11.5, borderRadius: 999, minHeight: 28 }}
+                    title="Mostra o nascondi filtri per contenuti"
+                    style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 999, minHeight: 28 }}
                   >
                     Filtri {showFiltriToolbar ? '▴' : '▾'}
                   </button>
@@ -666,6 +743,30 @@ function AppLayout(props: any) {
                       }}
                     >
                       ✕ Pulisci
+                    </button>
+                  )}
+
+                  {typeof $.setShowCerca === 'function' && (
+                    <button
+                      type="button"
+                      className="view-toggle-btn"
+                      onClick={function () {
+                        $.setShowCerca(true);
+                      }}
+                      title="Cerca nelle card (Ctrl+K)"
+                      style={{
+                        padding: '4px 10px',
+                        fontSize: 11.5,
+                        borderRadius: 999,
+                        minHeight: 28,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        border: '1px solid var(--sb-line)',
+                      }}
+                    >
+                      <span>🔍 Cerca</span>
+                      <kbd className="sb-kbd">⌘K</kbd>
                     </button>
                   )}
 
@@ -836,42 +937,8 @@ function AppLayout(props: any) {
                     }}
                   >
                     <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.7, marginRight: 2 }}>
-                      TIPO:
+                      CONTENUTI:
                     </span>
-                    <Chip
-                      label="Note"
-                      n={counts.tipi.nota}
-                      active={qfTipo === 'nota'}
-                      onClick={function () {
-                        setQfTipo(qfTipo === 'nota' ? 'tutti' : 'nota');
-                      }}
-                    />
-                    <Chip
-                      label="Domande"
-                      n={counts.tipi.domanda}
-                      active={qfTipo === 'domanda'}
-                      onClick={function () {
-                        setQfTipo(qfTipo === 'domanda' ? 'tutti' : 'domanda');
-                      }}
-                    />
-                    <Chip
-                      label="Sondaggi"
-                      n={counts.tipi.sondaggio}
-                      active={qfTipo === 'sondaggio'}
-                      onClick={function () {
-                        setQfTipo(qfTipo === 'sondaggio' ? 'tutti' : 'sondaggio');
-                      }}
-                    />
-                    <Chip
-                      label="QCM"
-                      a11yLabel="Filtra tipo QCM"
-                      n={counts.tipi.quiz}
-                      active={qfTipo === 'quiz'}
-                      onClick={function () {
-                        setQfTipo(qfTipo === 'quiz' ? 'tutti' : 'quiz');
-                      }}
-                    />
-                    <span style={{ width: 1, height: 18, background: 'var(--sb-line)', margin: '0 4px' }} />
                     <Chip
                       label="Allegati"
                       n={counts.allegati}

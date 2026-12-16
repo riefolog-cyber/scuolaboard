@@ -2,24 +2,33 @@
 import { fbDel } from './app-utils.tsx';
 
 function ProposalsPanel__({ $ }: any) {
+  var isStudente = !$.isProf && !$.simulaSt;
+  var myName = isStudente && $.user ? $.myName($.user) : '';
+  var myPending = isStudente
+    ? $.cards.filter(function (c: any) {
+        return c.proposta === true && c.autore === myName;
+      })
+    : [];
+  var myRejected = isStudente
+    ? $.cards.filter(function (c: any) {
+        return c.proposta === 'rifiutata' && c.autore === myName;
+      })
+    : [];
   var panelStyle = function (bg: string, border: string) {
     return {
       margin: '10px auto 0',
       maxWidth: 1500,
-      padding: '10px 14px',
+      padding: '12px 16px',
       background: bg,
       border: '1px solid ' + border,
-      borderRadius: 14,
+      borderRadius: 16,
+      boxShadow: 'var(--sb-card-shadow)',
     };
   };
   var wrapStyle = { padding: '0 18px' };
   return (
     <>
-      {!$.isProf &&
-        !$.simulaSt &&
-        $.cards.filter(function (c: any) {
-          return c.proposta === true && $.user && c.autore === $.myName($.user);
-        }).length > 0 && (
+      {myPending.length > 0 && (
           <div style={wrapStyle}>
             <div style={panelStyle('var(--sb-primary-soft-bg)', 'var(--sb-primary-soft-border)')}>
               <div
@@ -34,11 +43,7 @@ function ProposalsPanel__({ $ }: any) {
                 ⏳ LE TUE PROPOSTE IN ATTESA
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {$.cards
-                  .filter(function (c: any) {
-                    return c.proposta === true && $.user && c.autore === $.myName($.user);
-                  })
-                  .map(function (c: any) {
+                {myPending.map(function (c: any) {
                     return (
                       <div
                         key={c.id}
@@ -78,11 +83,7 @@ function ProposalsPanel__({ $ }: any) {
           </div>
         )}
 
-      {!$.isProf &&
-        !$.simulaSt &&
-        $.cards.filter(function (c: any) {
-          return c.proposta === 'rifiutata' && $.user && c.autore === $.myName($.user);
-        }).length > 0 && (
+      {myRejected.length > 0 && (
           <div style={wrapStyle}>
             <div style={panelStyle('var(--sb-danger-soft-bg)', 'var(--sb-danger-soft-border)')}>
               <div
@@ -97,11 +98,7 @@ function ProposalsPanel__({ $ }: any) {
                 ❌ PROPOSTE RIFIUTATE
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {$.cards
-                  .filter(function (c: any) {
-                    return c.proposta === 'rifiutata' && $.user && c.autore === $.myName($.user);
-                  })
-                  .map(function (c: any) {
+                {myRejected.map(function (c: any) {
                     return (
                       <div
                         key={c.id}
@@ -140,8 +137,8 @@ function ProposalsPanel__({ $ }: any) {
                               background: 'var(--sb-danger-soft-bg)',
                               color: 'var(--sb-danger-fg)',
                               border: '1px solid var(--sb-danger-soft-border)',
-                              borderRadius: 9,
-                              padding: '5px 11px',
+                              borderRadius: 999,
+                              padding: '5px 12px',
                               cursor: 'pointer',
                               fontSize: 11.5,
                               fontWeight: 800,
@@ -231,8 +228,8 @@ function ProposalsPanel__({ $ }: any) {
                         background: 'var(--sb-success-soft-bg)',
                         color: 'var(--sb-success-fg)',
                         border: '1px solid var(--sb-success-soft-border)',
-                        borderRadius: 10,
-                        padding: '6px 12px',
+                        borderRadius: 999,
+                        padding: '6px 13px',
                         cursor: 'pointer',
                         fontSize: 13,
                         fontWeight: 800,
@@ -250,8 +247,8 @@ function ProposalsPanel__({ $ }: any) {
                         background: 'var(--sb-danger-soft-bg)',
                         color: 'var(--sb-danger-fg)',
                         border: '1px solid var(--sb-danger-soft-border)',
-                        borderRadius: 10,
-                        padding: '6px 11px',
+                        borderRadius: 999,
+                        padding: '6px 12px',
                         cursor: 'pointer',
                         fontSize: 13,
                         fontWeight: 700,
@@ -301,8 +298,8 @@ function ProposalsPanel__({ $ }: any) {
                         style={{
                           background: 'var(--sb-surface)',
                           border: '1px solid var(--sb-warn-soft-border)',
-                          borderRadius: 10,
-                          padding: '6px 12px',
+                          borderRadius: 999,
+                          padding: '6px 14px',
                           cursor: 'pointer',
                           fontSize: 12,
                           color: 'var(--sb-warn-fg)',
