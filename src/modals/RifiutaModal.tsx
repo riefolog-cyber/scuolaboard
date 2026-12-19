@@ -56,6 +56,7 @@ function RifiutaModal(props: any) {
           background: 'var(--sb-input-bg)',
           borderColor: 'var(--sb-input-border)',
           color: 'var(--sb-text-1)',
+          borderRadius: 12,
         })}
       />
       <div className="sb-modal-footer" style={{ gap: 10 }}>
@@ -65,7 +66,7 @@ function RifiutaModal(props: any) {
             setRifiutaInput('');
           }}
           className="btn btn-ghost"
-          style={{ flex: 1, padding: 11, fontSize: 13 }}
+          style={{ flex: 1, padding: 11, fontSize: 13, borderRadius: 999 }}
         >
           Annulla
         </button>
@@ -79,7 +80,7 @@ function RifiutaModal(props: any) {
             background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
             color: '#fff',
             border: 'none',
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 13.5,
             fontWeight: 800,
             cursor: 'pointer',

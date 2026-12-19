@@ -1,9 +1,57 @@
 // AnalisiAIPanel.tsx · vista dedicata all'Analisi AI della bacheca (caricata lazy)
+import { useState, useRef, useEffect } from 'react';
+
+function formatAnalisiTesto(res: any): string {
+  if (!res || typeof res !== 'object') return '';
+  var righe: string[] = [];
+  if (res.riepilogo) {
+    righe.push('RIEPILOGO\n' + res.riepilogo);
+    if (res.dibattito) righe.push('DIBATTITO\n' + res.dibattito);
+    if (res.spunti) righe.push('SPUNTI DIDATTICI\n' + res.spunti);
+    if (res.puntiChiave && Array.isArray(res.puntiChiave) && res.puntiChiave.length) {
+      righe.push('PUNTI CHIAVE\n- ' + res.puntiChiave.join('\n- '));
+    }
+    return righe.join('\n\n');
+  }
+  Object.keys(res).forEach(function (k) {
+    var sec = res[k];
+    if (sec && typeof sec === 'object') {
+      righe.push('=== ' + k + ' ===');
+      if (sec.riepilogo) righe.push(String(sec.riepilogo));
+      if (sec.dibattito) righe.push(String(sec.dibattito));
+    }
+  });
+  return righe.join('\n\n');
+}
 
 function AnalisiAIPanel({ $ }: any) {
+  var [copiato, setCopiato] = useState(false);
+  var copiaTimerRef = useRef<any>(null);
+
+  useEffect(function () {
+    return function () {
+      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+    };
+  }, []);
+
+  function copiaAnalisi() {
+    var testo = formatAnalisiTesto($.aiResult);
+    if (!testo) return;
+    var nav: any = typeof navigator !== 'undefined' ? navigator : null;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      // evita unhandled rejection se la clipboard API non è permessa
+      Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {});
+    }
+    setCopiato(true);
+    if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+    copiaTimerRef.current = setTimeout(function () {
+      setCopiato(false);
+    }, 2000);
+  }
+
   return (
     <div style={{ maxWidth: 920, margin: '0 auto' }}>
-      <div className="surface-card" style={{ borderRadius: 18, padding: '20px 22px', marginBottom: 18 }}>
+      <div className="surface-card" style={{ borderRadius: 22, padding: '20px 22px', marginBottom: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
           <div
             aria-hidden="true"
@@ -70,6 +118,7 @@ function AnalisiAIPanel({ $ }: any) {
             className="btn btn-primary"
             style={{
               padding: '9px 22px',
+              borderRadius: 999,
               fontWeight: 800,
               cursor: $.aiRunning ? 'not-allowed' : 'pointer',
               opacity: $.aiRunning ? 0.6 : 1,
@@ -77,6 +126,25 @@ function AnalisiAIPanel({ $ }: any) {
           >
             {$.aiRunning ? '⏳ Analisi in corso…' : '🚀 Avvia analisi AI'}
           </button>
+          {$.aiResult && !$.aiRunning && (
+            <button
+              type="button"
+              aria-label="Copia analisi AI"
+              onClick={copiaAnalisi}
+              style={{
+                padding: '9px 18px',
+                borderRadius: 999,
+                border: '1px solid var(--sb-btn-soft-border)',
+                background: 'var(--sb-btn-soft-bg)',
+                color: 'var(--sb-text-1)',
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {copiato ? '✓ Copiato' : '📋 Copia analisi'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -107,7 +175,7 @@ function AnalisiAIPanel({ $ }: any) {
                 style={{
                   background: 'var(--sb-surface)',
                   border: '1px solid var(--sb-primary-soft-border)',
-                  borderRadius: 18,
+                  borderRadius: 22,
                   padding: '22px 24px',
                   boxShadow: 'var(--sb-card-shadow)',
                 }}
@@ -116,7 +184,7 @@ function AnalisiAIPanel({ $ }: any) {
                   style={{
                     background: 'var(--sb-bubble)',
                     border: '1px solid var(--sb-line)',
-                    borderRadius: 14,
+                    borderRadius: 16,
                     padding: '14px 16px',
                     marginBottom: 12,
                   }}
@@ -131,7 +199,7 @@ function AnalisiAIPanel({ $ }: any) {
                     style={{
                       background: 'var(--sb-bubble)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 14,
+                      borderRadius: 16,
                       padding: '14px 16px',
                       marginBottom: 12,
                     }}

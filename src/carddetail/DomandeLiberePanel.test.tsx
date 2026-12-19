@@ -108,4 +108,22 @@ describe('DomandeLiberePanel', () => {
     expect(screen.queryByText(/DOMANDE ALL'AI/)).toBeNull();
     expect(screen.queryByPlaceholderText(/Fai una domanda all'AI/)).toBeNull();
   });
+
+  it('prof: elimina cronologia usa conferma inline senza window.confirm', () => {
+    const confirmSpy = vi.spyOn(window, 'confirm');
+    renderPanel({
+      aiMap: { c1: { domande: [{ id: 1, q: "Cos'è X?", risposta: 'R' }] } },
+    });
+    fireEvent.click(screen.getByTitle(/Elimina la cronologia delle domande all'AI/));
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect($.eliminaDomandeAI).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Annulla'));
+    expect($.eliminaDomandeAI).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTitle(/Elimina la cronologia delle domande all'AI/));
+    fireEvent.click(screen.getByText('Conferma elimina'));
+    expect($.eliminaDomandeAI).toHaveBeenCalledWith('c1');
+    confirmSpy.mockRestore();
+  });
 });

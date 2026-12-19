@@ -19,6 +19,10 @@ interface AzioneRapida {
 
 function CercaModal(props: any) {
   if (!props.showCerca) return null;
+  return <CercaModalInner {...props} />;
+}
+
+function CercaModalInner(props: any) {
   var setShowCerca = props.setShowCerca;
   var cards = props.cards || [];
   var allCards = props.allCards || cards;
@@ -386,10 +390,8 @@ function CercaModal(props: any) {
     return found || candidates[0] || '';
   }
 
-  var normTerms = (function () {
-    var qn = norm(debouncedQ).trim();
-    return qn ? qn.split(/\s+/) : [];
-  })();
+  var qn = norm(debouncedQ).trim();
+  var normTerms = qn ? qn.split(/\s+/) : [];
 
   // Elementi navigabili con ↑ / ↓ / Enter: prima le card trovate, poi le azioni rapide.
   var navigabili = useMemo(
@@ -523,7 +525,9 @@ function CercaModal(props: any) {
             )}
             <span style={{ flex: 1 }} />
             <button
+              type="button"
               aria-label="Chiudi ricerca"
+              className="sb-modal-close"
               onClick={function () {
                 setShowCerca(false);
               }}
@@ -535,7 +539,7 @@ function CercaModal(props: any) {
                 cursor: 'pointer',
                 padding: '2px 6px',
                 lineHeight: 1,
-                borderRadius: 8,
+                borderRadius: 999,
               }}
             >
               ✕
@@ -545,6 +549,7 @@ function CercaModal(props: any) {
             <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
               <div data-anno-picker="1" style={{ position: 'relative' }}>
                 <button
+                  type="button"
                   aria-label="Scegli anno scolastico"
                   aria-haspopup="menu"
                   aria-expanded={annoMenuOpen}
@@ -557,8 +562,8 @@ function CercaModal(props: any) {
                   style={{
                     background: !tuttiAnni ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                     border: '1px solid ' + (!tuttiAnni ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
-                    borderRadius: 8,
-                    padding: '4px 10px',
+                    borderRadius: 999,
+                    padding: '4px 12px',
                     fontSize: 11,
                     fontWeight: 700,
                     color: !tuttiAnni ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -647,6 +652,7 @@ function CercaModal(props: any) {
                 )}
               </div>
               <button
+                type="button"
                 onClick={function () {
                   setTuttiAnni(true);
                   setAnnoMenuOpen(false);
@@ -654,8 +660,8 @@ function CercaModal(props: any) {
                 style={{
                   background: tuttiAnni ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                   border: '1px solid ' + (tuttiAnni ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
-                  borderRadius: 8,
-                  padding: '4px 10px',
+                  borderRadius: 999,
+                  padding: '4px 12px',
                   fontSize: 11,
                   fontWeight: 700,
                   color: tuttiAnni ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -673,8 +679,8 @@ function CercaModal(props: any) {
               gap: 8,
               background: 'var(--sb-input-bg)',
               border: '1px solid var(--sb-input-border)',
-              borderRadius: 12,
-              padding: '4px 10px',
+              borderRadius: 14,
+              padding: '4px 12px',
             }}
           >
             <input
@@ -697,6 +703,7 @@ function CercaModal(props: any) {
             />
             {q && (
               <button
+                type="button"
                 aria-label="Svuota ricerca"
                 onClick={function () {
                   setQ('');

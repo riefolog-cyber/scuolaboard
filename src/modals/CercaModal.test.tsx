@@ -365,4 +365,13 @@ describe('CercaModal', () => {
     expect(setShowScorciatoie).toHaveBeenCalledWith(true);
     expect(props.setShowCerca).toHaveBeenCalledWith(false);
   });
+
+  it('non viola le Rules of Hooks passando showCerca da false a true', () => {
+    const view = render(React.createElement(CercaModal, Object.assign({}, props, { showCerca: false })));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    view.rerender(React.createElement(CercaModal, Object.assign({}, props, { showCerca: true, debounceMs: 0 })));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    view.rerender(React.createElement(CercaModal, Object.assign({}, props, { showCerca: false })));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 });

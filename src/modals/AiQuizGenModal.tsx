@@ -105,8 +105,9 @@ function AiQuizGenModal(props: any) {
                   style={{
                     width: 38,
                     height: 38,
-                    borderRadius: 10,
+                    borderRadius: 12,
                     background: 'var(--sb-accent-grad)',
+                    boxShadow: '0 4px 14px var(--sb-accent-glow)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -131,7 +132,9 @@ function AiQuizGenModal(props: any) {
               }
               {!aqg.loading && (
                 <button
+                  type="button"
                   aria-label="Chiudi generatore quiz"
+                  className="sb-modal-close"
                   onClick={function () {
                     props.setShowAiQuizGen(false);
                   }}
@@ -192,14 +195,15 @@ function AiQuizGenModal(props: any) {
                             var sel = aqg.tipo === t.v;
                             return (
                               <button
+                                type="button"
                                 key={t.v}
                                 onClick={function () {
                                   saqg({ tipo: t.v });
                                 }}
                                 style={{
-                                  padding: '7px 8px',
+                                  padding: '7px 10px',
                                   border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
-                                  borderRadius: 8,
+                                  borderRadius: 999,
                                   background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                                   color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                                   fontSize: 11,
@@ -257,12 +261,13 @@ function AiQuizGenModal(props: any) {
               }
               {aqg.err && (
                 <div
+                  role="alert"
                   style={{
-                    background: 'rgba(239,68,68,.1)',
-                    border: '1px solid rgba(239,68,68,.3)',
-                    borderRadius: 8,
-                    padding: '8px 12px',
-                    color: 'var(--c-danger, #f87171)',
+                    background: 'var(--sb-danger-soft-bg)',
+                    border: '1px solid var(--sb-danger-soft-border)',
+                    borderRadius: 12,
+                    padding: '9px 12px',
+                    color: 'var(--sb-danger-fg)',
                     fontSize: 12,
                     marginBottom: 10,
                   }}
@@ -270,94 +275,88 @@ function AiQuizGenModal(props: any) {
                   {aqg.err}
                 </div>
               )}
-              {
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {
-                    <button
-                      onClick={function () {
-                        props.setShowAiQuizGen(false);
-                      }}
-                      style={{
-                        flex: 1,
-                        padding: 11,
-                        background: 'var(--sb-btn-soft-bg)',
-                        color: 'var(--sb-text-2)',
-                        border: '1px solid var(--sb-btn-soft-border)',
-                        borderRadius: 11,
-                        fontSize: 13,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Annulla
-                    </button>
-                  }
-                  {
-                    <button
-                      onClick={props.aiGeneraQuiz}
-                      disabled={aqg.loading || !aqg.testo.trim()}
-                      style={{
-                        flex: 2,
-                        padding: 11,
-                        background:
-                          aqg.loading || !aqg.testo.trim()
-                            ? 'var(--sb-btn-soft-bg)'
-                            : 'var(--sb-accent-grad)',
-                        color: aqg.loading || !aqg.testo.trim() ? 'var(--sb-text-3)' : '#fff',
-                        border: 'none',
-                        borderRadius: 11,
-                        fontSize: 14,
-                        fontWeight: 800,
-                        cursor: aqg.loading || !aqg.testo.trim() ? 'not-allowed' : 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 6,
-                      }}
-                    >
-                      {aqg.loading ? (
-                        <>
-                          {<span style={{ display: 'inline-block', animation: 'spin 1s linear infinite' }}>⚙️</span>}{' '}
-                          Generazione in corso…
-                        </>
-                      ) : (
-                        '✨ Genera ' + aqg.numDom + ' domande'
-                      )}
-                    </button>
-                  }
-                </div>
-              }
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={function () {
+                    props.setShowAiQuizGen(false);
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: 11,
+                    background: 'var(--sb-btn-soft-bg)',
+                    color: 'var(--sb-text-2)',
+                    border: '1px solid var(--sb-btn-soft-border)',
+                    borderRadius: 999,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Annulla
+                </button>
+                <button
+                  type="button"
+                  onClick={props.aiGeneraQuiz}
+                  disabled={aqg.loading || !aqg.testo.trim()}
+                  style={{
+                    flex: 2,
+                    padding: 11,
+                    background:
+                      aqg.loading || !aqg.testo.trim()
+                        ? 'var(--sb-btn-soft-bg)'
+                        : 'var(--sb-accent-grad)',
+                    color: aqg.loading || !aqg.testo.trim() ? 'var(--sb-text-3)' : '#fff',
+                    border: 'none',
+                    borderRadius: 999,
+                    fontSize: 14,
+                    fontWeight: 800,
+                    cursor: aqg.loading || !aqg.testo.trim() ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  {aqg.loading ? (
+                    <>
+                      <span style={{ display: 'inline-block', animation: 'spin 1s linear infinite' }}>⚙️</span>{' '}
+                      Generazione in corso…
+                    </>
+                  ) : (
+                    '✨ Genera ' + aqg.numDom + ' domande'
+                  )}
+                </button>
+              </div>
             </>
           )}
           {aqg.anteprima && (
             <>
-              {
-                <div
-                  style={{
-                    background: 'var(--sb-success-soft-bg)',
-                    border: '1px solid var(--sb-success-soft-border)',
-                    borderRadius: 9,
-                    padding: '8px 12px',
-                    marginBottom: 14,
-                    fontSize: 12,
-                    color: 'var(--sb-success-fg)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  ✅ Generate {<strong>{aqg.anteprima.length}</strong>} domande — controlla, modifica o rigenera singole
-                  domande, poi conferma.
-                </div>
-              }
+              <div
+                style={{
+                  background: 'var(--sb-success-soft-bg)',
+                  border: '1px solid var(--sb-success-soft-border)',
+                  borderRadius: 12,
+                  padding: '9px 12px',
+                  marginBottom: 14,
+                  fontSize: 12,
+                  color: 'var(--sb-success-fg)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                ✅ Generate <strong>{aqg.anteprima.length}</strong> domande — controlla, modifica o rigenera singole
+                domande, poi conferma.
+              </div>
               {scartate.length > 0 && (
                 <div
                   role="status"
                   style={{
                     background: 'var(--sb-warn-soft-bg)',
                     border: '1px solid var(--sb-warn-soft-border)',
-                    borderRadius: 9,
-                    padding: '8px 12px',
+                    borderRadius: 12,
+                    padding: '9px 12px',
                     marginBottom: 12,
                     fontSize: 12,
                     color: 'var(--sb-warn-fg)',
@@ -377,7 +376,12 @@ function AiQuizGenModal(props: any) {
               )}
               {aqg.anteprima.map(function (d: any, i: number) {
                 var isRegen = aqg.regenIdx === i;
-                var tipoBadgeBg = d.tipo === 'multipla' ? 'var(--c-primary, #6366f1)' : d.tipo === 'verofalso' ? '#22c55e' : '#f59e0b';
+                var tipoStile =
+                  d.tipo === 'multipla'
+                    ? { bg: 'var(--sb-primary-soft-bg)', fg: 'var(--sb-primary-fg)', bd: 'var(--sb-primary-soft-border)' }
+                    : d.tipo === 'verofalso'
+                      ? { bg: 'var(--sb-success-soft-bg)', fg: 'var(--sb-success-fg)', bd: 'var(--sb-success-soft-border)' }
+                      : { bg: 'var(--sb-warn-soft-bg)', fg: 'var(--sb-warn-fg)', bd: 'var(--sb-warn-soft-border)' };
                 var tipoLabel = d.tipo === 'multipla' ? 'Multipla' : d.tipo === 'verofalso' ? 'Vero/Falso' : 'Aperta';
                 return (
                   <div
@@ -385,85 +389,76 @@ function AiQuizGenModal(props: any) {
                     style={{
                       background: 'var(--sb-surface)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 11,
-                      padding: '11px 13px',
+                      borderRadius: 14,
+                      padding: '12px 14px',
                       marginBottom: 8,
                       opacity: isRegen ? 0.5 : 1,
                     }}
                   >
-                    {
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8 }}>
-                        {
-                          <span
-                            style={{
-                              background: 'var(--c-primary, #6366f1)',
-                              color: '#fff',
-                              borderRadius: '50%',
-                              width: 20,
-                              height: 20,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: 11,
-                              fontWeight: 800,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {i + 1}
-                          </span>
-                        }
-                        {
-                          <span
-                            style={{
-                              background: tipoBadgeBg + '33',
-                              color: tipoBadgeBg,
-                              borderRadius: 6,
-                              padding: '1px 7px',
-                              fontSize: 11,
-                              fontWeight: 700,
-                              border: '1px solid ' + tipoBadgeBg + '55',
-                            }}
-                          >
-                            {tipoLabel}
-                          </span>
-                        }
-                        {<div style={{ flex: 1 }} />}
-                        {
-                          <button
-                            onClick={function () {
-                              props.aiRigenDomanda(i);
-                            }}
-                            disabled={isRegen || aqg.regenIdx !== null}
-                            title="Rigenera questa domanda"
-                            style={{
-                              background: 'var(--sb-primary-soft-bg)',
-                              border: '1px solid var(--sb-primary-soft-border)',
-                              borderRadius: 7,
-                              padding: '3px 8px',
-                              cursor: isRegen || aqg.regenIdx !== null ? 'not-allowed' : 'pointer',
-                              fontSize: 11,
-                              color: 'var(--sb-primary-fg)',
-                              fontWeight: 700,
-                            }}
-                          >
-                            {isRegen ? '⏳' : '↻ Rigenera'}
-                          </button>
-                        }
-                      </div>
-                    }
-                    {
-                      <div
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8 }}>
+                      <span
                         style={{
-                          fontSize: 13,
-                          color: 'var(--sb-text-1)',
-                          lineHeight: 1.6,
-                          marginBottom: d.tipo !== 'aperta' ? 8 : 0,
-                          fontWeight: 600,
+                          background: 'var(--c-primary, #6366f1)',
+                          color: '#fff',
+                          borderRadius: '50%',
+                          width: 20,
+                          height: 20,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: 11,
+                          fontWeight: 800,
+                          flexShrink: 0,
                         }}
                       >
-                        {d.testo}
-                      </div>
-                    }
+                        {i + 1}
+                      </span>
+                      <span
+                        style={{
+                          background: tipoStile.bg,
+                          color: tipoStile.fg,
+                          borderRadius: 999,
+                          padding: '2px 9px',
+                          fontSize: 11,
+                          fontWeight: 700,
+                          border: '1px solid ' + tipoStile.bd,
+                        }}
+                      >
+                        {tipoLabel}
+                      </span>
+                      <div style={{ flex: 1 }} />
+                      <button
+                        type="button"
+                        onClick={function () {
+                          props.aiRigenDomanda(i);
+                        }}
+                        disabled={isRegen || aqg.regenIdx !== null}
+                        title="Rigenera questa domanda"
+                        style={{
+                          background: 'var(--sb-primary-soft-bg)',
+                          border: '1px solid var(--sb-primary-soft-border)',
+                          borderRadius: 999,
+                          padding: '3px 10px',
+                          cursor: isRegen || aqg.regenIdx !== null ? 'not-allowed' : 'pointer',
+                          fontSize: 11,
+                          color: 'var(--sb-primary-fg)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {isRegen ? '⏳' : '↻ Rigenera'}
+                      </button>
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: 'var(--sb-text-1)',
+                        lineHeight: 1.6,
+                        marginBottom: d.tipo !== 'aperta' ? 8 : 0,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {d.testo}
+                    </div>
                     {d.tipo === 'multipla' && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         {(d.opzioni || []).map(function (op: any, j: number) {
@@ -476,28 +471,24 @@ function AiQuizGenModal(props: any) {
                                 alignItems: 'center',
                                 gap: 7,
                                 background: isCorr ? 'var(--sb-success-soft-bg)' : 'var(--sb-surface-2)',
-                                borderRadius: 7,
-                                padding: '5px 9px',
+                                borderRadius: 10,
+                                padding: '6px 10px',
                                 border: '1px solid ' + (isCorr ? 'var(--sb-success-soft-border)' : 'var(--sb-line)'),
                               }}
                             >
-                              {
-                                <span
-                                  style={{
-                                    width: 16,
-                                    height: 16,
-                                    borderRadius: '50%',
-                                    border: '2px solid ' + (isCorr ? 'var(--sb-success-fg)' : 'var(--sb-line-strong)'),
-                                    background: isCorr ? 'var(--sb-success-fg)' : 'transparent',
-                                    flexShrink: 0,
-                                  }}
-                                />
-                              }
-                              {
-                                <span style={{ fontSize: 12, color: isCorr ? 'var(--sb-success-fg)' : 'var(--sb-text-2)' }}>
-                                  {op}
-                                </span>
-                              }
+                              <span
+                                style={{
+                                  width: 16,
+                                  height: 16,
+                                  borderRadius: '50%',
+                                  border: '2px solid ' + (isCorr ? 'var(--sb-success-fg)' : 'var(--sb-line-strong)'),
+                                  background: isCorr ? 'var(--sb-success-fg)' : 'transparent',
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <span style={{ fontSize: 12, color: isCorr ? 'var(--sb-success-fg)' : 'var(--sb-text-2)' }}>
+                                {op}
+                              </span>
                               {isCorr && (
                                 <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--sb-success-fg)', fontWeight: 700 }}>
                                   ✓ corretta
@@ -518,7 +509,7 @@ function AiQuizGenModal(props: any) {
                               style={{
                                 flex: 1,
                                 padding: '6px 10px',
-                                borderRadius: 8,
+                                borderRadius: 10,
                                 border: '1px solid ' + (isCorr ? 'var(--sb-success-soft-border)' : 'var(--sb-line)'),
                                 background: isCorr ? 'var(--sb-success-soft-bg)' : 'var(--sb-surface-2)',
                                 color: isCorr ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
@@ -541,59 +532,55 @@ function AiQuizGenModal(props: any) {
                   </div>
                 );
               })}
-              {
-                <div
+              <div
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  marginTop: 6,
+                  paddingTop: 14,
+                  borderTop: '1px solid var(--sb-line)',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={function () {
+                    saqg({ anteprima: null });
+                  }}
                   style={{
-                    display: 'flex',
-                    gap: 8,
-                    marginTop: 6,
-                    paddingTop: 14,
-                    borderTop: '1px solid var(--sb-line)',
+                    flex: 1,
+                    padding: 11,
+                    background: 'var(--sb-btn-soft-bg)',
+                    color: 'var(--sb-text-2)',
+                    border: '1px solid var(--sb-btn-soft-border)',
+                    borderRadius: 999,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: 'pointer',
                   }}
                 >
-                  {
-                    <button
-                      onClick={function () {
-                        saqg({ anteprima: null });
-                      }}
-                      style={{
-                        flex: 1,
-                        padding: 11,
-                        background: 'var(--sb-btn-soft-bg)',
-                        color: 'var(--sb-text-2)',
-                        border: '1px solid var(--sb-btn-soft-border)',
-                        borderRadius: 11,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      ← Modifica testo
-                    </button>
-                  }
-                  {
-                    <button
-                      onClick={props.aiConfirmaQuiz}
-                      disabled={bloccato}
-                      style={{
-                        flex: 2,
-                        padding: 11,
-                        background: bloccato ? 'var(--sb-btn-soft-bg)' : 'linear-gradient(135deg,#22c55e,#16a34a)',
-                        color: bloccato ? 'var(--sb-text-3)' : '#fff',
-                        border: 'none',
-                        borderRadius: 11,
-                        fontSize: 14,
-                        fontWeight: 800,
-                        cursor: bloccato ? 'not-allowed' : 'pointer',
-                      }}
-                    >
-                      {importabili === 0
-                        ? 'Nessuna domanda importabile'
-                        : '✅ Aggiungi ' + importabili + (importabili === 1 ? ' domanda al quiz' : ' domande al quiz')}
-                    </button>
-                  }
-                </div>
-              }
+                  ← Modifica testo
+                </button>
+                <button
+                  type="button"
+                  onClick={props.aiConfirmaQuiz}
+                  disabled={bloccato}
+                  style={{
+                    flex: 2,
+                    padding: 11,
+                    background: bloccato ? 'var(--sb-btn-soft-bg)' : 'linear-gradient(135deg,#22c55e,#16a34a)',
+                    color: bloccato ? 'var(--sb-text-3)' : '#fff',
+                    border: 'none',
+                    borderRadius: 999,
+                    fontSize: 14,
+                    fontWeight: 800,
+                    cursor: bloccato ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  {importabili === 0
+                    ? 'Nessuna domanda importabile'
+                    : '✅ Aggiungi ' + importabili + (importabili === 1 ? ' domanda al quiz' : ' domande al quiz')}
+                </button>
+              </div>
             </>
           )}
         </div>

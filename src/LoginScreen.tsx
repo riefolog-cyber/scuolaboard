@@ -3,23 +3,24 @@
 // di verità per il filtro d'accesso): evita che copia e filtro divergano.
 import { DOMINIO_SCUOLA } from './auth.ts';
 
-var FEATURES: Array<{ titolo: string; desc: string }> = [
-  { titolo: '🤖 AI integrata', desc: 'Riassunti, quiz e analisi automatica per la classe' },
-  { titolo: '🗳️ Sondaggi', desc: 'Raccolta rapida di opinioni e scelte in tempo reale' },
-  { titolo: '🧩 Quiz', desc: 'Verifiche interattive con correzione istantanea' },
-  { titolo: '💬 Commenti', desc: 'Discussioni ordinate con risposte e reazioni' },
+var FEATURES: Array<{ titolo: string; desc: string; cls: string }> = [
+  { titolo: '🤖 AI integrata', desc: 'Riassunti, quiz e analisi automatica per la classe', cls: 'tipo-quiz' },
+  { titolo: '🗳️ Sondaggi', desc: 'Raccolta rapida di opinioni e scelte in tempo reale', cls: 'tipo-sondaggio' },
+  { titolo: '🧩 Quiz', desc: 'Verifiche interattive con correzione istantanea', cls: 'tipo-nota' },
+  { titolo: '💬 Commenti', desc: 'Discussioni ordinate con risposte e reazioni', cls: 'tipo-domanda' },
 ];
 
 function LoginScreen__({ $ }: any) {
   return (
     <div
+      className="sb-app-canvas"
       style={{
         minHeight: '100vh',
-        background: 'var(--sb-app-grad)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '24px 18px',
+        paddingBottom: 24,
         position: 'relative',
         overflow: 'hidden',
       }}
@@ -144,10 +145,9 @@ function LoginScreen__({ $ }: any) {
                 return (
                   <div
                     key={i}
+                    className={'sb-login-feat ' + f.cls}
                     style={{
-                      background: 'var(--sb-bubble)',
-                      border: '1px solid var(--sb-line)',
-                      borderRadius: 14,
+                      borderRadius: 16,
                       padding: '12px 13px',
                     }}
                   >
@@ -181,7 +181,7 @@ function LoginScreen__({ $ }: any) {
                 padding: '13px 20px',
                 background: '#ffffff',
                 border: '1px solid rgba(15, 23, 42, .14)',
-                borderRadius: 14,
+                borderRadius: 999,
                 cursor: 'pointer',
                 fontSize: 15,
                 fontWeight: 800,

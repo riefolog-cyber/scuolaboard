@@ -1,4 +1,5 @@
 // AIPanel.tsx · ScuolaBoard · pannello analisi AI della card (token theme-aware)
+import { useEffect, useState } from 'react';
 import BadgeAi from '../BadgeAi.tsx';
 
 function AIPanel({ $, c }: any) {
@@ -10,6 +11,34 @@ function AIPanel({ $, c }: any) {
   var cLoad = $.cardAiLoad === c.id;
   var isStudent = !$.isProf || $.simulaSt;
   var isProfActive = $.isProf && !$.simulaSt;
+  var [confermaElimina, setConfermaElimina] = useState(false);
+
+  // Ripristina automaticamente lo stato di conferma dopo 5s o cambiando card.
+  useEffect(
+    function () {
+      setConfermaElimina(false);
+    },
+    [c.id, cOpen]
+  );
+  useEffect(
+    function () {
+      if (!confermaElimina) return;
+      var t = setTimeout(function () {
+        setConfermaElimina(false);
+      }, 5000);
+      return function () {
+        clearTimeout(t);
+      };
+    },
+    [confermaElimina]
+  );
+
+  var lastAnalisi = cRes && cRes.data ? new Date(cRes.data).getTime() : 0;
+  var newCount = cRes
+    ? (c.commenti || []).filter(function (cm: any) {
+        return new Date(cm.data || 0).getTime() > lastAnalisi;
+      }).length
+    : 0;
   return (
     <>
       {((isProfActive && cOpen) || (isStudent && cRes && cOpen)) && (
@@ -20,7 +49,7 @@ function AIPanel({ $, c }: any) {
             background: 'var(--sb-bubble)',
             padding: '12px 15px',
             marginBottom: 14,
-            borderRadius: 12,
+            borderRadius: 16,
           }}
         >
           {cLoad && (
@@ -43,44 +72,38 @@ function AIPanel({ $, c }: any) {
                     borderBottom: '1px solid var(--sb-line)',
                   }}
                 >
-                  {(function () {
-                    var lastAnalisi = cRes.data ? new Date(cRes.data).getTime() : 0;
-                    var newCount = (c.commenti || []).filter(function (cm: any) {
-                      return new Date(cm.data || 0).getTime() > lastAnalisi;
-                    }).length;
-                    return (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
-                          Aggiornata il {$.fmtDT(cRes.data)}
-                        </span>
-                        {newCount > 0 && (
-                          <span
-                            style={{
-                              background: 'var(--sb-warn-soft-bg)',
-                              color: 'var(--sb-warn-fg)',
-                              borderRadius: 999,
-                              padding: '1px 8px',
-                              fontSize: 11,
-                              fontWeight: 800,
-                              border: '1px solid var(--sb-warn-soft-border)',
-                            }}
-                          >
-                            {'⚠️ ' + newCount + ' nuovi comm.'}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })()}
-                  <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+                      Aggiornata il {$.fmtDT(cRes.data)}
+                    </span>
+                    {newCount > 0 && (
+                      <span
+                        style={{
+                          background: 'var(--sb-warn-soft-bg)',
+                          color: 'var(--sb-warn-fg)',
+                          borderRadius: 999,
+                          padding: '1px 8px',
+                          fontSize: 11,
+                          fontWeight: 800,
+                          border: '1px solid var(--sb-warn-soft-border)',
+                        }}
+                      >
+                        {'⚠️ ' + newCount + ' nuovi comm.'}
+                      </span>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
                     <button
+                      type="button"
                       onClick={function () {
+                        setConfermaElimina(false);
                         $.runCardAI(c, $.cards, null);
                       }}
                       style={{
                         background: 'var(--sb-primary-soft-bg)',
                         border: '1px solid var(--sb-primary-soft-border)',
-                        borderRadius: 7,
-                        padding: '2px 9px',
+                        borderRadius: 999,
+                        padding: '4px 11px',
                         cursor: 'pointer',
                         fontSize: 11,
                         color: 'var(--sb-primary-fg)',
@@ -89,26 +112,70 @@ function AIPanel({ $, c }: any) {
                     >
                       ↻ Rigenera
                     </button>
-                    <button
-                      onClick={function (e: any) {
-                        e.stopPropagation();
-                        if (!window.confirm("Eliminare l'analisi AI di questa card?")) return;
-                        $.eliminaAnalisiAI(c.id);
-                      }}
-                      title="Elimina l'analisi AI"
-                      style={{
-                        background: 'var(--sb-danger-soft-bg)',
-                        border: '1px solid var(--sb-danger-soft-border)',
-                        borderRadius: 7,
-                        padding: '2px 9px',
-                        cursor: 'pointer',
-                        fontSize: 11,
-                        color: 'var(--sb-danger-fg)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      🗑️ Elimina analisi
-                    </button>
+                    {confermaElimina ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={function (e: any) {
+                            e.stopPropagation();
+                            setConfermaElimina(false);
+                            $.eliminaAnalisiAI(c.id);
+                          }}
+                          style={{
+                            background: 'var(--sb-danger-soft-bg)',
+                            border: '1px solid var(--sb-danger-soft-border)',
+                            borderRadius: 999,
+                            padding: '4px 11px',
+                            cursor: 'pointer',
+                            fontSize: 11,
+                            color: 'var(--sb-danger-fg)',
+                            fontWeight: 800,
+                          }}
+                        >
+                          Conferma elimina
+                        </button>
+                        <button
+                          type="button"
+                          onClick={function (e: any) {
+                            e.stopPropagation();
+                            setConfermaElimina(false);
+                          }}
+                          style={{
+                            background: 'var(--sb-btn-soft-bg)',
+                            border: '1px solid var(--sb-btn-soft-border)',
+                            borderRadius: 999,
+                            padding: '4px 10px',
+                            cursor: 'pointer',
+                            fontSize: 11,
+                            color: 'var(--sb-text-2)',
+                            fontWeight: 700,
+                          }}
+                        >
+                          Annulla
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={function (e: any) {
+                          e.stopPropagation();
+                          setConfermaElimina(true);
+                        }}
+                        title="Elimina l'analisi AI"
+                        style={{
+                          background: 'var(--sb-danger-soft-bg)',
+                          border: '1px solid var(--sb-danger-soft-border)',
+                          borderRadius: 999,
+                          padding: '4px 11px',
+                          cursor: 'pointer',
+                          fontSize: 11,
+                          color: 'var(--sb-danger-fg)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        🗑️ Elimina analisi
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -133,8 +200,8 @@ function AIPanel({ $, c }: any) {
                 <div
                   style={{
                     background: 'var(--sb-success-soft-bg)',
-                    borderRadius: 9,
-                    padding: '8px 11px',
+                    borderRadius: 12,
+                    padding: '9px 12px',
                     border: '1px solid var(--sb-success-soft-border)',
                     marginBottom: 10,
                   }}
@@ -190,6 +257,7 @@ function AIPanel({ $, c }: any) {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
         {isProfActive && (
           <button
+            type="button"
             onClick={function (e: any) {
               e.stopPropagation();
               if (cRes) {
@@ -210,6 +278,7 @@ function AIPanel({ $, c }: any) {
         )}
         {isStudent && cRes && (
           <button
+            type="button"
             onClick={function (e: any) {
               e.stopPropagation();
               $.setCardAiOpen(cOpen ? 'closed_' + String(c.id) : String(c.id));

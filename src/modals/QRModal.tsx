@@ -22,6 +22,10 @@ function QRModal(props: any) {
   if (!props.showQR) return null;
   var safeQr = urlImmagineSicura(props.qrUrl);
   var setShowQR = props.setShowQR;
+  var boardUrl = '';
+  try {
+    boardUrl = window.location.origin + window.location.pathname;
+  } catch (e) {}
   return (
     <ModalShell
       open={true}
@@ -43,7 +47,7 @@ function QRModal(props: any) {
         <div
           style={{
             background: '#fff',
-            borderRadius: 16,
+            borderRadius: 20,
             padding: 14,
             display: 'inline-block',
             boxShadow: '0 8px 40px rgba(0,0,0,.4)',
@@ -52,12 +56,35 @@ function QRModal(props: any) {
           <img src={safeQr} alt="QR Code" style={{ width: 220, height: 220, display: 'block' }} />
         </div>
       )}
-      <div className="sb-modal-footer" style={{ marginTop: 20 }}>
+      {boardUrl && (
+        <div
+          data-testid="qr-board-url"
+          title={boardUrl}
+          style={{
+            marginTop: 14,
+            padding: '7px 12px',
+            borderRadius: 999,
+            background: 'var(--sb-bubble)',
+            border: '1px solid var(--sb-line)',
+            color: 'var(--sb-text-2)',
+            fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
+            fontSize: 11,
+            fontWeight: 600,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            userSelect: 'all',
+          }}
+        >
+          {boardUrl}
+        </div>
+      )}
+      <div className="sb-modal-footer" style={{ marginTop: 18 }}>
         <button
           type="button"
           onClick={function () {
             try {
-              var link = window.location.origin + window.location.pathname;
+              var link = boardUrl || window.location.origin + window.location.pathname;
               if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                 navigator.clipboard.writeText(link).catch(function () {});
               }
@@ -70,7 +97,7 @@ function QRModal(props: any) {
             background: copiato ? 'var(--sb-success-soft-bg)' : 'var(--sb-btn-soft-bg)',
             color: copiato ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
             border: '1px solid ' + (copiato ? 'var(--sb-success-soft-border)' : 'var(--sb-btn-soft-border)'),
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',
@@ -88,7 +115,7 @@ function QRModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 14,
             fontWeight: 800,
             cursor: 'pointer',

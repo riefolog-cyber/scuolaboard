@@ -29,7 +29,8 @@ describe('QRModal', () => {
       value: { writeText },
       configurable: true,
     });
-    var { getByRole } = render(<QRModal showQR={true} qrUrl="https://example.com/qr.png" setShowQR={vi.fn()} />);
+    var { getByRole, getByTestId } = render(<QRModal showQR={true} qrUrl="https://example.com/qr.png" setShowQR={vi.fn()} />);
+    expect(getByTestId('qr-board-url').textContent).toBe(window.location.origin + window.location.pathname);
     fireEvent.click(getByRole('button', { name: /Copia link/i }));
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(getByRole('button', { name: /Link copiato/i })).toBeTruthy();

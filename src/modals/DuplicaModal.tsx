@@ -38,21 +38,76 @@ function DuplicaModal(props: any) {
       <p style={{ color: 'var(--sb-text-2)', fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 }}>
         {'"' + (card.titolo || '') + '"'}
       </p>
-      <p style={{ color: 'var(--sb-text-3)', fontSize: 11, margin: '0 0 12px' }}>
+      <p style={{ color: 'var(--sb-text-3)', fontSize: 11, margin: '0 0 10px' }}>
         Seleziona le classi in cui duplicare la card (commenti e voti non vengono copiati)
       </p>
+      {CLASSI_LIST.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+          <button
+            type="button"
+            onClick={function () {
+              setDuplicaClassi && setDuplicaClassi(CLASSI_LIST.slice());
+            }}
+            style={{
+              padding: '3px 10px',
+              borderRadius: 999,
+              border: '1px solid var(--sb-btn-soft-border)',
+              background: 'var(--sb-btn-soft-bg)',
+              color: 'var(--sb-text-2)',
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: 'pointer',
+              minHeight: 24,
+            }}
+          >
+            Tutte
+          </button>
+          <button
+            type="button"
+            onClick={function () {
+              setDuplicaClassi && setDuplicaClassi([]);
+            }}
+            style={{
+              padding: '3px 10px',
+              borderRadius: 999,
+              border: '1px solid var(--sb-btn-soft-border)',
+              background: 'transparent',
+              color: 'var(--sb-text-3)',
+              fontSize: 11,
+              fontWeight: 700,
+              cursor: 'pointer',
+              minHeight: 24,
+            }}
+          >
+            Nessuna
+          </button>
+          <span
+            style={{
+              marginLeft: 'auto',
+              fontSize: 11,
+              fontWeight: 700,
+              color: 'var(--sb-text-3)',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {duplicaClassi.length + '/' + CLASSI_LIST.length}
+          </span>
+        </div>
+      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 18 }}>
         {CLASSI_LIST.map(function (cl: any) {
           var sel = duplicaClassi.indexOf(cl) >= 0;
           return (
             <button
               key={cl}
+              type="button"
+              aria-pressed={sel}
               onClick={function () {
                 toggleCl(cl);
               }}
               style={{
                 padding: '6px 12px',
-                borderRadius: 20,
+                borderRadius: 999,
                 border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
                 background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                 color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -77,7 +132,7 @@ function DuplicaModal(props: any) {
             background: 'var(--sb-btn-soft-bg)',
             color: 'var(--sb-text-2)',
             border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 14,
             fontWeight: 700,
             cursor: 'pointer',
@@ -94,7 +149,7 @@ function DuplicaModal(props: any) {
             flex: 1,
             padding: 11,
             border: 'none',
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 14,
             fontWeight: 800,
             cursor: duplicaClassi.length ? 'pointer' : 'not-allowed',

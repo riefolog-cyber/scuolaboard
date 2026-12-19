@@ -162,7 +162,13 @@ function CommentsSection({ $, c }: any) {
                 }}
                 rows={5}
                 maxLength={2000}
-                placeholder="Modifica il commento…"
+                onKeyDown={function (e: any) {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && ($.editingCm.testo || '').trim()) {
+                    e.preventDefault();
+                    $.saveEditCm(c.id);
+                  }
+                }}
+                placeholder="Modifica il commento… (Ctrl+Invio per salvare)"
                 aria-label="Testo del commento da modificare"
                 style={{
                   width: '100%',
@@ -194,7 +200,7 @@ function CommentsSection({ $, c }: any) {
                     background:
                       $.editingCm.testo && $.editingCm.testo.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
-                    borderRadius: 9,
+                    borderRadius: 999,
                     color: '#fff',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -212,7 +218,7 @@ function CommentsSection({ $, c }: any) {
                     padding: '7px 12px',
                     background: 'var(--sb-btn-soft-bg)',
                     border: '1px solid var(--sb-btn-soft-border)',
-                    borderRadius: 9,
+                    borderRadius: 999,
                     color: 'var(--sb-text-2)',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -240,8 +246,8 @@ function CommentsSection({ $, c }: any) {
               style={{
                 marginTop: 6,
                 background: 'rgba(var(--c-primary-rgb),.07)',
-                borderRadius: 8,
-                padding: 8,
+                borderRadius: 14,
+                padding: 10,
                 border: '1px solid rgba(var(--c-primary-rgb),.18)',
               }}
             >
@@ -292,7 +298,7 @@ function CommentsSection({ $, c }: any) {
                     background:
                       $.replyTesto && $.replyTesto.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
-                    borderRadius: 9,
+                    borderRadius: 999,
                     color: '#fff',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -311,7 +317,7 @@ function CommentsSection({ $, c }: any) {
                     padding: '7px 12px',
                     background: 'var(--sb-btn-soft-bg)',
                     border: '1px solid var(--sb-btn-soft-border)',
-                    borderRadius: 9,
+                    borderRadius: 999,
                     color: 'var(--sb-text-2)',
                     fontSize: 11.5,
                     fontWeight: 700,

@@ -36,6 +36,7 @@ var CAMPI_OPZIONI = ['opzioni', 'options', 'risposte', 'choices'];
 var CAMPI_CORRETTA = ['corretta', 'correctIndex', 'correct', 'isCorrect', 'correct_answer', 'rispostaCorretta'];
 var CAMPI_RATIONALE = ['rationale', 'motivo', 'spiegazione', 'explanation'];
 var MAX_IMPORT_CHARS = 500000;
+export var MAX_IMPORT_BYTES = MAX_IMPORT_CHARS;
 var MAX_IMPORT_DOMANDE = 100;
 
 /** Tasto: legge il primo campo presente truthy. */

@@ -89,8 +89,8 @@ function QuizPanel({ $, c }: any) {
                         style={{
                           background: 'var(--sb-danger-soft-bg)',
                           border: '1px solid var(--sb-danger-soft-border)',
-                          borderRadius: 6,
-                          padding: '3px 8px',
+                          borderRadius: 999,
+                          padding: '4px 11px',
                           cursor: 'pointer',
                           fontSize: 11,
                           color: 'var(--sb-danger-fg)',
@@ -109,14 +109,14 @@ function QuizPanel({ $, c }: any) {
                         disabled={$.qLoading || (tutteValutate && !errorCount)}
                         style={{
                           fontSize: 11,
-                          padding: '5px 12px',
+                          padding: '6px 14px',
                           background: tutteValutate
                             ? 'var(--sb-success-soft-bg)'
                             : $.qLoading
                               ? 'var(--sb-btn-soft-bg)'
                               : 'var(--sb-accent-grad)',
                           border: tutteValutate ? '1px solid var(--sb-success-soft-border)' : 'none',
-                          borderRadius: 8,
+                          borderRadius: 999,
                           cursor: $.qLoading || (tutteValutate && !errorCount) ? 'not-allowed' : 'pointer',
                           color: tutteValutate ? 'var(--sb-success-fg)' : $.qLoading ? 'var(--sb-text-3)' : '#fff',
                           fontWeight: 700,

@@ -63,7 +63,7 @@ function ScorciatoieModal(props: any) {
           style={{
             marginBottom: 16,
             padding: '10px 12px',
-            borderRadius: 10,
+            borderRadius: 14,
             background: 'var(--sb-primary-soft-bg)',
             border: '1px solid var(--sb-primary-soft-border)',
             color: 'var(--sb-text-2)',
@@ -87,7 +87,7 @@ function ScorciatoieModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 13.5,
             fontWeight: 800,
             cursor: 'pointer',

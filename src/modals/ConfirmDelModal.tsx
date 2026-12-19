@@ -52,6 +52,7 @@ function ConfirmDelModal(props: any) {
       maxWidth={380}
       tone="danger"
     >
+      <div style={{ fontSize: 32, textAlign: 'center', marginBottom: 8 }}>⚠️</div>
       <h3
         id="confirm-del-title"
         className="sb-modal-title"
@@ -76,7 +77,7 @@ function ConfirmDelModal(props: any) {
             setConfirmDel(null);
           }}
           className="btn btn-ghost"
-          style={{ flex: 1, padding: 11, fontSize: 13 }}
+          style={{ flex: 1, padding: 11, fontSize: 13, borderRadius: 999 }}
         >
           Annulla
         </button>
@@ -88,7 +89,7 @@ function ConfirmDelModal(props: any) {
             background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
             color: '#fff',
             border: 'none',
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 13.5,
             fontWeight: 800,
             cursor: 'pointer',
@@ -107,7 +108,7 @@ function ConfirmDelModal(props: any) {
             background: 'var(--sb-primary-soft-bg)',
             color: 'var(--sb-primary-fg)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 11,
+            borderRadius: 999,
             fontSize: 13,
             fontWeight: 800,
             cursor: 'pointer',

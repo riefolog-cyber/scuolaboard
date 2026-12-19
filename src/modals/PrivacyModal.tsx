@@ -25,6 +25,7 @@ function PrivacyModal(props: any) {
           </div>
         </div>
         <button
+          type="button"
           onClick={function () {
             try {
               if (props.user && props.user.uid) SB.LS.privacy.set(props.user.uid);
@@ -40,7 +41,7 @@ function PrivacyModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 12,
+            borderRadius: 999,
             fontSize: 14,
             fontWeight: 800,
             cursor: 'pointer',
@@ -77,7 +78,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: 'var(--c-primary, #6366f1)',
                 color: '#fff',
-                borderRadius: 8,
+                borderRadius: 999,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -100,7 +101,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#8b5cf6',
                 color: '#fff',
-                borderRadius: 8,
+                borderRadius: 999,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -122,7 +123,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#a855f7',
                 color: '#fff',
-                borderRadius: 8,
+                borderRadius: 999,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -144,7 +145,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#ec4899',
                 color: '#fff',
-                borderRadius: 8,
+                borderRadius: 999,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -169,7 +170,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#0ea5e9',
                 color: '#fff',
-                borderRadius: 8,
+                borderRadius: 999,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -192,10 +193,10 @@ function PrivacyModal(props: any) {
         <div
           style={{
             marginTop: 16,
-            padding: '10px 14px',
+            padding: '11px 14px',
             background: 'var(--sb-primary-soft-bg)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 10,
+            borderRadius: 14,
             fontSize: 11,
             color: 'var(--sb-text-2)',
             lineHeight: 1.5,
@@ -206,6 +207,7 @@ function PrivacyModal(props: any) {
         </div>
 
         <button
+          type="button"
           onClick={function () {
             props.setShowPrivacyInfo(false);
           }}
@@ -216,7 +218,7 @@ function PrivacyModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 12,
+            borderRadius: 999,
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',
@@ -262,8 +264,8 @@ var INFORMATIVA = [
 var infoCardStyle: any = {
   background: 'var(--sb-surface)',
   border: '1px solid var(--sb-line)',
-  borderRadius: 12,
-  padding: '12px 14px',
+  borderRadius: 16,
+  padding: '13px 15px',
   marginBottom: 10,
 };
 var infoStepStyle: any = {

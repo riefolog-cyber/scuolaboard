@@ -77,7 +77,7 @@ export default function Diagnostica(props: any) {
         style={{
           position: 'fixed',
           left: 14,
-          bottom: 14,
+          bottom: 84,
           zIndex: 900,
           width: 40,
           height: 40,

@@ -194,9 +194,9 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
               fontWeight: 700,
               color: 'var(--sb-info-fg)',
               textDecoration: 'none',
-              padding: '4px 8px',
+              padding: '4px 10px',
               border: '1px solid var(--sb-info-soft-border)',
-              borderRadius: 7,
+              borderRadius: 999,
               whiteSpace: 'nowrap',
             }}
           >
@@ -208,6 +208,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
           </span>
         )}
         <button
+          type="button"
           aria-label={pienoSchermo ? 'Esci da schermo intero' : 'Apri a schermo intero'}
           title={pienoSchermo ? 'Esci da schermo intero' : 'Apri a schermo intero'}
           onClick={function () {
@@ -222,7 +223,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             background: pienoSchermo ? 'var(--sb-info-soft-bg)' : 'var(--sb-btn-soft-bg)',
             color: pienoSchermo ? 'var(--sb-info-fg)' : 'var(--sb-text-2)',
             border: '1px solid ' + (pienoSchermo ? 'var(--sb-info-soft-border)' : 'var(--sb-btn-soft-border)'),
-            borderRadius: 7,
+            borderRadius: 999,
             width: 26,
             height: 26,
             cursor: 'pointer',
@@ -234,6 +235,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
         </button>
         {pienoSchermo ? null : (
           <button
+            type="button"
             aria-label="Chiudi anteprima"
             onClick={function () {
               onChiudi();
@@ -242,7 +244,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
               background: 'var(--sb-btn-soft-bg)',
               color: 'var(--sb-text-2)',
               border: '1px solid var(--sb-btn-soft-border)',
-              borderRadius: 7,
+              borderRadius: 999,
               width: 24,
               height: 24,
               cursor: 'pointer',
@@ -339,8 +341,10 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
           <div
             style={{
               background: 'var(--sb-dialog-bg)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
               border: '1px solid var(--sb-line-strong)',
-              borderRadius: 14,
+              borderRadius: 22,
               padding: '22px 22px 18px',
               maxWidth: 380,
               boxShadow: 'var(--sb-menu-shadow)',
@@ -354,14 +358,15 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button
+                type="button"
                 onClick={function () {
                   setChiediConferma(false);
                 }}
                 style={{
                   font: 'inherit',
                   fontSize: 13,
-                  padding: '9px 15px',
-                  borderRadius: 9,
+                  padding: '9px 16px',
+                  borderRadius: 999,
                   border: '1px solid var(--sb-btn-soft-border)',
                   background: 'var(--sb-btn-soft-bg)',
                   color: 'var(--sb-text-2)',
@@ -371,6 +376,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
                 Resta nel quiz
               </button>
               <button
+                type="button"
                 onClick={function () {
                   esci();
                 }}
@@ -378,8 +384,8 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
                   font: 'inherit',
                   fontSize: 13,
                   fontWeight: 650,
-                  padding: '9px 15px',
-                  borderRadius: 9,
+                  padding: '9px 16px',
+                  borderRadius: 999,
                   border: 'none',
                   background: '#b91c1c',
                   color: '#fff',
@@ -431,7 +437,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
         marginTop: 8,
         marginBottom: 10,
         border: '1px solid var(--sb-info-soft-border)',
-        borderRadius: 12,
+        borderRadius: 16,
         overflow: 'hidden',
         background: 'var(--sb-surface)',
       }}

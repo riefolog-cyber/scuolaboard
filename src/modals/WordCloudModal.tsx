@@ -1,25 +1,45 @@
 // WordCloudModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
+import { useMemo } from 'react';
 import ModalShell from './ModalShell.tsx';
 
+var WCCOLORS = [
+  '#a5b4fc',
+  '#c084fc',
+  '#67e8f9',
+  'var(--c-success, #4ade80)',
+  'var(--c-warn, #fbbf24)',
+  'var(--c-danger, #f87171)',
+  '#fb923c',
+  '#e879f9',
+  '#34d399',
+  '#60a5fa',
+];
+
 function WordCloudModal(props: any) {
-  if (!props.showWordCloud || !props.isProf) return null;
+  var aperto = !!(props.showWordCloud && props.isProf);
   var cards = props.cards || [];
   var wcTarget = props.wcTarget;
   var setWcTarget = props.setWcTarget;
   var setShowWordCloud = props.setShowWordCloud;
-  var WCCOLORS = [
-    '#a5b4fc',
-    '#c084fc',
-    '#67e8f9',
-    'var(--c-success, #4ade80)',
-    'var(--c-warn, #fbbf24)',
-    'var(--c-danger, #f87171)',
-    '#fb923c',
-    '#e879f9',
-    '#34d399',
-    '#60a5fa',
-  ];
-  var parole = props.buildWordCloud(cards, wcTarget || 'tutte') || []; // Fallback a "tutte"
+  var buildWordCloud = props.buildWordCloud;
+  var collectCloudStats = props.collectCloudStats;
+  var parole = useMemo(
+    function () {
+      if (!aperto || typeof buildWordCloud !== 'function') return [];
+      return buildWordCloud(cards, wcTarget || 'tutte') || [];
+    },
+    [aperto, buildWordCloud, cards, wcTarget]
+  );
+  var stats = useMemo(
+    function () {
+      if (!aperto || typeof collectCloudStats !== 'function') {
+        return { cardCount: 0, commentCount: 0, studentCount: 0 };
+      }
+      return collectCloudStats(cards, wcTarget);
+    },
+    [aperto, collectCloudStats, cards, wcTarget]
+  );
+  if (!aperto) return null;
   var maxFreq = parole.length > 0 ? parole[0][1] : 1;
   var aiCardClasses = props.aiCardClasses || [];
   return (
@@ -52,95 +72,80 @@ function WordCloudModal(props: any) {
           ×
         </button>
       </div>
-          {
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16, alignItems: 'center' }}>
-              {<div style={{ fontSize: 11, color: 'var(--sb-text-3)', fontWeight: 700 }}>Filtro classi:</div>}
-              {
-                <button
-                  onClick={function () {
-                    setWcTarget('tutte');
-                  }}
-                  style={{
-                    padding: '3px 10px',
-                    borderRadius: 20,
-                    border: '1px solid ' + (wcTarget === 'tutte' ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
-                    background: wcTarget === 'tutte' ? 'var(--sb-primary-soft-bg)' : 'transparent',
-                    color: wcTarget === 'tutte' ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
-                    fontSize: 11,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Tutte le classi
-                </button>
-              }
-              {aiCardClasses.map(function (cl: any) {
-                return (
-                  <button
-                    key={cl}
-                    onClick={function () {
-                      setWcTarget('classe_' + cl);
-                    }}
-                    style={{
-                      padding: '3px 10px',
-                      borderRadius: 20,
-                      border: '1px solid ' + (wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
-                      background: wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-bg)' : 'transparent',
-                      color: wcTarget === 'classe_' + cl ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
-                      fontSize: 11,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      maxWidth: 160,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {cl}
-                  </button>
-                );
-              })}
-            </div>
-          }
-          {(function () {
-            var stats = props.collectCloudStats(cards, wcTarget);
-            return (
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 10,
-                  marginBottom: 16,
-                  padding: '12px 14px',
-                  borderRadius: 12,
-                  background: 'var(--sb-surface)',
-                  border: '1px solid var(--sb-line)',
-                }}
-              >
-                {<span style={{ fontSize: 12, color: 'var(--sb-text-2)' }}>{'Card: ' + stats.cardCount}</span>}
-                {
-                  <span style={{ fontSize: 12, color: 'var(--sb-text-2)' }}>
-                    {'Commenti: ' + stats.commentCount}
-                  </span>
-                }
-                {
-                  <span style={{ fontSize: 12, color: 'var(--sb-text-2)' }}>
-                    {'Studenti: ' + stats.studentCount}
-                  </span>
-                }
-              </div>
-            );
-          })()}
-          {parole.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--sb-text-3)' }}>
-              {<div style={{ fontSize: 40, marginBottom: 8 }}>💬</div>}
-              {
-                <div style={{ fontSize: 13 }}>
-                  Nessun commento ancora. Le parole appariranno qui man mano che gli studenti commentano.
-                </div>
-              }
-            </div>
-          ) : (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16, alignItems: 'center' }}>
+        <div style={{ fontSize: 11, color: 'var(--sb-text-3)', fontWeight: 700 }}>Filtro classi:</div>
+        <button
+          onClick={function () {
+            setWcTarget('tutte');
+          }}
+          style={{
+            padding: '4px 12px',
+            borderRadius: 999,
+            border: '1px solid ' + (wcTarget === 'tutte' ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+            background: wcTarget === 'tutte' ? 'var(--sb-primary-soft-bg)' : 'transparent',
+            color: wcTarget === 'tutte' ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
+            fontSize: 11,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          Tutte le classi
+        </button>
+        {aiCardClasses.map(function (cl: any) {
+          return (
+            <button
+              key={cl}
+              onClick={function () {
+                setWcTarget('classe_' + cl);
+              }}
+              style={{
+                padding: '4px 12px',
+                borderRadius: 999,
+                border: '1px solid ' + (wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
+                background: wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-bg)' : 'transparent',
+                color: wcTarget === 'classe_' + cl ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
+                fontSize: 11,
+                fontWeight: 600,
+                cursor: 'pointer',
+                maxWidth: 160,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {cl}
+            </button>
+          );
+        })}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 12,
+          marginBottom: 16,
+          padding: '12px 16px',
+          borderRadius: 16,
+          background: 'var(--sb-surface)',
+          border: '1px solid var(--sb-line)',
+        }}
+      >
+        <span style={{ fontSize: 12, color: 'var(--sb-text-2)', fontWeight: 600 }}>{'Card: ' + stats.cardCount}</span>
+        <span style={{ fontSize: 12, color: 'var(--sb-text-2)', fontWeight: 600 }}>
+          {'Commenti: ' + stats.commentCount}
+        </span>
+        <span style={{ fontSize: 12, color: 'var(--sb-text-2)', fontWeight: 600 }}>
+          {'Studenti: ' + stats.studentCount}
+        </span>
+      </div>
+      {parole.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--sb-text-3)' }}>
+          <div style={{ fontSize: 40, marginBottom: 8 }}>💬</div>
+          <div style={{ fontSize: 13 }}>
+            Nessun commento ancora. Le parole appariranno qui man mano che gli studenti commentano.
+          </div>
+        </div>
+      ) : (
             <div
               style={{
                 display: 'flex',

@@ -43,10 +43,11 @@ function AllegatiPanel(props: any) {
           gap: 6,
           background: 'var(--sb-surface)',
           border: '1px dashed var(--sb-line-strong)',
-          borderRadius: 8,
-          padding: '6px 10px',
+          borderRadius: 14,
+          padding: '8px 12px',
           cursor: 'pointer',
-          fontSize: 11,
+          fontSize: 11.5,
+          fontWeight: 700,
           color: 'var(--sb-text-2)',
         }}
       >
@@ -74,7 +75,7 @@ function AllegatiPanel(props: any) {
                   gap: 8,
                   background: 'var(--sb-surface)',
                   border: '1px solid var(--sb-line)',
-                  borderRadius: 8,
+                  borderRadius: 12,
                   padding: '6px 10px',
                 }}
               >
@@ -104,7 +105,7 @@ function AllegatiPanel(props: any) {
                     background: 'var(--sb-danger-soft-bg)',
                     color: 'var(--sb-danger-fg)',
                     border: 'none',
-                    borderRadius: 6,
+                    borderRadius: 999,
                     width: 24,
                     height: 24,
                     cursor: 'pointer',

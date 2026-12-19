@@ -1,7 +1,7 @@
 import { S as SGlobal } from '../app-utils.tsx';
 // QuizBuilder.tsx  ·  estratto da NuovaCardModal (split God-file)
 import { useRef, useState } from 'react';
-import { importaQuizDaTesto } from '../quiz-import.ts';
+import { importaQuizDaTesto, MAX_IMPORT_BYTES } from '../quiz-import.ts';
 
 function QuizBuilder(props: any) {
   var form = props.form,
@@ -14,6 +14,12 @@ function QuizBuilder(props: any) {
   var fileRef = useRef<any>(null);
 
   function importaDaFile(file: File) {
+    if (typeof file.size === 'number' && file.size > MAX_IMPORT_BYTES) {
+      setEsitoImport({
+        errore: 'File troppo grande (' + Math.round(file.size / 1024) + ' KB): massimo ' + Math.round(MAX_IMPORT_BYTES / 1024) + ' KB',
+      });
+      return;
+    }
     var lettore = new FileReader();
     lettore.onload = function () {
       var esito = importaQuizDaTesto(String(lettore.result || ''));
@@ -41,102 +47,93 @@ function QuizBuilder(props: any) {
 
   return (
     <div style={{ marginBottom: 10 }}>
-      {
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 8,
-            flexWrap: 'wrap',
-            gap: 6,
-          }}
-        >
-          {<label className="u-label">🧩 DOMANDE QUIZ</label>}
-          {
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              {
-                <label
-                  style={{
-                    background: 'var(--sb-btn-soft-bg)',
-                    border: '1px solid var(--sb-btn-soft-border)',
-                    borderRadius: 7,
-                    padding: '4px 11px',
-                    cursor: 'pointer',
-                    fontSize: 11,
-                    color: 'var(--sb-text-2)',
-                    fontWeight: 800,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  📥 Importa da JSON/HTML
-                  <input
-                    type="file"
-                    aria-label="Importa quiz da file JSON o HTML"
-                    accept=".json,.html,.htm,.txt"
-                    style={{ display: 'none' }}
-                    ref={fileRef}
-                    onChange={function (e: any) {
-                      var f = e.target.files && e.target.files[0];
-                      if (f) importaDaFile(f);
-                      // Svuota il campo: senza, riselezionare lo stesso file non
-                      // riporterebbe l'evento change e l'in sembrerebbe non funzionare.
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-              }
-              {
-                <button
-                  onClick={function () {
-                    setShowAiQuizGen(true);
-                  }}
-                  style={{
-                    background: 'var(--sb-primary-soft-bg)',
-                    border: '1px solid var(--sb-primary-soft-border)',
-                    borderRadius: 7,
-                    padding: '4px 11px',
-                    cursor: 'pointer',
-                    fontSize: 11,
-                    color: 'var(--sb-primary-fg)',
-                    fontWeight: 800,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                  }}
-                >
-                  ✨ Genera con AI
-                </button>
-              }
-              {<label style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>⏱ Timer (min):</label>}
-              {
-                <input
-                  type="number"
-                  min={1}
-                  max={120}
-                  aria-label="Minuti del timer quiz"
-                  value={form.quizTimer || 10}
-                  onInput={function (e: any) {
-                    setForm(function (p: any) {
-                      return Object.assign({}, p, { quizTimer: parseInt(e.target.value) || 10 });
-                    });
-                  }}
-                  style={Object.assign({}, S.input, { width: 54, textAlign: 'center', padding: '3px 6px' })}
-                />
-              }
-            </div>
-          }
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 8,
+          flexWrap: 'wrap',
+          gap: 6,
+        }}
+      >
+        <label className="u-label">🧩 DOMANDE QUIZ</label>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <label
+            style={{
+              background: 'var(--sb-btn-soft-bg)',
+              border: '1px solid var(--sb-btn-soft-border)',
+              borderRadius: 999,
+              padding: '5px 12px',
+              cursor: 'pointer',
+              fontSize: 11,
+              color: 'var(--sb-text-2)',
+              fontWeight: 800,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            📥 Importa da JSON/HTML
+            <input
+              type="file"
+              aria-label="Importa quiz da file JSON o HTML"
+              accept=".json,.html,.htm,.txt"
+              style={{ display: 'none' }}
+              ref={fileRef}
+              onChange={function (e: any) {
+                var f = e.target.files && e.target.files[0];
+                if (f) importaDaFile(f);
+                // Svuota il campo: senza, riselezionare lo stesso file non
+                // riporterebbe l'evento change e l'import sembrerebbe non funzionare.
+                e.target.value = '';
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            onClick={function () {
+              setShowAiQuizGen(true);
+            }}
+            style={{
+              background: 'var(--sb-primary-soft-bg)',
+              border: '1px solid var(--sb-primary-soft-border)',
+              borderRadius: 999,
+              padding: '5px 12px',
+              cursor: 'pointer',
+              fontSize: 11,
+              color: 'var(--sb-primary-fg)',
+              fontWeight: 800,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            ✨ Genera con AI
+          </button>
+          <label style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>⏱ Timer (min):</label>
+          <input
+            type="number"
+            min={1}
+            max={120}
+            aria-label="Minuti del timer quiz"
+            value={form.quizTimer || 10}
+            onInput={function (e: any) {
+              setForm(function (p: any) {
+                return Object.assign({}, p, { quizTimer: parseInt(e.target.value) || 10 });
+              });
+            }}
+            style={Object.assign({}, S.input, { width: 58, textAlign: 'center', padding: '4px 6px', borderRadius: 10 })}
+          />
         </div>
-      }
+      </div>
       {esitoImport && (
         <div
           role="status"
           style={{
             background: esitoImport.errore ? 'var(--sb-danger-soft-bg)' : 'var(--sb-success-soft-bg)',
             border: '1px solid ' + (esitoImport.errore ? 'var(--sb-danger-soft-border)' : 'var(--sb-success-soft-border)'),
-            borderRadius: 8,
+            borderRadius: 12,
             padding: '7px 10px',
             marginBottom: 8,
             fontSize: 11,

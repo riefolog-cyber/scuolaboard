@@ -48,100 +48,83 @@ function ClasseModal(props: any) {
       maxWidth={440}
       style={{ padding: 28 }}
     >
-          {
-            <div style={{ textAlign: 'center', marginBottom: 16 }}>
-              {<div style={{ fontSize: 44, marginBottom: 8 }}>🏫</div>}
-              {
-                <div id="classe-modal-title" style={{ fontWeight: 900, color: 'var(--sb-text-1)', fontSize: 18, marginBottom: 4 }}>
-                  Scegli la tua classe
-                </div>
-              }
-              {
-                <div style={{ fontSize: 12, color: 'var(--sb-text-3)', lineHeight: 1.6 }}>
-                  {isDisabled
-                    ? "Hai già scelto la tua classe per quest'anno scolastico."
-                    : 'Seleziona la classe a cui appartieni per visualizzare i contenuti dedicati.'}
-                </div>
-              }
-            </div>
-          }
-          {
-            <div style={{ marginBottom: 16 }}>
-              {
-                <label className="u-label" style={{ display: 'block', marginBottom: 6 }}>
-                  LA MIA CLASSE
-                </label>
-              }
-              {isDisabled ? (
-                <div
-                  style={Object.assign({}, S.input, {
-                    fontSize: 14,
-                    color: 'var(--sb-text-1)',
-                    background: 'var(--sb-surface)',
-                    border: '1px solid var(--sb-line)',
-                  })}
-                >
-                  {classeCorrente}
-                </div>
-              ) : (
-                <select
-                  aria-label="Scegli la tua classe"
-                  value={props.classeInput}
-                  // onChange (non onInput): il <select> non emette l'evento
-                  // `input` su tutti i browser/WebView (es. Safari). Con onInput
-                  // classeInput restava '', il bottone "Salva classe" era
-                  // disabilitato e l'utente rimaneva bloccato sulla scelta.
-                  onChange={function (e: any) {
-                    props.setClasseInput(e.target.value);
-                  }}
-                  style={Object.assign({}, S.input, { fontSize: 14, color: 'var(--sb-text-1)', background: 'var(--sb-input-bg)' })}
-                >
-                  {<option value="">— Seleziona —</option>}
-                  {/* Fix per-anno: mostro SOLO le classi attive dell'anno corrente
-                      (CLASSI_LIST = default meno nascoste + custom, già filtrata per
-                      anno da AppProvider). Le classi nascoste dal prof non compaiono. */}
-                  {CLASSI_LIST.length === 0 && (
-                    <option value="__vuoto__" disabled>
-                      Nessuna classe attiva per quest'anno
-                    </option>
-                  )}
-                  {CLASSI_LIST.map(function (cl: any) {
-                    var isCustom = CLASSI_DEFAULT.indexOf(cl) < 0;
-                    var cc = isCustom ? classeColor(cl, classiCustom) : null;
-                    return (
-                      <option key={cl} value={cl} style={isCustom ? { color: cc } : undefined}>
-                        {isCustom ? '★ ' + cl : cl}
-                      </option>
-                    );
-                  })}
-                </select>
-              )}
-            </div>
-          }
-          {
-            <button
-              onClick={function () {
-                props.saveClasse();
-              }}
-              disabled={isDisabled || !props.classeInput || listaVuota}
-              style={{
-                width: '100%',
-                padding: 13,
-                background:
-                  isDisabled || !props.classeInput || listaVuota
-                    ? 'var(--sb-btn-soft-bg)'
-                    : 'var(--sb-accent-grad)',
-                color: isDisabled || !props.classeInput || listaVuota ? 'var(--sb-text-3)' : '#fff',
-                border: 'none',
-                borderRadius: 12,
-                fontSize: 14,
-                fontWeight: 800,
-                cursor: isDisabled || !props.classeInput || listaVuota ? 'not-allowed' : 'pointer',
-              }}
-            >
-              {isDisabled ? '✓ Classe confermata' : '✓ Salva classe'}
-            </button>
-          }
+      <div style={{ textAlign: 'center', marginBottom: 16 }}>
+        <div style={{ fontSize: 44, marginBottom: 8 }}>🏫</div>
+        <div id="classe-modal-title" style={{ fontWeight: 900, color: 'var(--sb-text-1)', fontSize: 18, marginBottom: 4 }}>
+          Scegli la tua classe
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--sb-text-3)', lineHeight: 1.6 }}>
+          {isDisabled
+            ? "Hai già scelto la tua classe per quest'anno scolastico."
+            : 'Seleziona la classe a cui appartieni per visualizzare i contenuti dedicati.'}
+        </div>
+      </div>
+      <div style={{ marginBottom: 16 }}>
+        <label className="u-label" style={{ display: 'block', marginBottom: 6 }}>
+          LA MIA CLASSE
+        </label>
+        {isDisabled ? (
+          <div
+            style={Object.assign({}, S.input, {
+              fontSize: 14,
+              color: 'var(--sb-text-1)',
+              background: 'var(--sb-surface)',
+              border: '1px solid var(--sb-line)',
+            })}
+          >
+            {classeCorrente}
+          </div>
+        ) : (
+          <select
+            aria-label="Scegli la tua classe"
+            value={props.classeInput}
+            // onChange (non onInput): il <select> non emette l'evento
+            // `input` su tutti i browser/WebView (es. Safari).
+            onChange={function (e: any) {
+              props.setClasseInput(e.target.value);
+            }}
+            style={Object.assign({}, S.input, { fontSize: 14, color: 'var(--sb-text-1)', background: 'var(--sb-input-bg)' })}
+          >
+            <option value="">— Seleziona —</option>
+            {CLASSI_LIST.length === 0 && (
+              <option value="__vuoto__" disabled>
+                Nessuna classe attiva per quest'anno
+              </option>
+            )}
+            {CLASSI_LIST.map(function (cl: any) {
+              var isCustom = CLASSI_DEFAULT.indexOf(cl) < 0;
+              var cc = isCustom ? classeColor(cl, classiCustom) : null;
+              return (
+                <option key={cl} value={cl} style={isCustom ? { color: cc } : undefined}>
+                  {isCustom ? '★ ' + cl : cl}
+                </option>
+              );
+            })}
+          </select>
+        )}
+      </div>
+      <button
+        onClick={function () {
+          props.saveClasse();
+        }}
+        disabled={isDisabled || !props.classeInput || listaVuota}
+        style={{
+          width: '100%',
+          padding: 13,
+          background:
+            isDisabled || !props.classeInput || listaVuota
+              ? 'var(--sb-btn-soft-bg)'
+              : 'var(--sb-accent-grad)',
+          color: isDisabled || !props.classeInput || listaVuota ? 'var(--sb-text-3)' : '#fff',
+          border: 'none',
+          borderRadius: 999,
+          fontSize: 14,
+          fontWeight: 800,
+          cursor: isDisabled || !props.classeInput || listaVuota ? 'not-allowed' : 'pointer',
+        }}
+      >
+        {isDisabled ? '✓ Classe confermata' : '✓ Salva classe'}
+      </button>
           {/* Anni non correnti: la scelta è facoltativa, quindi serve un'uscita
               ESPLICITA (prima l'unica via d'uscita era scegliere, perché
               backdrop/Esc non chiudevano e l'effect la riapriva). */}

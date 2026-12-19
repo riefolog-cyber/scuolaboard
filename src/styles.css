@@ -1159,12 +1159,25 @@ html[data-theme="light"] .modal-inner.card-detail-sondaggio { background-image: 
   pointer-events: none;
   max-width: min(420px, calc(100vw - 24px));
 }
+.sb-login-feat {
+  border: 1px solid var(--sb-line);
+  background: var(--sb-bubble);
+}
+.sb-login-feat.tipo-nota { background: #2a2314; border-color: rgba(251, 191, 36, .34); }
+.sb-login-feat.tipo-domanda { background: #102334; border-color: rgba(56, 189, 248, .34); }
+.sb-login-feat.tipo-quiz { background: #221735; border-color: rgba(192, 132, 252, .34); }
+.sb-login-feat.tipo-sondaggio { background: #102920; border-color: rgba(74, 222, 128, .34); }
+html[data-theme="light"] .sb-login-feat.tipo-nota { background: #fef3c7; border-color: #f59e0b44; }
+html[data-theme="light"] .sb-login-feat.tipo-domanda { background: #e0f2fe; border-color: #0284c740; }
+html[data-theme="light"] .sb-login-feat.tipo-quiz { background: #f3e8ff; border-color: #9333ea3d; }
+html[data-theme="light"] .sb-login-feat.tipo-sondaggio { background: #dcfce7; border-color: #16a34a3d; }
+
 .toast {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 12px 15px;
-  border-radius: 14px;
+  border-radius: 18px;
   font-size: 13px;
   font-weight: 700;
   color: #fff;
@@ -1182,8 +1195,8 @@ html[data-theme="light"] .modal-inner.card-detail-sondaggio { background-image: 
 .toast-action {
   background: rgba(0, 0, 0, .26);
   border: 1px solid rgba(255, 255, 255, .36);
-  border-radius: 8px;
-  padding: 4px 10px;
+  border-radius: 999px;
+  padding: 4px 12px;
   cursor: pointer;
   font-size: 11px;
   font-weight: 800;
@@ -1369,8 +1382,10 @@ html.projection .list-pill { font-size: 12px; }
 }
 .sb-modal-card {
   background: var(--sb-dialog-bg);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--sb-line-strong);
-  border-radius: 20px;
+  border-radius: 24px;
   box-shadow: var(--sb-menu-shadow);
   padding: 24px;
   width: 100%;
