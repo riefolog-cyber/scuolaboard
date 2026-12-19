@@ -60,8 +60,8 @@ describe('Eliminazione analisi AI (prof)', () => {
     // NB: /AI/ da solo matcha anche "🤖 Fai una domanda all'AI" → usiamo /▼ AI/.
     fireEvent.click(await screen.findByRole('button', { name: /▼ AI/ }));
     await screen.findByText('↻ Rigenera', {});
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: '🗑️ Elimina analisi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma elimina' }));
 
     // La card perde aiAnalisi e il doc ai_results viene cancellato
     await waitFor(() => {
@@ -92,8 +92,8 @@ describe('Eliminazione analisi AI (prof)', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /▼ AI/ }));
     await screen.findByText('↻ Rigenera', {});
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
     fireEvent.click(screen.getByRole('button', { name: '🗑️ Elimina analisi' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla' }));
 
     // Nessun cambiamento: l'analisi resta (il handler torna subito su confirm=false)
     expect(db._get('cards', 'c1').aiAnalisi.sintesi).toBe('Da tenere');
@@ -128,8 +128,8 @@ describe('Eliminazione analisi AI (prof)', () => {
     // NB: la domanda è renderizzata come "❓ <testo>" → match parziale (regex).
     await screen.findByText(/Spiega il teorema/, {});
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: '🗑️ Elimina domande' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma elimina' }));
 
     // Le domande spariscono, ma l'analisi nel doc ai_results resta intatta
     await waitFor(() => {
@@ -164,8 +164,8 @@ describe('Eliminazione analisi AI (prof)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Fai una domanda all'AI/ }));
     await screen.findByText(/Domanda da tenere/, {});
 
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
     fireEvent.click(screen.getByRole('button', { name: '🗑️ Elimina domande' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla' }));
 
     // Nessun cambiamento: le domande restano
     expect(db._get('ai_results', 'c1').domande.length).toBe(1);
