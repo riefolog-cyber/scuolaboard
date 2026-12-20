@@ -11,6 +11,9 @@ var FEATURES: Array<{ titolo: string; desc: string; cls: string }> = [
 ];
 
 function LoginScreen__({ $ }: any) {
+  var idxTema = Number(!!$.isLight);
+  var iconaProssimoTema = ['☀️', '🌙'][idxTema];
+  var labelProssimoTema = ['Tema chiaro', 'Tema scuro'][idxTema];
   return (
     <div
       className="sb-app-canvas"
@@ -25,6 +28,26 @@ function LoginScreen__({ $ }: any) {
         overflow: 'hidden',
       }}
     >
+      {typeof $.toggleTheme === 'function' && (
+        <button
+          type="button"
+          onClick={$.toggleTheme}
+          aria-label={'Passa a ' + labelProssimoTema.toLowerCase()}
+          title={labelProssimoTema}
+          className="btn btn-ghost btn-sm"
+          style={{
+            position: 'absolute',
+            top: 18,
+            right: 18,
+            zIndex: 10,
+            borderRadius: 999,
+            backdropFilter: 'blur(12px)',
+          }}
+        >
+          <span aria-hidden="true">{iconaProssimoTema}</span>
+          <span>{labelProssimoTema}</span>
+        </button>
+      )}
       {/* Atmosfera radiale coerente con il tema e con l'accento attivo */}
       <div
         aria-hidden="true"
@@ -91,6 +114,24 @@ function LoginScreen__({ $ }: any) {
         >
           {/* Colonna sinistra: Brand & Showcase */}
           <div>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '3px 11px',
+                borderRadius: 999,
+                background: 'var(--sb-primary-soft-bg)',
+                border: '1px solid var(--sb-primary-soft-border)',
+                color: 'var(--sb-primary-fg)',
+                fontSize: 10.5,
+                fontWeight: 800,
+                letterSpacing: 1.1,
+                marginBottom: 14,
+              }}
+            >
+              ✨ AMBIENTE DIDATTICO DIGITALE
+            </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
               <div
                 style={{
@@ -175,6 +216,7 @@ function LoginScreen__({ $ }: any) {
             </div>
 
             <button
+              type="button"
               className="login-google-btn"
               onClick={$.loginGoogle}
               style={{

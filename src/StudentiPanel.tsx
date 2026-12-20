@@ -1,6 +1,6 @@
 // StudentiPanel.tsx  ·  pannello "Gestione Studenti" (assegnazione classi, ricerca live, KPI, export CSV).
 import { useMemo, useState } from 'react';
-import { compareStudenti } from './utils/format.ts';
+import { compareStudenti, sanitizeCsvCell } from './utils/format.ts';
 
 function StudentiPanel(props: any) {
   var $ = props.$;
@@ -101,16 +101,18 @@ function StudentiPanel(props: any) {
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <button
+              type="button"
               onClick={function () {
                 $.loadStudenti();
               }}
               className="btn btn-primary"
-              style={{ padding: '9px 18px', fontWeight: 800, cursor: 'pointer' }}
+              style={{ padding: '9px 18px', fontWeight: 800, cursor: 'pointer', borderRadius: 999 }}
             >
               🔄 Carica studenti
             </button>
             {studenti.length > 0 && (
               <button
+                type="button"
                 onClick={function () {
                   // Esporta gli studenti caricati (anno selezionato) in CSV con separatore ';' e BOM UTF-8.
                   var rows = [['Nome', 'Cognome', 'Classe', 'Email']];
@@ -119,11 +121,7 @@ function StudentiPanel(props: any) {
                   });
                   var csv = rows
                     .map(function (r) {
-                      return r
-                        .map(function (c) {
-                          return '"' + String(c).replace(/"/g, '""') + '"';
-                        })
-                        .join(';');
+                      return r.map(sanitizeCsvCell).join(';');
                     })
                     .join('\r\n');
                   try {
@@ -143,7 +141,7 @@ function StudentiPanel(props: any) {
                   }
                 }}
                 className="btn btn-ghost"
-                style={{ padding: '9px 16px', fontWeight: 700 }}
+                style={{ padding: '9px 16px', fontWeight: 700, borderRadius: 999 }}
               >
                 📥 Esporta CSV
               </button>
@@ -362,7 +360,7 @@ function StudentiPanel(props: any) {
                               style={{
                                 width: 28,
                                 height: 28,
-                                borderRadius: 9,
+                                borderRadius: 999,
                                 background: 'var(--sb-primary-soft-bg)',
                                 border: '1px solid var(--sb-primary-soft-border)',
                                 display: 'flex',
@@ -392,8 +390,8 @@ function StudentiPanel(props: any) {
                                 style={{
                                   background: 'var(--sb-input-bg)',
                                   border: '1px solid var(--sb-input-border)',
-                                  borderRadius: 10,
-                                  padding: '5px 10px',
+                                  borderRadius: 999,
+                                  padding: '5px 12px',
                                   fontSize: 11.5,
                                   fontWeight: 600,
                                   color: 'var(--sb-text-1)',

@@ -52,6 +52,10 @@ function NuovaCardModal(props: any) {
   var handleAllegatiUpload = props.handleAllegatiUpload,
     handleRimuoviAllegato = props.handleRimuoviAllegato;
   var allegatiUploading = props.allegatiUploading;
+  // KB del DOCUMENTO (base64), non del file: stessa unità del guard ~900KB.
+  var imgKb = Math.round(imgUsageKB(form.copertina, form.immagini, form.copertinaThumb));
+  var imgKbColor = imgKb > 750 ? 'var(--sb-danger-fg)' : imgKb > 500 ? 'var(--sb-warn-fg)' : 'var(--sb-text-3)';
+  var imgKbWarn = imgKb > 750 ? ' ⚠️ vicino al limite card' : imgKb > 500 ? ' — qualità ridotta' : '';
   return (
     <div
       className="sb-sheet-backdrop"
@@ -150,6 +154,7 @@ function NuovaCardModal(props: any) {
               <span>📋 Bozza attiva</span>
               <span style={{ flex: 1 }} />
               <button
+                type="button"
                 aria-label="Scarta bozza"
                 title="Scarta la bozza e ricomincia da zero"
                 onClick={function () {
@@ -184,6 +189,7 @@ function NuovaCardModal(props: any) {
                 var sel = (form.tipo || 'domanda') === t.v;
                 return (
                   <button
+                    type="button"
                     key={t.v}
                     onClick={function () {
                       setForm(function (p: any) {
@@ -332,8 +338,8 @@ function NuovaCardModal(props: any) {
                     fontSize: 11,
                     color: 'var(--sb-danger-fg)',
                     background: 'var(--sb-danger-soft-bg)',
-                    padding: '4px 8px',
-                    borderRadius: 6,
+                    padding: '5px 10px',
+                    borderRadius: 12,
                   }}
                 >
                   ⚠️ Nessuna classe: visibile solo al prof
@@ -349,8 +355,8 @@ function NuovaCardModal(props: any) {
                   <div
                     style={{
                       marginTop: 8,
-                      padding: '6px 8px',
-                      borderRadius: 8,
+                      padding: '8px 10px',
+                      borderRadius: 12,
                       background: 'var(--sb-danger-soft-bg)',
                       border: '1px solid var(--sb-danger-soft-border)',
                     }}
@@ -376,8 +382,8 @@ function NuovaCardModal(props: any) {
                             }}
                             style={{
                               fontSize: 11,
-                              padding: '2px 8px',
-                              borderRadius: 20,
+                              padding: '2px 9px',
+                              borderRadius: 999,
                               background: 'var(--sb-danger-soft-bg)',
                               border: '1px solid var(--sb-danger-soft-border)',
                               color: 'var(--sb-danger-fg)',
@@ -404,6 +410,7 @@ function NuovaCardModal(props: any) {
                   {<label className="u-label">🔗 LINK</label>}
                   {(form.links || []).length < 10 && (
                     <button
+                      type="button"
                       onClick={function () {
                         setForm(function (p: any) {
                           return Object.assign({}, p, { links: (p.links || []).concat([{ url: '', label: '' }]) });
@@ -412,8 +419,8 @@ function NuovaCardModal(props: any) {
                       style={{
                         background: 'var(--sb-primary-soft-bg)',
                         border: '1px solid var(--sb-primary-soft-border)',
-                        borderRadius: 7,
-                        padding: '3px 10px',
+                        borderRadius: 999,
+                        padding: '3px 11px',
                         cursor: 'pointer',
                         fontSize: 11,
                         color: 'var(--sb-primary-fg)',
@@ -457,6 +464,7 @@ function NuovaCardModal(props: any) {
                         }
                         {(form.links || []).length > 1 && (
                           <button
+                            type="button"
                             aria-label="Rimuovi link"
                             onClick={function () {
                               setForm(function (p: any) {
@@ -502,20 +510,13 @@ function NuovaCardModal(props: any) {
                   style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}
                 >
                   {<label className="u-label">🖼️ IMMAGINI</label>}
-                  {(function () {
-                    // KB del DOCUMENTO (base64), non del file: è la stessa unità del
-                    // guard ~900KB, così il numero mostrato corrisponde al limite.
-                    var kb = Math.round(imgUsageKB(form.copertina, form.immagini, form.copertinaThumb));
-                    var color = kb > 750 ? 'var(--sb-danger-fg)' : kb > 500 ? 'var(--sb-warn-fg)' : 'var(--sb-text-3)';
-                    var warn = kb > 750 ? ' ⚠️ vicino al limite card' : kb > 500 ? ' — qualità ridotta' : '';
-                    return kb > 0 ? (
-                      <span style={{ fontSize: 11, color: color, fontWeight: 700 }}>{kb + ' KB' + warn}</span>
-                    ) : (
-                      <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
-                        Budget card ~900KB · qualità automatica
-                      </span>
-                    );
-                  })()}
+                  {imgKb > 0 ? (
+                    <span style={{ fontSize: 11, color: imgKbColor, fontWeight: 700 }}>{imgKb + ' KB' + imgKbWarn}</span>
+                  ) : (
+                    <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+                      Budget card ~900KB · qualità automatica
+                    </span>
+                  )}
                 </div>
               }
               {
@@ -542,6 +543,7 @@ function NuovaCardModal(props: any) {
                       }
                       {
                         <button
+                          type="button"
                           aria-label="Rimuovi copertina"
                           onClick={function () {
                             setForm(function (p: any) {
@@ -578,7 +580,7 @@ function NuovaCardModal(props: any) {
                         gap: 7,
                         background: 'var(--sb-surface)',
                         border: '1px dashed var(--sb-line-strong)',
-                        borderRadius: 9,
+                        borderRadius: 12,
                         padding: '9px 12px',
                         cursor: 'pointer',
                       }}
@@ -644,6 +646,7 @@ function NuovaCardModal(props: any) {
                         }
                         {
                           <button
+                            type="button"
                             aria-label="Rimuovi immagine"
                             onClick={function () {
                               rimuoviImmagine(img.id);
@@ -682,7 +685,7 @@ function NuovaCardModal(props: any) {
                     gap: 6,
                     background: 'var(--sb-surface)',
                     border: '1px dashed var(--sb-line-strong)',
-                    borderRadius: 8,
+                    borderRadius: 12,
                     padding: '6px 10px',
                     cursor: 'pointer',
                     fontSize: 11,
@@ -740,6 +743,7 @@ function NuovaCardModal(props: any) {
           )}
           {
             <button
+              type="button"
               onClick={addCard}
               style={{
                 width: '100%',

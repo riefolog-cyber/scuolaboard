@@ -1,5 +1,6 @@
 // SommarioModal.tsx · ScuolaBoard
 import { useState, useEffect, useRef } from 'react';
+import BadgeAi from './BadgeAi.tsx';
 import ModalShell from './modals/ModalShell.tsx';
 
 function SommarioModal__({ $ }: any) {
@@ -27,6 +28,9 @@ function SommarioModal__({ $ }: any) {
   if (!card) return null;
   var res = $.sommarioResult[$.showSommario];
   var loading = $.sommarioLoading === $.showSommario;
+  var resStr = res ? String(res) : '';
+  var isLong = resStr.length > 900;
+  var summaryText = !isLong || expanded ? resStr : resStr.slice(0, 900) + '…';
   return (
     <ModalShell
       onClose={function () {
@@ -54,6 +58,7 @@ function SommarioModal__({ $ }: any) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           {!loading && res && (
             <button
+              type="button"
               aria-label="Copia riassunto"
               onClick={function () {
                 var nav: any = typeof navigator !== 'undefined' ? navigator : null;
@@ -82,6 +87,7 @@ function SommarioModal__({ $ }: any) {
             </button>
           )}
           <button
+            type="button"
             onClick={function () {
               // force=true: la rigenerazione è ESPLICITA → ignora la cache
               // persistita (altrimenti non farebbe nulla se i commenti non sono cambiati).
@@ -110,75 +116,55 @@ function SommarioModal__({ $ }: any) {
           <div style={{ marginTop: 8, fontSize: 12 }}>Analisi in corso…</div>
         </div>
       )}
-      {!loading &&
-        res &&
-        (function () {
-          var isLong = String(res).length > 900;
-          var text = !isLong || expanded ? res : String(res).slice(0, 900) + '…';
-          return (
-            <div>
-              <div
-                style={{
-                  background: 'var(--sb-surface-2)',
-                  border: '1px solid var(--sb-success-soft-border)',
-                  borderRadius: 14,
-                  padding: '14px 16px',
-                  fontSize: 13,
-                  color: 'var(--sb-text-1)',
-                  lineHeight: 1.8,
-                  whiteSpace: 'pre-wrap',
-                }}
-              >
-                {text}
-              </div>
-              {isLong && (
-                <button
-                  onClick={function () {
-                    setExpanded(function (v: any) {
-                      return !v;
-                    });
-                  }}
-                  style={{
-                    marginTop: 8,
-                    background: 'var(--sb-success-soft-bg)',
-                    border: '1px solid var(--sb-success-soft-border)',
-                    borderRadius: 999,
-                    padding: '6px 14px',
-                    fontSize: 12,
-                    color: 'var(--sb-success-fg)',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {expanded ? '▲ Mostra meno' : '▼ Continua a leggere'}
-                </button>
-              )}
-            </div>
-          );
-        })()}
       {!loading && res && (
-        <div
-          style={{
-            marginTop: 10,
-            paddingTop: 8,
-            borderTop: '1px solid var(--sb-line)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 5,
-          }}
-        >
-          <span style={{ fontSize: 10, color: 'var(--sb-text-3)' }}>🤖</span>
-          <span style={{ fontSize: 10, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
-            Generato con IA – revisionato dal docente
-          </span>
+        <div>
+          <div
+            style={{
+              background: 'var(--sb-surface-2)',
+              border: '1px solid var(--sb-success-soft-border)',
+              borderRadius: 16,
+              padding: '14px 16px',
+              fontSize: 13,
+              color: 'var(--sb-text-1)',
+              lineHeight: 1.8,
+              whiteSpace: 'pre-wrap',
+            }}
+          >
+            {summaryText}
+          </div>
+          {isLong && (
+            <button
+              type="button"
+              onClick={function () {
+                setExpanded(function (v: any) {
+                  return !v;
+                });
+              }}
+              style={{
+                marginTop: 8,
+                background: 'var(--sb-success-soft-bg)',
+                border: '1px solid var(--sb-success-soft-border)',
+                borderRadius: 999,
+                padding: '6px 14px',
+                fontSize: 12,
+                color: 'var(--sb-success-fg)',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {expanded ? '▲ Mostra meno' : '▼ Continua a leggere'}
+            </button>
+          )}
         </div>
       )}
+      {!loading && res && <BadgeAi />}
       {!loading && !res && (
         <div style={{ textAlign: 'center', color: 'var(--sb-text-3)', padding: 20 }}>
           Clicca Rigenera per avviare l&apos;analisi
         </div>
       )}
       <button
+        type="button"
         onClick={function () {
           $.setShowSommario(null);
         }}
@@ -189,7 +175,7 @@ function SommarioModal__({ $ }: any) {
           background: 'var(--sb-btn-soft-bg)',
           color: 'var(--sb-text-2)',
           border: '1px solid var(--sb-btn-soft-border)',
-          borderRadius: 12,
+          borderRadius: 999,
           fontSize: 13,
           fontWeight: 700,
           cursor: 'pointer',

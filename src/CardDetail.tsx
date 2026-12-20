@@ -61,6 +61,7 @@ function ScadenzaDetail({ scadenza, id, isProf, simulaSt, setCardTimer, isLight 
       <span>{'⏰ ' + fmt.str}</span>
       {isProf && !simulaSt && (
         <button
+          type="button"
           onClick={function (e: any) {
             e.stopPropagation();
             setCardTimer(id, null);
@@ -321,6 +322,7 @@ function CardDetail__({ $: props$ }: any) {
             style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--sb-line-strong)', marginTop: 6 }}
           />
           <button
+            type="button"
             onClick={function (e: any) {
               e.stopPropagation();
               $.closeCard();
@@ -616,7 +618,7 @@ function CardDetail__({ $: props$ }: any) {
                   gap: 6,
                   padding: '7px 11px',
                   background: 'var(--sb-surface)',
-                  borderRadius: 9,
+                  borderRadius: 12,
                   marginBottom: 5,
                   color: urlSicuro ? 'var(--sb-info-fg)' : 'var(--sb-text-3)',
                   fontSize: 12.5,
@@ -677,6 +679,7 @@ function CardDetail__({ $: props$ }: any) {
                   return (
                     <div key={i} data-testid="riga-allegato-html" style={{ display: 'flex', gap: 4 }}>
                       <button
+                        type="button"
                         onClick={function () {
                           // Si passa una copia con l'url risolto: l'anteprima legge
                           // `al.url`, che nelle card nuove non è nel documento.
@@ -825,6 +828,7 @@ function CardDetail__({ $: props$ }: any) {
                     </div>
                     {!$.isProf && !hasVoted && (
                       <button
+                        type="button"
                         onClick={function () {
                           $.vote(c.id, o.id);
                         }}
@@ -832,8 +836,8 @@ function CardDetail__({ $: props$ }: any) {
                           marginTop: 5,
                           background: 'var(--sb-primary-soft-bg)',
                           border: '1px solid var(--sb-primary-soft-border)',
-                          borderRadius: 9,
-                          padding: '4px 11px',
+                          borderRadius: 999,
+                          padding: '4px 12px',
                           cursor: 'pointer',
                           fontSize: 11.5,
                           color: 'var(--sb-primary-fg)',
@@ -863,6 +867,7 @@ function CardDetail__({ $: props$ }: any) {
           {/* Like + Reactions row */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
             <button
+              type="button"
               onClick={function (e: any) {
                 e.stopPropagation();
                 $.toggleLike(c.id);
@@ -881,6 +886,7 @@ function CardDetail__({ $: props$ }: any) {
             </button>
             {$.isProf && !$.simulaSt && (
               <button
+                type="button"
                 onClick={function (e: any) {
                   e.stopPropagation();
                   $.setShowTimerModal(true);
@@ -901,6 +907,7 @@ function CardDetail__({ $: props$ }: any) {
               var hasMe = lista.indexOf($.myName($.user)) >= 0;
               return (
                 <button
+                  type="button"
                   key={emoji}
                   onClick={function (e: any) {
                     e.stopPropagation();
@@ -926,6 +933,7 @@ function CardDetail__({ $: props$ }: any) {
             <span style={{ flex: 1 }} />
             {$.isProf && !$.simulaSt && (
               <button
+                type="button"
                 onClick={function (e: any) {
                   e.stopPropagation();
                   $.editCard(c);
@@ -942,6 +950,7 @@ function CardDetail__({ $: props$ }: any) {
             )}
             {$.isProf && !$.simulaSt && (
               <button
+                type="button"
                 onClick={function (e: any) {
                   e.stopPropagation();
                   $.chiediEliminazione(c.id);
@@ -964,6 +973,7 @@ function CardDetail__({ $: props$ }: any) {
           {/* Sondaggio AI analisi (prof) */}
           {$.isProf && !$.simulaSt && c.tipo === 'sondaggio' && (
             <button
+              type="button"
               onClick={function (e: any) {
                 e.stopPropagation();
                 $.aiAnalisiSondaggio(c);

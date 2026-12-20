@@ -265,9 +265,9 @@ export function quizListenRisposte(cardId: any, cb: (_arr: any[]) => void, stude
 export var S = {
   input: {
     width: '100%',
-    padding: '8px 10px',
+    padding: '9px 12px',
     border: '1px solid var(--sb-input-border)',
-    borderRadius: 8,
+    borderRadius: 12,
     fontSize: 13,
     background: 'var(--sb-input-bg)',
     color: 'var(--sb-text-1)',
@@ -327,7 +327,7 @@ export function renderLinks(card: any, setShowCard: any) {
                 background: 'var(--sb-primary-soft-bg)',
                 color: 'var(--sb-primary-fg)',
                 padding: '5px 10px',
-                borderRadius: 7,
+                borderRadius: 10,
                 textDecoration: 'none',
                 fontSize: 11,
                 fontWeight: 600,
@@ -404,7 +404,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
       style={{
         background: 'var(--sb-primary-soft-bg)',
         border: '1px solid var(--sb-primary-soft-border)',
-        borderRadius: 10,
+        borderRadius: 14,
         padding: '12px 14px',
         marginBottom: 8,
       }}
@@ -423,7 +423,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
             color: 'var(--sb-text-2)',
             fontStyle: 'italic',
             background: 'var(--sb-surface-2)',
-            borderRadius: 7,
+            borderRadius: 10,
             padding: '7px 10px',
             marginBottom: 10,
             lineHeight: 1.6,
@@ -468,7 +468,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
               color: 'var(--sb-text-1)',
               lineHeight: 1.7,
               background: 'var(--sb-success-soft-bg)',
-              borderRadius: 7,
+              borderRadius: 10,
               padding: '7px 10px',
               borderLeft: '3px solid var(--sb-success-soft-border)',
             }}
@@ -501,7 +501,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
               color: 'var(--sb-text-1)',
               lineHeight: 1.7,
               background: 'var(--sb-danger-soft-bg)',
-              borderRadius: 7,
+              borderRadius: 10,
               padding: '7px 10px',
               borderLeft: '3px solid var(--sb-danger-soft-border)',
             }}
@@ -534,7 +534,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
               color: 'var(--sb-text-1)',
               lineHeight: 1.7,
               background: 'var(--sb-warn-soft-bg)',
-              borderRadius: 7,
+              borderRadius: 10,
               padding: '7px 10px',
               borderLeft: '3px solid var(--sb-warn-soft-border)',
               fontStyle: 'italic',
@@ -590,6 +590,7 @@ export var ErrorBoundary = (function () {
             {(this.state.error && this.state.error.message) || 'Errore imprevisto'}
           </p>
           <button
+            type="button"
             onClick={function () {
               self.setState({ hasError: false, error: null });
             }}
@@ -598,7 +599,7 @@ export var ErrorBoundary = (function () {
               padding: '10px 24px',
               background: 'var(--sb-accent-solid)',
               border: 'none',
-              borderRadius: 10,
+              borderRadius: 999,
               color: 'white',
               cursor: 'pointer',
               fontSize: 15,

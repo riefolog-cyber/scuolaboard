@@ -29,7 +29,7 @@ export default function ScrollToTop() {
       style={{
         position: 'fixed',
         right: 29,
-        bottom: 148,
+        bottom: 92,
         zIndex: 890,
         width: 44,
         height: 44,

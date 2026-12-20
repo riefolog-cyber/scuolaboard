@@ -170,3 +170,11 @@ export function escapeForPrompt(text: unknown) {
     .replace(/\r/g, '\\r') // Escape carriage returns
     .replace(/\t/g, '\\t'); // Escape tabs
 }
+
+// Sanifica una cella CSV contro la Formula Injection (Excel/LibreOffice, OWASP).
+// Prepone un apice singolo ai valori che iniziano (anche dopo spazi) con = + - @ \t \r.
+export function sanitizeCsvCell(value: any): string {
+  var s = value == null ? '' : String(value);
+  if (/^[\s]*[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}

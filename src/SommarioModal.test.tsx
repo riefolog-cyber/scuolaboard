@@ -83,4 +83,13 @@ describe('SommarioModal', () => {
     expect(writeText).toHaveBeenCalledWith('Riassunto sintetico pronto');
     expect(screen.getByText('✓ Copiato')).toBeTruthy();
   });
+
+  it('mostra il badge ufficiale Supporto IA quando il riassunto è presente (regola 3 AGENTS.md)', () => {
+    render(
+      React.createElement(SommarioModal, {
+        $: mk$({ sommarioResult: { c1: 'Sintesi conforme AI Act' } }),
+      })
+    );
+    expect(screen.getByText('Supporto IA – revisionato dal docente')).toBeTruthy();
+  });
 });

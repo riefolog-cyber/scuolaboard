@@ -12,15 +12,15 @@ function Header__({ $ }: any) {
       <header
         className="scuola-header"
         style={{
-          background: 'var(--sb-header-bg)',
-          border: '1px solid var(--sb-header-border)',
-          borderRadius: 999,
-          maxWidth: '100%',
+          background: 'transparent',
+          border: 'none',
+          borderRadius: 0,
+          maxWidth: 1500,
           margin: '0 auto',
-          padding: '6px 12px',
+          padding: '8px 18px',
           display: 'flex',
           alignItems: 'center',
-          gap: 5,
+          gap: 6,
           flexWrap: 'wrap',
         }}
       >
@@ -93,6 +93,7 @@ function Header__({ $ }: any) {
 
       {!$.isProf && !($.user.classiPerAnno || {})[$.annoScolastico] && (
         <button
+          type="button"
           onClick={function () {
             $.setShowClasseModal(true);
           }}
@@ -159,6 +160,7 @@ function Header__({ $ }: any) {
         }}
       >
         <button
+          type="button"
           onClick={function (e: any) {
             e.stopPropagation();
             $.setShowAnnoMenu(function (v: any) {
@@ -168,8 +170,8 @@ function Header__({ $ }: any) {
           style={{
             background: 'transparent',
             border: '1px solid var(--sb-line)',
-            borderRadius: 6,
-            padding: '3px 9px',
+            borderRadius: 999,
+            padding: '3px 11px',
             cursor: 'pointer',
             fontSize: 11.5,
             fontWeight: 700,
@@ -214,6 +216,7 @@ function Header__({ $ }: any) {
               var sel = anno === $.annoScolastico;
               return (
                 <button
+                  type="button"
                   key={anno}
                   onClick={function (e: any) {
                     e.stopPropagation();
@@ -272,8 +275,8 @@ function Header__({ $ }: any) {
             display: 'inline-flex',
             gap: 2,
             background: 'var(--sb-btn-soft-bg)',
-            borderRadius: 8,
-            padding: 2,
+            borderRadius: 999,
+            padding: 3,
             border: '1px solid var(--sb-line)',
             marginLeft: 'auto',
           }}
@@ -285,6 +288,7 @@ function Header__({ $ }: any) {
           ].map(function (t) {
             return (
               <button
+                type="button"
                 key={t.k}
                 aria-label={
                   t.k === 'bacheca' ? 'Vai alla bacheca' : t.k === 'analisi' ? 'Analisi AI' : 'Gestione studenti'
@@ -296,8 +300,8 @@ function Header__({ $ }: any) {
                   $.setViewStudenti(t.k === '$.studenti');
                 }}
                 style={{
-                  padding: '4px 8px',
-                  borderRadius: 6,
+                  padding: '5px 11px',
+                  borderRadius: 999,
                   border: 'none',
                   background: $.view === t.k ? 'var(--sb-primary-solid)' : 'transparent',
                   color: $.view === t.k ? '#fff' : 'var(--sb-text-3)',
@@ -322,6 +326,7 @@ function Header__({ $ }: any) {
 
       {/* 3. Azioni destra: Ricerca prominente + Gruppo strumenti sobrio + Account */}
       <button
+        type="button"
         className="sb-search-trigger"
         aria-label="Cerca nelle card"
         title="Cerca nelle card"
@@ -333,8 +338,8 @@ function Header__({ $ }: any) {
           alignItems: 'center',
           gap: 5,
           height: 32,
-          padding: '0 8px',
-          borderRadius: 8,
+          padding: '0 11px',
+          borderRadius: 999,
           background: 'var(--sb-btn-soft-bg)',
           border: '1px solid var(--sb-btn-soft-border)',
           color: 'var(--sb-text-2)',
@@ -354,6 +359,7 @@ function Header__({ $ }: any) {
         {/* Notifiche */}
         <div style={{ position: 'relative' }}>
           <button
+            type="button"
             className="sb-icon-btn"
             aria-label="Notifiche"
             title={($.nonLette || 0) > 0 ? $.nonLette + ' notifiche non lette' : 'Notifiche'}
@@ -429,6 +435,7 @@ function Header__({ $ }: any) {
                 </span>
                 {($.notifiche || []).length > 0 && (
                   <button
+                    type="button"
                     onClick={function () {
                       if (confirm('Eliminare tutte le notifiche?')) {
                         var dbc: any = (window as any).db;
@@ -447,8 +454,8 @@ function Header__({ $ }: any) {
                     style={{
                       background: 'var(--sb-danger-soft-bg)',
                       border: '1px solid var(--sb-danger-soft-border)',
-                      borderRadius: 7,
-                      padding: '3px 8px',
+                      borderRadius: 999,
+                      padding: '3px 9px',
                       fontSize: 11,
                       color: 'var(--sb-danger-fg)',
                       cursor: 'pointer',
@@ -549,6 +556,7 @@ function Header__({ $ }: any) {
         </div>
 
         <button
+          type="button"
           className="sb-icon-btn"
           aria-label={'Passa a tema ' + prossimoTema}
           title={'Tema ' + prossimoTema}
@@ -562,6 +570,7 @@ function Header__({ $ }: any) {
 
         {$.isProf && !$.simulaSt && (
           <button
+            type="button"
             className="sb-icon-btn"
             aria-label="Ammonizioni"
             title="Ammonizioni"
@@ -575,6 +584,7 @@ function Header__({ $ }: any) {
         )}
 
         <button
+          type="button"
           className="sb-icon-btn"
           aria-label="Stampa bacheca"
           title="Stampa / salva PDF della bacheca"
@@ -587,6 +597,7 @@ function Header__({ $ }: any) {
         </button>
 
         <button
+          type="button"
           className="sb-icon-btn"
           aria-label="QR Code bacheca"
           title="QR Code bacheca"
@@ -601,6 +612,7 @@ function Header__({ $ }: any) {
 
       {$.isProf && (
         <button
+          type="button"
           onClick={function () {
             $.setPreviewSt(function (v: any) {
               return !v;
@@ -609,9 +621,9 @@ function Header__({ $ }: any) {
           style={{
             background: $.simulaSt ? 'var(--sb-warn-soft-bg)' : 'var(--sb-btn-soft-bg)',
             border: '1px solid ' + ($.simulaSt ? 'var(--sb-warn-soft-border)' : 'var(--sb-btn-soft-border)'),
-            borderRadius: 10,
+            borderRadius: 999,
             height: 32,
-            padding: '0 8px',
+            padding: '0 11px',
             cursor: 'pointer',
             fontSize: 12,
             fontWeight: 700,
@@ -625,15 +637,16 @@ function Header__({ $ }: any) {
 
       {!$.isProf && !$.simulaSt && (
         <button
+          type="button"
           onClick={function () {
             $.setShowProfilo(true);
           }}
           style={{
             background: 'var(--sb-primary-soft-bg)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 10,
+            borderRadius: 999,
             height: 32,
-            padding: '0 8px',
+            padding: '0 11px',
             cursor: 'pointer',
             fontSize: 12,
             color: 'var(--sb-primary-fg)',
@@ -645,7 +658,12 @@ function Header__({ $ }: any) {
         </button>
       )}
 
-      <button onClick={$.logout} className="btn btn-ghost btn-sm" style={{ height: 32, minHeight: 32 }}>
+      <button
+        type="button"
+        onClick={$.logout}
+        className="btn btn-ghost btn-sm"
+        style={{ height: 32, minHeight: 32, borderRadius: 999 }}
+      >
         Esci
       </button>
     </header>

@@ -82,4 +82,12 @@ describe('LoginScreen', () => {
     renderLogin();
     expect(screen.getByText('🎓')).toBeInTheDocument();
   });
+
+  it('mostra il selettore tema quando toggleTheme è presente e lo invoca al click', () => {
+    const toggleTheme = vi.fn();
+    renderLogin({ toggleTheme, isLight: false });
+    const btn = screen.getByRole('button', { name: /Passa a tema chiaro/i });
+    fireEvent.click(btn);
+    expect(toggleTheme).toHaveBeenCalledTimes(1);
+  });
 });

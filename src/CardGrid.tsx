@@ -1,5 +1,5 @@
 // CardGrid.tsx · ScuolaBoard
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import CardItem from './CardItem.tsx';
 import { FORM0 } from './app-utils.tsx';
 import { temaTipo, etichettaTipo } from './card-tipo-tema.ts';
@@ -223,27 +223,49 @@ function groupCards(cards: any[], $: any) {
   return out.length ? out : [{ key: 'tutte', title: 'Tutte', items: cards }];
 }
 
+// Chiave YYYY-MM-DD nel fuso LOCALE (evita lo slittamento al giorno precedente di toISOString() per scadenze serali 23:59).
+export function chiaveGiornoLocale(d: Date): string {
+  return (
+    d.getFullYear() +
+    '-' +
+    String(d.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(d.getDate()).padStart(2, '0')
+  );
+}
+
 function TimelineView({ $, cards }: any) {
-  var withDate = cards
-    .filter(function (c: any) {
-      return c.scadenza && !isNaN(new Date(c.scadenza).getTime());
-    })
-    .slice()
-    .sort(function (a: any, b: any) {
-      return new Date(a.scadenza).getTime() - new Date(b.scadenza).getTime();
-    });
-  var noDate = cards.filter(function (c: any) {
-    return !c.scadenza || isNaN(new Date(c.scadenza).getTime());
-  });
-  var byDay: Record<string, any[]> = {};
-  withDate.forEach(function (c: any) {
-    var d = new Date(c.scadenza);
-    var key = d.toISOString().slice(0, 10);
-    if (!byDay[key]) byDay[key] = [];
-    byDay[key].push(c);
-  });
-  var days = Object.keys(byDay).sort();
-  var todayKey = new Date().toISOString().slice(0, 10);
+  var grouped = useMemo(
+    function () {
+      var withDate = cards
+        .filter(function (c: any) {
+          return c.scadenza && !isNaN(new Date(c.scadenza).getTime());
+        })
+        .slice()
+        .sort(function (a: any, b: any) {
+          return new Date(a.scadenza).getTime() - new Date(b.scadenza).getTime();
+        });
+      var noDate = cards.filter(function (c: any) {
+        return !c.scadenza || isNaN(new Date(c.scadenza).getTime());
+      });
+      var byDay: Record<string, any[]> = {};
+      withDate.forEach(function (c: any) {
+        var key = chiaveGiornoLocale(new Date(c.scadenza));
+        if (!byDay[key]) byDay[key] = [];
+        byDay[key].push(c);
+      });
+      return {
+        noDate: noDate,
+        byDay: byDay,
+        days: Object.keys(byDay).sort(),
+      };
+    },
+    [cards]
+  );
+  var noDate = grouped.noDate;
+  var byDay = grouped.byDay;
+  var days = grouped.days;
+  var todayKey = chiaveGiornoLocale(new Date());
   var hasToday = byDay[todayKey] && byDay[todayKey].length > 0;
   return (
     <div className="timeline-wrap view-fade-in">
@@ -413,6 +435,7 @@ function CardGrid__({ $ }: any) {
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 4 }}>
           {filtroAttivo && !quick && (
             <button
+              type="button"
               onClick={function () {
                 $.setFilterClasse('tutte');
               }}
@@ -423,6 +446,7 @@ function CardGrid__({ $ }: any) {
           )}
           {$.isProf && !quick && (
             <button
+              type="button"
               onClick={function () {
                 if ($.apriNuovaCard) $.apriNuovaCard();
                 else {

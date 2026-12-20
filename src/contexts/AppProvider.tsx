@@ -1075,7 +1075,9 @@ function AppProvider({ children }: any) {
       // l'unico punto di cancellazione delle card: così vale anche per i percorsi
       // che non passano da qui (es. rifiuto di una proposta).
       elimina: function (cardId: any) {
-        fbDel(cardId);
+        // fbDel mostra già il toast d'errore; il catch evita unhandled rejection.
+        var p: any = fbDel(cardId);
+        if (p && typeof p.catch === 'function') p.catch(function () {});
       },
       // Toglie il toast passando dal hook, non con un `setToasts(filter)`
       // locale: è il hook che tiene il timer di auto-chiusura e lo spegne (un
@@ -1399,7 +1401,9 @@ function AppProvider({ children }: any) {
         return item;
       });
     }
-    fbSave(Object.assign({}, card, { commenti: upd(listaCommenti(card)) }));
+    // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
+    var p: any = fbSave(Object.assign({}, card, { commenti: upd(listaCommenti(card)) }));
+    if (p && typeof p.catch === 'function') p.catch(function () {});
   }
 
   function setCardTimer(cardId: any, isoDeadline: any) {
@@ -1408,7 +1412,9 @@ function AppProvider({ children }: any) {
     });
     if (!card) return;
     alarmFiredRef.current.delete(String(cardId));
-    fbSave(Object.assign({}, card, { scadenza: isoDeadline || null }));
+    // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
+    var p: any = fbSave(Object.assign({}, card, { scadenza: isoDeadline || null }));
+    if (p && typeof p.catch === 'function') p.catch(function () {});
   }
 
   function toggleBulkSelect(id: any) {

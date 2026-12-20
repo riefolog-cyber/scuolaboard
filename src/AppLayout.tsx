@@ -175,7 +175,7 @@ function AppLayout(props: any) {
   useEffect(
     function () {
       try {
-        if (typeof window !== 'undefined') window.localStorage.setItem('sb_accento', accento || 'indaco');
+        if (typeof window !== 'undefined') window.localStorage.setItem('sb_accento', accento || 'ametista');
       } catch (e) {}
     },
     [accento]
@@ -266,6 +266,17 @@ function AppLayout(props: any) {
     [$base.cards]
   );
 
+  var sospesiSet = useMemo(
+    function () {
+      var s = new Set<string>();
+      ($base.annunciSospesi || []).forEach(function (x: any) {
+        if (x && x.id != null) s.add(String(x.id));
+      });
+      return s;
+    },
+    [$base.annunciSospesi]
+  );
+
   var quickFiltered = useMemo(
     function () {
       var cards = ($base.visibleSorted || []) as any[];
@@ -279,23 +290,13 @@ function AppLayout(props: any) {
           var t = c.scadenza ? new Date(c.scadenza).getTime() : NaN;
           if (isNaN(t) || t < now || t - now > 48 * 60 * 60 * 1000) return false;
         }
-        if (
-          qfStato === 'avviso' &&
-          !(
-            $base.isProf &&
-            $base.annunciSospesi &&
-            $base.annunciSospesi.some(function (x: any) {
-              return String(x.id) === String(c.id);
-            })
-          )
-        )
-          return false;
+        if (qfStato === 'avviso' && !($base.isProf && sospesiSet.has(String(c.id)))) return false;
         if (qfExtra === 'allegati' && !(c.allegati && c.allegati.length)) return false;
         if (qfExtra === 'quiz' && !(c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length))) return false;
         return true;
       });
     },
-    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, qfTipo, qfStato, qfExtra, $base.isProf, $base.annunciSospesi]
+    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, qfTipo, qfStato, qfExtra, $base.isProf, sospesiSet]
   );
 
   var overview = useMemo(
@@ -336,20 +337,13 @@ function AppLayout(props: any) {
           var ts = new Date(c.scadenza).getTime();
           if (!isNaN(ts) && ts >= now && ts - now <= 48 * 60 * 60 * 1000) out.scadenza++;
         }
-        if (
-          $base.isProf &&
-          $base.annunciSospesi &&
-          $base.annunciSospesi.some(function (x: any) {
-            return String(x.id) === String(c.id);
-          })
-        )
-          out.avviso++;
+        if ($base.isProf && sospesiSet.has(String(c.id))) out.avviso++;
         if (c.allegati && c.allegati.length) out.allegati++;
         if (c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length)) out.quizc++;
       }
       return out;
     },
-    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.isProf, $base.annunciSospesi]
+    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.isProf, sospesiSet]
   );
 
   var quickFilterActive = qfTipo !== 'tutti' || qfStato !== 'tutti' || qfExtra !== 'tutti';
@@ -766,7 +760,7 @@ function AppLayout(props: any) {
                       }}
                     >
                       <span>🔍 Cerca</span>
-                      <kbd className="sb-kbd">⌘K</kbd>
+                      <kbd className="sb-kbd">Ctrl K</kbd>
                     </button>
                   )}
 
@@ -828,7 +822,7 @@ function AppLayout(props: any) {
                           });
                         }}
                         title="Personalizza vista, modalità Aula e colore accento"
-                        style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 10, minHeight: 28 }}
+                        style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 999, minHeight: 28 }}
                       >
                         ⚙ Aspetto
                       </button>
@@ -892,15 +886,7 @@ function AppLayout(props: any) {
                           </div>
                           <div className="sb-popover-title">COLORE ACCENTO</div>
                           <div className="accent-picker" aria-label="Colore accento">
-                            {['indaco', 'cobalto', 'smeraldo', 'ametista', 'rubino', 'ambra'].map(function (k) {
-                              var colors: any = {
-                                indaco: '#4f46e5',
-                                cobalto: '#1d4ed8',
-                                smeraldo: '#0f766e',
-                                ametista: '#6d28d9',
-                                rubino: '#be123c',
-                                ambra: '#b45309',
-                              };
+                            {Object.keys(ACCENTI_TEMA).map(function (k) {
                               return (
                                 <button
                                   key={k}
@@ -912,7 +898,7 @@ function AppLayout(props: any) {
                                     setAccento(k);
                                   }}
                                 >
-                                  <span aria-hidden="true" style={{ background: colors[k] }} />
+                                  <span aria-hidden="true" style={{ background: ACCENTI_TEMA[k].solid }} />
                                 </button>
                               );
                             })}

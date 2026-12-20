@@ -82,6 +82,7 @@ function QuizPanel({ $, c }: any) {
                         {'📊 RISULTATI (' + risProf.length + ' studenti)'}
                       </div>
                       <button
+                        type="button"
                         onClick={function (e: any) {
                           e.stopPropagation();
                           $.confirmResetRisposte(c.id);
@@ -103,6 +104,7 @@ function QuizPanel({ $, c }: any) {
                     </div>
                     {haAperte && (
                       <button
+                        type="button"
                         onClick={function () {
                           $.valutaAperteProfAI(c, risProf);
                         }}
@@ -227,8 +229,8 @@ function QuizPanel({ $, c }: any) {
                                     style={{
                                       background: corretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-danger-soft-bg)',
                                       border: '1px solid ' + (corretta ? 'var(--sb-success-soft-border)' : 'var(--sb-danger-soft-border)'),
-                                      borderRadius: 6,
-                                      padding: '3px 8px',
+                                      borderRadius: 999,
+                                      padding: '3px 9px',
                                       fontSize: 11,
                                       color: corretta ? 'var(--sb-success-fg)' : 'var(--sb-danger-fg)',
                                       display: 'flex',
@@ -269,7 +271,7 @@ function QuizPanel({ $, c }: any) {
                                     style={{
                                       background: 'var(--sb-surface-2)',
                                       border: '1px solid var(--sb-line)',
-                                      borderRadius: 8,
+                                      borderRadius: 12,
                                       padding: '8px 10px',
                                       marginBottom: 6,
                                     }}
@@ -366,8 +368,8 @@ function QuizPanel({ $, c }: any) {
                                       background: isCorretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-surface)',
                                       border:
                                         '1px solid ' + (isCorretta ? 'var(--sb-success-soft-border)' : 'var(--sb-line)'),
-                                      borderRadius: 6,
-                                      padding: '2px 7px',
+                                      borderRadius: 999,
+                                      padding: '2px 8px',
                                       fontSize: 11,
                                       color: isCorretta ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
                                       fontWeight: isCorretta ? 700 : 500,
@@ -510,7 +512,7 @@ function QuizPanel({ $, c }: any) {
                             style={{
                               background: corretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-danger-soft-bg)',
                               border: '1px solid ' + (corretta ? 'var(--sb-success-soft-border)' : 'var(--sb-danger-soft-border)'),
-                              borderRadius: 8,
+                              borderRadius: 12,
                               padding: '8px 12px',
                               marginBottom: 6,
                               display: 'flex',
@@ -561,6 +563,7 @@ function QuizPanel({ $, c }: any) {
                           var sel = rispostaUtente === oi;
                           return (
                             <button
+                              type="button"
                               key={oi}
                               onClick={function () {
                                 var nuovo = Object.assign({}, risposteUtente);
@@ -575,9 +578,9 @@ function QuizPanel({ $, c }: any) {
                                 display: 'block',
                                 width: '100%',
                                 textAlign: 'left',
-                                padding: '7px 12px',
-                                marginBottom: 4,
-                                borderRadius: 8,
+                                padding: '8px 12px',
+                                marginBottom: 5,
+                                borderRadius: 12,
                                 border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
                                 background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface-2)',
                                 color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -610,7 +613,7 @@ function QuizPanel({ $, c }: any) {
                               width: '100%',
                               background: 'var(--sb-input-bg)',
                               border: '1px solid var(--sb-input-border)',
-                              borderRadius: 8,
+                              borderRadius: 12,
                               padding: '8px 10px',
                               color: 'var(--sb-text-1)',
                               fontSize: 13,
@@ -632,17 +635,18 @@ function QuizPanel({ $, c }: any) {
                       });
                       return (
                         <button
+                          type="button"
                           onClick={function () {
                             $.inviaRisposteQuiz(c.id);
                           }}
                           disabled={!complete}
                           style={{
                             width: '100%',
-                            padding: 10,
+                            padding: 11,
                             marginTop: 4,
                             background: complete ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                             border: 'none',
-                            borderRadius: 10,
+                            borderRadius: 999,
                             color: complete ? '#fff' : 'var(--sb-text-3)',
                             fontSize: 13,
                             fontWeight: 800,

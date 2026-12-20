@@ -14,6 +14,12 @@ function ProposalsPanel__({ $ }: any) {
         return c.proposta === 'rifiutata' && c.autore === myName;
       })
     : [];
+  var prefCards =
+    !$.isProf && !$.simulaSt && $.preferiti.length > 0
+      ? $.visible.filter(function (c: any) {
+          return $.preferiti.indexOf(String(c.id)) >= 0;
+        })
+      : [];
   var panelStyle = function (bg: string, border: string) {
     return {
       margin: '10px auto 0',
@@ -130,8 +136,11 @@ function ProposalsPanel__({ $ }: any) {
                             {c.titolo}
                           </span>
                           <button
+                            type="button"
                             onClick={function () {
-                              fbDel(c.id);
+                              // fbDel mostra già il toast d'errore; il catch evita unhandled rejection.
+                              var p = fbDel(c.id);
+                              if (p && typeof p.catch === 'function') p.catch(function () {});
                             }}
                             style={{
                               background: 'var(--sb-danger-soft-bg)',
@@ -155,7 +164,7 @@ function ProposalsPanel__({ $ }: any) {
                               fontStyle: 'italic',
                               background: 'var(--sb-bubble)',
                               border: '1px solid var(--sb-line)',
-                              borderRadius: 9,
+                              borderRadius: 12,
                               padding: '7px 10px',
                               lineHeight: 1.5,
                             }}
@@ -219,6 +228,7 @@ function ProposalsPanel__({ $ }: any) {
                       {c.titolo}
                     </span>
                     <button
+                      type="button"
                       aria-label="Accetta proposta"
                       title="Accetta proposta"
                       onClick={function () {
@@ -238,6 +248,7 @@ function ProposalsPanel__({ $ }: any) {
                       ✓
                     </button>
                     <button
+                      type="button"
                       aria-label="Rifiuta proposta"
                       title="Rifiuta proposta"
                       onClick={function () {
@@ -264,61 +275,53 @@ function ProposalsPanel__({ $ }: any) {
         </div>
       )}
 
-      {!$.isProf &&
-        !$.simulaSt &&
-        $.preferiti.length > 0 &&
-        (function () {
-          var prefCards = $.visible.filter(function (c: any) {
-            return $.preferiti.indexOf(String(c.id)) >= 0;
-          });
-          if (!prefCards.length) return null;
-          return (
-            <div style={wrapStyle}>
-              <div style={panelStyle('var(--sb-warn-soft-bg)', 'var(--sb-warn-soft-border)')}>
-                <div
-                  style={{
-                    fontSize: 11.5,
-                    fontWeight: 800,
-                    color: 'var(--sb-warn-fg)',
-                    marginBottom: 9,
-                    letterSpacing: 0.9,
-                  }}
-                >
-                  ★ I TUOI PREFERITI
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {prefCards.map(function (c: any) {
-                    return (
-                      <button
-                        key={c.id}
-                        onClick={function () {
-                          $.openCard(c);
-                        }}
-                        className="proposal-item"
-                        style={{
-                          background: 'var(--sb-surface)',
-                          border: '1px solid var(--sb-warn-soft-border)',
-                          borderRadius: 999,
-                          padding: '6px 14px',
-                          cursor: 'pointer',
-                          fontSize: 12,
-                          color: 'var(--sb-warn-fg)',
-                          fontWeight: 800,
-                          maxWidth: 240,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {c.titolo}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+      {prefCards.length > 0 && (
+        <div style={wrapStyle}>
+          <div style={panelStyle('var(--sb-warn-soft-bg)', 'var(--sb-warn-soft-border)')}>
+            <div
+              style={{
+                fontSize: 11.5,
+                fontWeight: 800,
+                color: 'var(--sb-warn-fg)',
+                marginBottom: 9,
+                letterSpacing: 0.9,
+              }}
+            >
+              ★ I TUOI PREFERITI
             </div>
-          );
-        })()}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {prefCards.map(function (c: any) {
+                return (
+                  <button
+                    type="button"
+                    key={c.id}
+                    onClick={function () {
+                      $.openCard(c);
+                    }}
+                    className="proposal-item"
+                    style={{
+                      background: 'var(--sb-surface)',
+                      border: '1px solid var(--sb-warn-soft-border)',
+                      borderRadius: 999,
+                      padding: '6px 14px',
+                      cursor: 'pointer',
+                      fontSize: 12,
+                      color: 'var(--sb-warn-fg)',
+                      fontWeight: 800,
+                      maxWidth: 240,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {c.titolo}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {!$.isProf && $.showBanner && $.newCardsBanner.length > 0 && (
         <div style={wrapStyle}>
@@ -350,6 +353,7 @@ function ProposalsPanel__({ $ }: any) {
               </div>
             </div>
             <button
+              type="button"
               onClick={function () {
                 $.newCardsBanner.forEach(function (c: any) {
                   $.markSeen(c.id);
@@ -358,6 +362,7 @@ function ProposalsPanel__({ $ }: any) {
                 $.setNewCardsBanner([]);
               }}
               className="btn btn-ghost btn-sm"
+              style={{ borderRadius: 999 }}
             >
               ✓ Visto
             </button>

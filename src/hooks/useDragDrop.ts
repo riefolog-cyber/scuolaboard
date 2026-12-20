@@ -154,7 +154,9 @@ export function useDragDrop(cards: any[], fbSave: (_c: any) => any, onReorder?: 
     var db = (window as any).db;
     var saveAll = function () {
       reordered.forEach(function (c: any) {
-        fbSave(c);
+        // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
+        var p: any = fbSave(c);
+        if (p && typeof p.catch === 'function') p.catch(function () {});
       });
     };
     if (db && typeof db.batch === 'function') {

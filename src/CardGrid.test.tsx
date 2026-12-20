@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 
 import CardItem from './CardItem.tsx';
-import CardGrid, { GRID_STYLE } from './CardGrid.tsx';
+import CardGrid, { GRID_STYLE, chiaveGiornoLocale } from './CardGrid.tsx';
 
 describe('CardGrid', () => {
   function make$(overrides = {}) {
@@ -167,5 +167,30 @@ describe('CardGrid', () => {
     });
     render(React.createElement(CardGrid, { $ }));
     expect(screen.getByText(/Aggiungi la prima card/)).toBeTruthy();
+  });
+
+  it('chiaveGiornoLocale usa il calendario locale (scadenza 23:59 non slitta al giorno UTC precedente)', () => {
+    var locale2359 = new Date(2026, 11, 20, 23, 59, 0);
+    expect(chiaveGiornoLocale(locale2359)).toBe('2026-12-20');
+  });
+
+  it('vista timeline raggruppa le card per giorno locale della scadenza', () => {
+    var locale2359 = new Date(2026, 11, 20, 23, 59, 0);
+    var card = {
+      id: 't1',
+      titolo: 'Verifica di fine modulo',
+      tipo: 'quiz',
+      classi: ['TUTTE'],
+      commenti: [],
+      likes: 0,
+      visibile: true,
+      scadenza: locale2359.toISOString(),
+      data: locale2359.toISOString(),
+      autore: 'Prof',
+    };
+    var $ = make$({ cards: [card], visible: [card], visibleSorted: [card], bachecaVista: 'timeline' });
+    var { container } = render(React.createElement(CardGrid, { $ }));
+    expect(container.querySelector('#timeline-day-2026-12-20')).toBeTruthy();
+    expect(screen.getByText('Verifica di fine modulo')).toBeTruthy();
   });
 });

@@ -54,6 +54,17 @@ function CardItem__({ $, c, idx }: any) {
   var [copertinaLoadedSrc, setCopertinaLoadedSrc] = useState<string | null>(null);
   var copertinaCaricata = copertinaLoadedSrc === copertinaSrc;
   var statoBadges = badgeStato({ pinned: !!c.pinned, nascosta: nascosta, nuova: nuova, isProf: !!$.isProf });
+  var cardWrapStyle = {
+    background: nascosta ? 'var(--sb-bubble)' : undefined,
+    border: '1px solid var(--sb-line)',
+    borderRadius: 22,
+    overflow: 'hidden',
+    opacity: nascosta ? 0.52 : 1,
+    '--card-accent': nascosta ? 'var(--sb-line)' : tipoCol,
+    animationDelay: Math.min(idx || 0, 12) * 22 + 'ms',
+  } as any;
+  var scadenzaStato = statoScadenza(c.scadenza);
+  var scadenzaCol = scadenzaStato !== 'none' && scadenzaStato !== 'ok' ? coloreScadenza(scadenzaStato, $.isLight) : null;
 
   return (
     <div
@@ -82,18 +93,7 @@ function CardItem__({ $, c, idx }: any) {
       onDrop={function (e: any) {
         $.onDrop(e, c.id);
       }}
-      style={(function () {
-        var tipoBorder = nascosta ? 'var(--sb-line)' : tipoCol;
-        return {
-          background: nascosta ? 'var(--sb-bubble)' : undefined,
-          border: '1px solid var(--sb-line)',
-          borderRadius: 22,
-          overflow: 'hidden',
-          opacity: nascosta ? 0.52 : 1,
-          '--card-accent': tipoBorder,
-          animationDelay: Math.min(idx || 0, 12) * 22 + 'ms',
-        } as any;
-      })()}
+      style={cardWrapStyle}
     >
       <div
         style={{ cursor: 'pointer', position: 'relative' }}
@@ -378,16 +378,14 @@ function CardItem__({ $, c, idx }: any) {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
             {c.scadenza && <Countdown scadenza={c.scadenza} />}
-            {(function () {
-              var st = statoScadenza(c.scadenza);
-              if (st === 'none' || st === 'ok') return null;
-              var col = coloreScadenza(st, $.isLight);
-              return (
-                <span className="urgency-badge" style={{ background: col.bg, color: col.fg, borderColor: col.bd }}>
-                  ⏰ {labelScadenza(st)}
-                </span>
-              );
-            })()}
+            {scadenzaCol && (
+              <span
+                className="urgency-badge"
+                style={{ background: scadenzaCol.bg, color: scadenzaCol.fg, borderColor: scadenzaCol.bd }}
+              >
+                ⏰ {labelScadenza(scadenzaStato)}
+              </span>
+            )}
           </div>
 
           {cardLinks.length > 0 && (
@@ -507,6 +505,7 @@ function CardItem__({ $, c, idx }: any) {
           }}
         >
           <button
+            type="button"
             aria-label={liked ? 'Rimuovi like' : 'Aggiungi like'}
             className={($.likeAnimCard === c.id ? 'like-btn-active ' : '') + 'card-action-ghost'}
             onClick={function (e: any) {
@@ -586,6 +585,7 @@ function CardItem__({ $, c, idx }: any) {
 
         {azioniOpen && $.isProf && !$.simulaSt && (
           <button
+            type="button"
             aria-label={c.pinned ? 'Togli il pin' : 'Fissa in cima'}
             title={c.pinned ? 'Togli il pin' : 'Fissa in cima'}
             className="pill-btn"
@@ -613,6 +613,7 @@ function CardItem__({ $, c, idx }: any) {
               var hasMe = lista.indexOf($.myName($.user)) >= 0;
               return (
                 <button
+                  type="button"
                   key={emoji}
                   onClick={function (e: any) {
                     e.stopPropagation();
@@ -638,6 +639,7 @@ function CardItem__({ $, c, idx }: any) {
         )}
 
         <button
+          type="button"
           aria-label="Apri commenti"
           className="card-action-ghost"
           onClick={function (e: any) {
@@ -666,6 +668,7 @@ function CardItem__({ $, c, idx }: any) {
 
         {azioniOpen && $.isProf && !$.simulaSt && nCommentiVisibili >= 3 && (
           <button
+            type="button"
             className="pill-btn"
             onClick={function (e: any) {
               e.stopPropagation();
@@ -686,6 +689,7 @@ function CardItem__({ $, c, idx }: any) {
 
         {!$.isProf && !$.simulaSt && (
           <button
+            type="button"
             className="card-action-ghost"
             onClick={function (e: any) {
               e.stopPropagation();
@@ -706,6 +710,7 @@ function CardItem__({ $, c, idx }: any) {
         )}
 
         <button
+          type="button"
           aria-label="Altre azioni"
           title="Altre azioni"
           aria-expanded={azioniOpen}
@@ -737,6 +742,7 @@ function CardItem__({ $, c, idx }: any) {
 
         {azioniOpen && $.isProf && !$.simulaSt && (
           <button
+            type="button"
             aria-label="Copia link"
             className="pill-btn"
             onClick={function (e: any) {
@@ -766,6 +772,7 @@ function CardItem__({ $, c, idx }: any) {
 
         {azioniOpen && $.isProf && !$.simulaSt && (
           <button
+            type="button"
             aria-label="Modifica card"
             className="pill-btn"
             onClick={function (e: any) {
@@ -786,6 +793,7 @@ function CardItem__({ $, c, idx }: any) {
 
         {azioniOpen && $.isProf && !$.simulaSt && (
           <button
+            type="button"
             aria-label="Duplica card"
             className="pill-btn"
             onClick={function (e: any) {
@@ -830,6 +838,7 @@ function CardItem__({ $, c, idx }: any) {
 
         {azioniOpen && $.isProf && !$.simulaSt && (
           <button
+            type="button"
             aria-label="Elimina"
             className="pill-btn"
             onClick={function (e: any) {

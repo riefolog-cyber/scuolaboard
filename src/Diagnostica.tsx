@@ -77,11 +77,11 @@ export default function Diagnostica(props: any) {
         style={{
           position: 'fixed',
           left: 14,
-          bottom: 84,
+          bottom: 18,
           zIndex: 900,
           width: 40,
           height: 40,
-          borderRadius: 20,
+          borderRadius: 999,
           border: '1px solid var(--sb-line-strong)',
           background: 'var(--sb-dialog-bg)',
           backdropFilter: 'blur(6px)',

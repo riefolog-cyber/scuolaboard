@@ -8,7 +8,8 @@ function AIOverlay__({ $ }: any) {
         position: 'fixed',
         inset: 0,
         background: 'var(--sb-overlay-bg)',
-        backdropFilter: 'blur(4px)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
@@ -20,8 +21,8 @@ function AIOverlay__({ $ }: any) {
         aria-live="polite"
         className="glass-panel"
         style={{
-          borderRadius: 20,
-          padding: '24px 32px',
+          borderRadius: 24,
+          padding: '26px 34px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',

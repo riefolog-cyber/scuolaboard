@@ -62,6 +62,7 @@ function FilterBar__({ $: props$ }: any) {
           )}
           {$.filterClasse !== 'tutte' && (
             <button
+              type="button"
               onClick={function (e: any) {
                 e.stopPropagation();
                 $.setFilterClasse('tutte');
@@ -119,6 +120,7 @@ function FilterBar__({ $: props$ }: any) {
                 }}
               >
                 <button
+                  type="button"
                   onClick={function () {
                     $.setFilterClasse(cl);
                   }}
@@ -170,9 +172,9 @@ function FilterBar__({ $: props$ }: any) {
                       maxLength={20}
                       style={{
                         width: 68,
-                        padding: '1px 6px',
+                        padding: '1px 7px',
                         border: '1px solid var(--c-primary, #6366f1)',
-                        borderRadius: 6,
+                        borderRadius: 999,
                         fontSize: 11,
                         background: 'var(--sb-input-bg)',
                         color: 'var(--sb-text-1)',
@@ -180,6 +182,7 @@ function FilterBar__({ $: props$ }: any) {
                       }}
                     />
                     <button
+                      type="button"
                       aria-label="Conferma rinomina"
                       title="Conferma rinomina"
                       onClick={function () {
@@ -188,19 +191,20 @@ function FilterBar__({ $: props$ }: any) {
                       style={{
                         background: 'var(--sb-primary-soft-bg)',
                         border: '1px solid var(--sb-primary-soft-border)',
-                        borderRadius: 6,
+                        borderRadius: 999,
                         color: 'var(--sb-primary-fg)',
                         cursor: 'pointer',
                         fontSize: 11,
                         fontWeight: 700,
                         lineHeight: 1,
-                        padding: '2px 6px',
+                        padding: '2px 7px',
                         minHeight: 24,
                       }}
                     >
                       {$.rinominaConferma ? '✓ Confermi?' : '✓'}
                     </button>
                     <button
+                      type="button"
                       aria-label="Annulla rinomina classe"
                       title="Annulla"
                       onClick={function () {
@@ -223,6 +227,7 @@ function FilterBar__({ $: props$ }: any) {
                   </div>
                 ) : (
                   <button
+                    type="button"
                     className="chip-action"
                     aria-label={'Rinomina classe ' + cl}
                     title="Rinomina"
@@ -245,6 +250,7 @@ function FilterBar__({ $: props$ }: any) {
                   </button>
                 )}
                 <button
+                  type="button"
                   className="chip-action"
                   onClick={function (e: any) {
                     e.stopPropagation();
@@ -288,6 +294,7 @@ function FilterBar__({ $: props$ }: any) {
             );
           })}
           <button
+            type="button"
             onClick={function () {
               $.setFilterClasse('_solo');
             }}
@@ -319,9 +326,9 @@ function FilterBar__({ $: props$ }: any) {
                 maxLength={20}
                 style={{
                   width: 92,
-                  padding: '2px 7px',
+                  padding: '2px 9px',
                   border: '1px solid var(--c-primary, #6366f1)',
-                  borderRadius: 7,
+                  borderRadius: 999,
                   fontSize: 11,
                   background: 'var(--sb-input-bg)',
                   color: 'var(--sb-text-1)',
@@ -329,14 +336,15 @@ function FilterBar__({ $: props$ }: any) {
                 }}
               />
               <button
+                type="button"
                 aria-label="Conferma nuova classe"
                 onClick={$.addClasseCustom}
                 style={{
                   background: 'var(--sb-accent-solid)',
                   color: '#fff',
                   border: 'none',
-                  borderRadius: 7,
-                  padding: '2px 8px',
+                  borderRadius: 999,
+                  padding: '2px 9px',
                   cursor: 'pointer',
                   fontSize: 11,
                   fontWeight: 700,
@@ -346,6 +354,7 @@ function FilterBar__({ $: props$ }: any) {
                 ✓
               </button>
               <button
+                type="button"
                 aria-label="Annulla aggiunta classe"
                 onClick={function () {
                   $.setAddingClasse(false);
@@ -355,8 +364,8 @@ function FilterBar__({ $: props$ }: any) {
                   background: 'var(--sb-btn-soft-bg)',
                   color: 'var(--sb-text-3)',
                   border: '1px solid var(--sb-line)',
-                  borderRadius: 7,
-                  padding: '2px 8px',
+                  borderRadius: 999,
+                  padding: '2px 9px',
                   cursor: 'pointer',
                   fontSize: 11,
                   minHeight: 24,
@@ -367,6 +376,7 @@ function FilterBar__({ $: props$ }: any) {
             </div>
           ) : (
             <button
+              type="button"
               aria-label="Aggiungi classe"
               onClick={function () {
                 $.setAddingClasse(true);
