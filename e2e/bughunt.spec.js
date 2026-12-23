@@ -168,7 +168,7 @@ test('Filtro classe 3AO applica lo stato; filtro "Solo prof" non crasha', async 
   // Reset filtro (× nell'header della FilterBar — scoping: in pagina ci sono
   // molti bottoni ×, uno per chip di rimozione classe) poi "Solo prof"
   const headerFiltro = page.getByText('🏫 CLASSE: 3AO').locator('..');
-  await headerFiltro.getByRole('button', { name: '×', exact: true }).click();
+  await headerFiltro.getByRole('button', { name: 'Mostra tutte le classi' }).click();
   await expect(page.getByText('🏫 FILTRA PER CLASSE').first()).toBeVisible({ timeout: 5000 });
   await page.getByRole('button', { name: 'Solo prof' }).click();
   await page.waitForTimeout(400);
