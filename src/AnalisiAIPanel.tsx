@@ -1,26 +1,119 @@
 // AnalisiAIPanel.tsx · vista dedicata all'Analisi AI della bacheca (caricata lazy)
 import { useState, useRef, useEffect } from 'react';
+import BadgeAi from './BadgeAi.tsx';
 
-function formatAnalisiTesto(res: any): string {
+function estraiPuntiChiave(obj: any): string[] {
+  if (!obj) return [];
+  if (Array.isArray(obj.punti_chiave)) return obj.punti_chiave;
+  if (Array.isArray(obj.puntiChiave)) return obj.puntiChiave;
+  return [];
+}
+
+function estraiSpunti(obj: any): string[] {
+  if (!obj) return [];
+  if (Array.isArray(obj.spunti_dibattito)) return obj.spunti_dibattito;
+  if (Array.isArray(obj.spunti)) return obj.spunti;
+  if (obj.spunti) return [String(obj.spunti)];
+  return [];
+}
+
+export function formatAnalisiTesto(res: any): string {
   if (!res || typeof res !== 'object') return '';
   var righe: string[] = [];
   if (res.riepilogo) {
     righe.push('RIEPILOGO\n' + res.riepilogo);
     if (res.dibattito) righe.push('DIBATTITO\n' + res.dibattito);
-    if (res.spunti) righe.push('SPUNTI DIDATTICI\n' + res.spunti);
-    if (res.puntiChiave && Array.isArray(res.puntiChiave) && res.puntiChiave.length) {
-      righe.push('PUNTI CHIAVE\n- ' + res.puntiChiave.join('\n- '));
-    }
+    var punti = estraiPuntiChiave(res);
+    if (punti.length) righe.push('PUNTI CHIAVE\n- ' + punti.join('\n- '));
+    var spunti = estraiSpunti(res);
+    if (spunti.length) righe.push('SPUNTI DIDATTICI\n- ' + spunti.join('\n- '));
     return righe.join('\n\n');
   }
-  Object.keys(res).forEach(function (k) {
-    var sec = res[k];
-    if (sec && typeof sec === 'object') {
+  Object.keys(res)
+    .sort()
+    .forEach(function (k) {
+      var sec = res[k];
+      if (!sec || typeof sec !== 'object') return;
       righe.push('=== ' + k + ' ===');
       if (sec.riepilogo) righe.push(String(sec.riepilogo));
       if (sec.dibattito) righe.push(String(sec.dibattito));
+      var puntiSec = estraiPuntiChiave(sec);
+      if (puntiSec.length) righe.push('Punti chiave:\n- ' + puntiSec.join('\n- '));
+      var spuntiSec = estraiSpunti(sec);
+      if (spuntiSec.length) righe.push('Spunti didattici:\n- ' + spuntiSec.join('\n- '));
+    });
+  return righe.join('\n\n');
+}
+
+export function formatAnalisiMarkdown(res: any, target?: string): string {
+  if (!res || typeof res !== 'object') return '';
+  var ambito =
+    !target || target === 'tutte'
+      ? 'Tutte le classi'
+      : target === 'suddivisa'
+        ? 'Suddivisa per classe'
+        : 'Classe ' + target;
+  var righe: string[] = ['# Analisi AI della bacheca', '_' + ambito + '_'];
+  if (res.riepilogo) {
+    righe.push('## Riepilogo\n\n' + String(res.riepilogo));
+    if (res.dibattito) righe.push('## Dibattito\n\n' + String(res.dibattito));
+    var punti = estraiPuntiChiave(res);
+    if (punti.length) {
+      righe.push(
+        '## Punti chiave\n\n' +
+          punti
+            .map(function (p, i) {
+              return i + 1 + '. ' + p;
+            })
+            .join('\n')
+      );
     }
-  });
+    var spunti = estraiSpunti(res);
+    if (spunti.length) {
+      righe.push(
+        '## Spunti didattici\n\n' +
+          spunti
+            .map(function (s) {
+              return '- ' + s;
+            })
+            .join('\n')
+      );
+    }
+  } else {
+    Object.keys(res)
+      .sort()
+      .forEach(function (k) {
+        var sec = res[k];
+        if (!sec || typeof sec !== 'object') return;
+        var parti: string[] = ['## Classe ' + k];
+        if (sec.riepilogo) parti.push(String(sec.riepilogo));
+        if (sec.dibattito) parti.push('**Dibattito:** ' + String(sec.dibattito));
+        var puntiSec = estraiPuntiChiave(sec);
+        if (puntiSec.length) {
+          parti.push(
+            '### Punti chiave\n\n' +
+              puntiSec
+                .map(function (p, i) {
+                  return i + 1 + '. ' + p;
+                })
+                .join('\n')
+          );
+        }
+        var spuntiSec = estraiSpunti(sec);
+        if (spuntiSec.length) {
+          parti.push(
+            '### Spunti didattici\n\n' +
+              spuntiSec
+                .map(function (s) {
+                  return '- ' + s;
+                })
+                .join('\n')
+          );
+        }
+        righe.push(parti.join('\n\n'));
+      });
+  }
+  righe.push('---\n_🤖 Supporto IA – revisionato dal docente_');
   return righe.join('\n\n');
 }
 
@@ -47,6 +140,24 @@ function AnalisiAIPanel({ $ }: any) {
     copiaTimerRef.current = setTimeout(function () {
       setCopiato(false);
     }, 2000);
+  }
+
+  function scaricaAnalisiMd() {
+    var md = formatAnalisiMarkdown($.aiResult, $.aiTarget);
+    if (!md) return;
+    var slug = String($.aiTarget || 'tutte')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'analisi-ai-' + (slug || 'bacheca') + '.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -127,23 +238,26 @@ function AnalisiAIPanel({ $ }: any) {
             {$.aiRunning ? '⏳ Analisi in corso…' : '🚀 Avvia analisi AI'}
           </button>
           {$.aiResult && !$.aiRunning && (
-            <button
-              type="button"
-              aria-label="Copia analisi AI"
-              onClick={copiaAnalisi}
-              style={{
-                padding: '9px 18px',
-                borderRadius: 999,
-                border: '1px solid var(--sb-btn-soft-border)',
-                background: 'var(--sb-btn-soft-bg)',
-                color: 'var(--sb-text-1)',
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              {copiato ? '✓ Copiato' : '📋 Copia analisi'}
-            </button>
+            <>
+              <button
+                type="button"
+                aria-label="Copia analisi AI"
+                onClick={copiaAnalisi}
+                className="btn btn-ghost btn-sm"
+                style={{ padding: '9px 18px', fontSize: 13 }}
+              >
+                {copiato ? '✓ Copiato' : '📋 Copia analisi'}
+              </button>
+              <button
+                type="button"
+                aria-label="Scarica report AI in Markdown"
+                onClick={scaricaAnalisiMd}
+                className="btn btn-ghost btn-sm"
+                style={{ padding: '9px 18px', fontSize: 13 }}
+              >
+                {'📄 Scarica .md'}
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -180,30 +294,14 @@ function AnalisiAIPanel({ $ }: any) {
                   boxShadow: 'var(--sb-card-shadow)',
                 }}
               >
-                <div
-                  style={{
-                    background: 'var(--sb-bubble)',
-                    border: '1px solid var(--sb-line)',
-                    borderRadius: 16,
-                    padding: '14px 16px',
-                    marginBottom: 12,
-                  }}
-                >
+                <div className="cd-section" style={{ marginBottom: 12 }}>
                   <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-primary-fg)', marginBottom: 6 }}>
                     📝 Riepilogo
                   </h3>
                   <p style={{ fontSize: 13.5, color: 'var(--sb-text-2)', lineHeight: 1.7, margin: 0 }}>{r.riepilogo}</p>
                 </div>
                 {r.dibattito && (
-                  <div
-                    style={{
-                      background: 'var(--sb-bubble)',
-                      border: '1px solid var(--sb-line)',
-                      borderRadius: 16,
-                      padding: '14px 16px',
-                      marginBottom: 12,
-                    }}
-                  >
+                  <div className="cd-section" style={{ marginBottom: 12 }}>
                     <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-success-fg)', marginBottom: 6 }}>
                       💬 Dibattito
                     </h3>
@@ -211,15 +309,7 @@ function AnalisiAIPanel({ $ }: any) {
                   </div>
                 )}
                 {r.punti_chiave && r.punti_chiave.length > 0 && (
-                  <div
-                    style={{
-                      background: 'var(--sb-bubble)',
-                      border: '1px solid var(--sb-line)',
-                      borderRadius: 14,
-                      padding: '14px 16px',
-                      marginBottom: 12,
-                    }}
-                  >
+                  <div className="cd-section" style={{ marginBottom: 12 }}>
                     <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-warn-fg)', marginBottom: 8 }}>
                       🔑 Punti chiave
                     </h3>
@@ -244,7 +334,7 @@ function AnalisiAIPanel({ $ }: any) {
                   </div>
                 )}
                 {r.spunti_dibattito && r.spunti_dibattito.length > 0 && (
-                  <div>
+                  <div className="cd-section">
                     <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--sb-pin-fg)', marginBottom: 8 }}>
                       💡 Spunti didattici
                     </h3>
@@ -268,21 +358,7 @@ function AnalisiAIPanel({ $ }: any) {
                     })}
                   </div>
                 )}
-                <div
-                  style={{
-                    marginTop: 16,
-                    paddingTop: 10,
-                    borderTop: '1px solid var(--sb-line)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                  }}
-                >
-                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>🤖</span>
-                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
-                    Analisi generata con IA – revisionata dal docente
-                  </span>
-                </div>
+                <BadgeAi />
               </div>
             );
           }
@@ -347,21 +423,7 @@ function AnalisiAIPanel({ $ }: any) {
                     })}
                   </div>
                 )}
-                <div
-                  style={{
-                    marginTop: 10,
-                    paddingTop: 8,
-                    borderTop: '1px solid var(--sb-line)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                  }}
-                >
-                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>🤖</span>
-                  <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
-                    Analisi generata con IA – revisionata dal docente
-                  </span>
-                </div>
+                <BadgeAi />
               </div>
             );
           });

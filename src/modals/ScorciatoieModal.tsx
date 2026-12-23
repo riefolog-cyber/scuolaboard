@@ -73,7 +73,8 @@ function ScorciatoieModal(props: any) {
         >
           💡 Suggerimento docente: con <kbd className="sb-kbd">Ctrl</kbd> <kbd className="sb-kbd">K</kbd> puoi creare
           subito una nuova card, cambiare vista (Bacheca, Analisi AI, Studenti), attivare la Modalità Aula o
-          cambiare tema.
+          cambiare tema. In barra trovi anche il Timer da Aula (⏱️) con vista LIM fullscreen, l&apos;ordinamento
+          rapido in Bacheca, il sorteggio in Studenti e l&apos;export CSV dei risultati quiz.
         </div>
       )}
 

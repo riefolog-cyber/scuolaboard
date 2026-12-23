@@ -4,6 +4,7 @@
 // sono nascosti alla stampa dalla regola @media print (classe .print-area).
 import { useEffect, useState, useRef } from 'react';
 import { etichettaClassi } from '../card-classi.ts';
+import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from '../utils/backup-anno.ts';
 
 function fmtData(d: any) {
   try {
@@ -86,6 +87,27 @@ function PrintModal(props: any) {
     copiaTimerRef.current = setTimeout(function () {
       setCopiato(false);
     }, 2000);
+  }
+
+  function annoSlug(): string {
+    return (
+      String(props.annoScolastico || 'bacheca')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'bacheca'
+    );
+  }
+
+  function esportaMarkdown() {
+    if (!cards.length) return;
+    var md = buildBackupMarkdown(cards, { anno: props.annoScolastico, ambito: filtri.join(', ') });
+    scaricaFileTesto(md, 'scuolaboard-' + annoSlug() + '.md', 'text/markdown;charset=utf-8');
+  }
+
+  function esportaBackupJson() {
+    if (!cards.length) return;
+    var json = buildBackupJson(cards, { anno: props.annoScolastico, ambito: filtri.join(', ') });
+    scaricaFileTesto(json, 'scuolaboard-backup-' + annoSlug() + '.json', 'application/json;charset=utf-8');
   }
 
   return (
@@ -293,6 +315,48 @@ function PrintModal(props: any) {
         >
           {copiato ? '✓ Copiato' : '📋 Copia testo'}
         </button>
+        <button
+          type="button"
+          aria-label="Esporta bacheca in Markdown"
+          disabled={cards.length === 0}
+          onClick={esportaMarkdown}
+          className="print-hide"
+          style={{
+            padding: '10px 18px',
+            background: 'var(--sb-btn-soft-bg)',
+            border: '1px solid var(--sb-btn-soft-border)',
+            borderRadius: 11,
+            cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
+            fontSize: 13,
+            fontWeight: 700,
+            color: 'var(--sb-text-1)',
+            opacity: cards.length === 0 ? 0.5 : 1,
+          }}
+        >
+          {'📄 Esporta .md'}
+        </button>
+        {props.isProf && !props.simulaSt && (
+          <button
+            type="button"
+            aria-label="Scarica backup bacheca in JSON"
+            disabled={cards.length === 0}
+            onClick={esportaBackupJson}
+            className="print-hide"
+            style={{
+              padding: '10px 18px',
+              background: 'var(--sb-btn-soft-bg)',
+              border: '1px solid var(--sb-btn-soft-border)',
+              borderRadius: 11,
+              cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
+              fontSize: 13,
+              fontWeight: 700,
+              color: 'var(--sb-text-1)',
+              opacity: cards.length === 0 ? 0.5 : 1,
+            }}
+          >
+            {'💾 Backup .json'}
+          </button>
+        )}
         <button
           onClick={function () {
             window.print();

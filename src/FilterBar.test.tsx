@@ -276,4 +276,23 @@ describe('FilterBar', () => {
     var dot = document.querySelector('span[style*="border-radius: 50%"]');
     expect(dot).toBeTruthy();
   });
+
+  it('accessibilità: toggle da tastiera (Enter/Space), aria-label reset e aria-pressed sulle chip', () => {
+    var toggle = vi.fn();
+    var view = render(
+      React.createElement(FilterBar, { $: make$({ setFiltroBarOpen: toggle, filterClasse: '2A' }) })
+    );
+    var headerToggle = screen.getByRole('button', { name: 'Filtra bacheca per classe' });
+    expect(headerToggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.keyDown(headerToggle, { key: 'Enter' });
+    fireEvent.keyDown(headerToggle, { key: ' ' });
+    expect(toggle).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Mostra tutte le classi' })).toBeTruthy();
+
+    view.rerender(
+      React.createElement(FilterBar, { $: make$({ filtroBarOpen: true, filterClasse: '2A' }) })
+    );
+    expect(screen.getByRole('button', { name: '2A' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: '1A' }).getAttribute('aria-pressed')).toBe('false');
+  });
 });

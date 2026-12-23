@@ -1,4 +1,5 @@
 // Header.tsx · ScuolaBoard
+import AulaTimer from './AulaTimer.tsx';
 import { urlImmagineSicura } from './utils/format.ts';
 var SB = window.SB || {};
 
@@ -568,6 +569,8 @@ function Header__({ $ }: any) {
           {prossimoTema === 'scuro' ? '🌙' : '☀️'}
         </button>
 
+        {$.isProf && !$.simulaSt && <AulaTimer />}
+
         {$.isProf && !$.simulaSt && (
           <button
             type="button"
@@ -606,7 +609,7 @@ function Header__({ $ }: any) {
           }}
           style={{ background: 'transparent', border: 'none', color: 'var(--sb-text-2)' }}
         >
-          ◆
+          📱
         </button>
       </div>
 

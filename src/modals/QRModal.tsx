@@ -36,7 +36,7 @@ function QRModal(props: any) {
       maxWidth={380}
       style={{ padding: 28, textAlign: 'center' }}
     >
-      <div style={{ fontSize: 40, marginBottom: 12 }}>◆</div>
+      <div style={{ fontSize: 40, marginBottom: 12 }}>📱</div>
       <h3 id="qr-modal-title" className="sb-modal-title" style={{ margin: '0 0 4px' }}>
         QR Code Bacheca
       </h3>

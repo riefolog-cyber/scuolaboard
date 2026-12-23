@@ -9,6 +9,7 @@ import LoginScreen from './LoginScreen.tsx';
 import Header from './Header.tsx';
 import AIOverlay from './AIOverlay.tsx';
 import FilterBar from './FilterBar.tsx';
+import { plurale } from './utils/format.ts';
 var LazyProposalsPanel = lazy(function () {
   return import('./ProposalsPanel.tsx');
 });
@@ -17,6 +18,7 @@ import FAB from './FAB.tsx';
 import Toasts from './Toasts.tsx';
 import ScrollToTop from './ScrollToTop.tsx';
 import { etichettaSospesi } from './avvisi-classe.ts';
+import { ordinaBacheca, type OrdineBacheca } from './utils/ordina-bacheca.ts';
 import FocusTrap from './modals/focusTrap.tsx';
 import Modals from './Modals.tsx';
 
@@ -88,6 +90,14 @@ function AppLayout(props: any) {
       return 'griglia';
     }
   });
+  var [bachecaOrdine, setBachecaOrdine] = useState<OrdineBacheca>(function () {
+    try {
+      var v = typeof window !== 'undefined' ? window.localStorage.getItem('sb_bacheca_ordine') : null;
+      return v === 'recenti' || v === 'commenti' || v === 'scadenza' ? v : 'priorita';
+    } catch (e) {
+      return 'priorita';
+    }
+  });
   var [bachecaRaggruppa, setBachecaRaggruppa] = useState(function () {
     try {
       return typeof window !== 'undefined' && window.localStorage.getItem('sb_bacheca_raggruppa') === '1';
@@ -147,6 +157,14 @@ function AppLayout(props: any) {
       } catch (e) {}
     },
     [bachecaVista]
+  );
+  useEffect(
+    function () {
+      try {
+        if (typeof window !== 'undefined') window.localStorage.setItem('sb_bacheca_ordine', bachecaOrdine);
+      } catch (e) {}
+    },
+    [bachecaOrdine]
   );
   useEffect(
     function () {
@@ -346,6 +364,13 @@ function AppLayout(props: any) {
     [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.isProf, sospesiSet]
   );
 
+  var sortedFiltered = useMemo(
+    function () {
+      return ordinaBacheca(quickFiltered, bachecaOrdine);
+    },
+    [quickFiltered, bachecaOrdine]
+  );
+
   var quickFilterActive = qfTipo !== 'tutti' || qfStato !== 'tutti' || qfExtra !== 'tutti';
   var $ = Object.assign({}, $base, {
     bachecaVista: bachecaVista,
@@ -353,7 +378,7 @@ function AppLayout(props: any) {
     bachecaRaggruppa: bachecaRaggruppa,
     setBachecaRaggruppa: setBachecaRaggruppa,
     bachecaOverview: overview,
-    visibleSorted: quickFiltered,
+    visibleSorted: sortedFiltered,
     visibleSortedAll: $base.visibleSorted,
     quickFilterActive: quickFilterActive,
     showScorciatoie: showScorciatoie,
@@ -451,7 +476,7 @@ function AppLayout(props: any) {
                     </span>
                     <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
                     <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                      {$.totC + ' commenti'}
+                      {plurale($.totC || 0, 'commento', 'commenti')}
                     </span>
 
                     {$.isProf && !$.simulaSt && $.proposte.length > 0 && (
@@ -512,6 +537,9 @@ function AppLayout(props: any) {
                       </span>
                     )}
 
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
                     <button
                       type="button"
                       className="guida-badge"
@@ -523,14 +551,15 @@ function AppLayout(props: any) {
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 5,
+                        gap: 6,
                         background: 'var(--sb-guida-grad)',
                         border: '1px solid var(--sb-guida-border)',
                         borderRadius: 999,
-                        padding: '2px 8px',
+                        padding: '5px 12px',
+                        minHeight: 28,
                         cursor: 'pointer',
-                        fontSize: 11,
-                        fontWeight: 600,
+                        fontSize: 12,
+                        fontWeight: 800,
                         color: 'var(--sb-guida-fg)',
                         fontFamily: 'inherit',
                         lineHeight: 1.2,
@@ -551,14 +580,15 @@ function AppLayout(props: any) {
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 5,
+                        gap: 6,
                         background: 'var(--sb-privacy-grad)',
                         border: '1px solid var(--sb-privacy-border)',
                         borderRadius: 999,
-                        padding: '2px 8px',
+                        padding: '5px 12px',
+                        minHeight: 28,
                         cursor: 'pointer',
-                        fontSize: 11,
-                        fontWeight: 600,
+                        fontSize: 12,
+                        fontWeight: 800,
                         color: 'var(--sb-privacy-fg)',
                         fontFamily: 'inherit',
                         lineHeight: 1.2,
@@ -764,7 +794,59 @@ function AppLayout(props: any) {
                     </button>
                   )}
 
-                  <div style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+                  {counts.nuove > 0 && typeof $.markSeen === 'function' && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      aria-label="Segna tutte le card visibili come lette"
+                      title="Segna tutte le card visibili come lette"
+                      style={{ padding: '3px 10px', minHeight: 28, borderRadius: 999 }}
+                      onClick={function () {
+                        var seen = $.seenRef && $.seenRef.current;
+                        var n = 0;
+                        quickFiltered.forEach(function (c: any) {
+                          if (!seen || !seen.has(String(c.id))) {
+                            $.markSeen(c.id);
+                            n++;
+                          }
+                        });
+                        if (n > 0 && $.showToast) {
+                          $.showToast(n === 1 ? '1 card segnata come letta' : n + ' card segnate come lette', 'ok');
+                        }
+                      }}
+                    >
+                      ✓ Segna lette
+                    </button>
+                  )}
+
+                  <div style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <select
+                      aria-label="Ordina bacheca"
+                      value={bachecaOrdine}
+                      onChange={function (e: any) {
+                        var v = e.target.value;
+                        if (v === 'priorita' || v === 'recenti' || v === 'commenti' || v === 'scadenza') {
+                          setBachecaOrdine(v);
+                        }
+                      }}
+                      style={{
+                        height: 28,
+                        padding: '0 10px',
+                        borderRadius: 999,
+                        border: '1px solid var(--sb-line)',
+                        background: 'var(--sb-btn-soft-bg)',
+                        color: 'var(--sb-text-2)',
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <option value="priorita">↕ Priorità</option>
+                      <option value="recenti">🕒 Più recenti</option>
+                      <option value="commenti">💬 Più discussi</option>
+                      <option value="scadenza">⏰ Scadenza vicina</option>
+                    </select>
+
                     {/* Switcher vista (Griglia / Elenco / Timeline) */}
                     <div className="view-toggle" role="group" aria-label="Vista bacheca">
                       <button

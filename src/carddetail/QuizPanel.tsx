@@ -1,8 +1,61 @@
 // QuizPanel.tsx · ScuolaBoard · pannello estratto da CardDetail
 import { Fragment } from 'react';
 import BadgeAi from '../BadgeAi.tsx';
+import { sanitizeCsvCell } from '../utils/format.ts';
 // Unico criterio di "risposta giusta" per punteggio, pannello prof e pannello studente.
 import { rispostaGiusta, testoRisposta, quizTotale } from '../quiz-corretta.ts';
+
+// Genera il contenuto CSV sicuro (anti Formula Injection) dei risultati quiz ordinati per %.
+export function buildQuizRisultatiCsv(risProf: any[]): string {
+  var rows: any[][] = [['Studente', 'Punteggio', 'Totale', 'Percentuale', 'Valutato AI', 'Data']];
+  var ordinati = (risProf || []).slice().sort(function (a: any, b: any) {
+    return ((b.punteggio || {}).pct || 0) - ((a.punteggio || {}).pct || 0);
+  });
+  ordinati.forEach(function (r: any) {
+    var pt = r.punteggio || {};
+    rows.push([
+      r.studente || '',
+      pt.score != null ? pt.score : 0,
+      pt.totale != null ? pt.totale : 0,
+      (pt.pct || 0) + '%',
+      r.aiValutato ? 'Sì' : 'No',
+      r.data || '',
+    ]);
+  });
+  return rows
+    .map(function (r) {
+      return r.map(sanitizeCsvCell).join(';');
+    })
+    .join('\r\n');
+}
+
+// Calcola la percentuale di risposte corrette per ogni domanda chiusa (multipla / vero-falso).
+export function calcolaAccuratezzaDomande(
+  domande: any[],
+  risposte: any[]
+): Array<{ indice: number; testo: string; corrette: number; totale: number; pct: number }> {
+  var out: Array<{ indice: number; testo: string; corrette: number; totale: number; pct: number }> = [];
+  (domande || []).forEach(function (d: any, di: number) {
+    if (!d || d.tipo === 'aperta') return;
+    var corrette = 0;
+    var totale = 0;
+    (risposte || []).forEach(function (r: any) {
+      if (!r || !r.risposte) return;
+      var risp = r.risposte[di];
+      if (risp === undefined || risp === null || risp === '') return;
+      totale++;
+      if (rispostaGiusta(d, risp)) corrette++;
+    });
+    out.push({
+      indice: di,
+      testo: String(d.testo || ''),
+      corrette: corrette,
+      totale: totale,
+      pct: totale > 0 ? Math.round((corrette / totale) * 100) : 0,
+    });
+  });
+  return out;
+}
 
 // Un quiz contiene domande generate dall'IA se ALMENO una ce n'è. Basta il badge a
 // livello di quiz: segnalare ogni singola domanda renderebbe il pannello illeggibile,
@@ -72,6 +125,7 @@ function QuizPanel({ $, c }: any) {
               var pendingCount = risProf.filter(function (r: any) {
                 return !r.aiValutato;
               }).length;
+              var accuratezza = risProf.length > 0 ? calcolaAccuratezzaDomande(domProf, risProf) : [];
               return (
                 <div>
                   <div
@@ -101,6 +155,49 @@ function QuizPanel({ $, c }: any) {
                       >
                         🗑️ Reset
                       </button>
+                      {risProf.length > 0 && (
+                        <button
+                          type="button"
+                          aria-label="Esporta risultati quiz in CSV"
+                          title="Esporta risultati quiz in CSV"
+                          onClick={function (e: any) {
+                            e.stopPropagation();
+                            try {
+                              var csv = buildQuizRisultatiCsv(risProf);
+                              var slug = String(c.titolo || c.id || 'quiz')
+                                .toLowerCase()
+                                .replace(/[^a-z0-9]+/g, '_')
+                                .replace(/^_|_$/g, '')
+                                .slice(0, 40);
+                              var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                              var url = URL.createObjectURL(blob);
+                              var a = document.createElement('a');
+                              a.href = url;
+                              a.download = 'risultati_quiz_' + (slug || 'quiz') + '.csv';
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              setTimeout(function () {
+                                URL.revokeObjectURL(url);
+                              }, 1000);
+                            } catch (err) {
+                              if ($.showToast) $.showToast('Esportazione CSV non riuscita in questo browser', 'err');
+                            }
+                          }}
+                          style={{
+                            background: 'var(--sb-info-soft-bg)',
+                            border: '1px solid var(--sb-info-soft-border)',
+                            borderRadius: 999,
+                            padding: '4px 11px',
+                            cursor: 'pointer',
+                            fontSize: 11,
+                            color: 'var(--sb-info-fg)',
+                            fontWeight: 700,
+                          }}
+                        >
+                          📥 CSV
+                        </button>
+                      )}
                     </div>
                     {haAperte && (
                       <button
@@ -155,6 +252,88 @@ function QuizPanel({ $, c }: any) {
                       style={{ fontSize: 11, color: 'var(--sb-text-3)', textAlign: 'center', padding: '6px 0' }}
                     >
                       Nessuno ha ancora risposto
+                    </div>
+                  )}
+                  {accuratezza.length > 0 && (
+                    <div
+                      style={{
+                        borderRadius: 14,
+                        background: 'var(--sb-surface)',
+                        border: '1px solid var(--sb-line)',
+                        padding: '11px 13px',
+                        marginBottom: 10,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 800,
+                          color: 'var(--sb-text-3)',
+                          letterSpacing: 0.9,
+                          marginBottom: 8,
+                        }}
+                      >
+                        📈 ANDAMENTO PER DOMANDA
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {accuratezza.map(function (item) {
+                          var barCol =
+                            item.pct >= 75
+                              ? 'var(--c-success, #4ade80)'
+                              : item.pct >= 50
+                                ? 'var(--c-warn, #fbbf24)'
+                                : 'var(--c-danger, #f87171)';
+                          return (
+                            <div key={item.indice} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <span
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 800,
+                                  color: 'var(--sb-text-2)',
+                                  width: 28,
+                                  flexShrink: 0,
+                                  fontVariantNumeric: 'tabular-nums',
+                                }}
+                              >
+                                {'D' + (item.indice + 1)}
+                              </span>
+                              <div
+                                style={{
+                                  flex: 1,
+                                  height: 7,
+                                  borderRadius: 999,
+                                  background: 'var(--sb-track-bg)',
+                                  overflow: 'hidden',
+                                }}
+                                title={item.testo}
+                              >
+                                <div
+                                  style={{
+                                    height: '100%',
+                                    width: item.pct + '%',
+                                    borderRadius: 999,
+                                    background: barCol,
+                                    transition: 'width .3s ease',
+                                  }}
+                                />
+                              </div>
+                              <span
+                                style={{
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  color: 'var(--sb-text-2)',
+                                  width: 66,
+                                  textAlign: 'right',
+                                  flexShrink: 0,
+                                  fontVariantNumeric: 'tabular-nums',
+                                }}
+                              >
+                                {item.pct + '% (' + item.corrette + '/' + item.totale + ')'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                   {risProf

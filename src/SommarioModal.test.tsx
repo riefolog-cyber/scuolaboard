@@ -35,7 +35,7 @@ describe('SommarioModal', () => {
     render(React.createElement(SommarioModal, { $: mk$() }));
     expect(screen.getByText(/Riassunto discussione/)).toBeTruthy();
     expect(screen.getByText(/Lezione su X/)).toBeTruthy();
-    expect(screen.getByText(/1 commenti/)).toBeTruthy();
+    expect(screen.getByText(/1 commento\b/)).toBeTruthy();
   });
 
   it('mostra il risultato del riassunto quando presente', () => {

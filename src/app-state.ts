@@ -162,7 +162,11 @@
     },
     aiCache: {
       get: function () {
-        return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(CFG.LS_KEYS.aiCache) : null;
+        try {
+          return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(CFG.LS_KEYS.aiCache) : null;
+        } catch (e) {
+          return null;
+        }
       },
       set: function (v: string) {
         try {

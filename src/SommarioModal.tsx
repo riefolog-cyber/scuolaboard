@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import BadgeAi from './BadgeAi.tsx';
 import ModalShell from './modals/ModalShell.tsx';
+import { plurale } from './utils/format.ts';
 
 function SommarioModal__({ $ }: any) {
   var [expanded, setExpanded] = useState(false);
@@ -52,7 +53,7 @@ function SommarioModal__({ $ }: any) {
             📝 Riassunto discussione
           </h3>
           <p style={{ margin: 0, color: 'var(--sb-text-3)', fontSize: 11.5 }}>
-            {'"' + card.titolo + '" · ' + (card.commenti || []).length + ' commenti'}
+            {'"' + card.titolo + '" · ' + plurale((card.commenti || []).length, 'commento', 'commenti')}
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>

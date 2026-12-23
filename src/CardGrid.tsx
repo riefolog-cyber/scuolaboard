@@ -8,6 +8,7 @@ import { totaleVoti } from './sondaggi.ts';
 import { statoScadenza, labelScadenza, coloreScadenza } from './urgenza.ts';
 import { scrollInVista } from './utils/scroll.ts';
 import { testoSecondario } from './grafica-testi.ts';
+import { plurale } from './utils/format.ts';
 
 // Griglia ROW-MAJOR (riga per riga, da sinistra a destra).
 export const GRID_STYLE = {
@@ -50,7 +51,7 @@ var ListRow = memo(
   if ($.timeAgo) metaParts.push($.timeAgo(c.data));
   var destinazione = etichettaClassi(c);
   if (destinazione !== 'Tutte le classi') metaParts.push(destinazione);
-  if (nCommenti) metaParts.push(nCommenti + ' commenti');
+  if (nCommenti) metaParts.push(plurale(nCommenti, 'commento', 'commenti'));
   if (c.tipo === 'sondaggio') metaParts.push(totV + ' voti');
   if ((c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length)) && c.quizDomande)
     metaParts.push(c.quizDomande.length + ' domande');

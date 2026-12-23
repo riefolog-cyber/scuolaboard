@@ -155,4 +155,26 @@ describe('PrintModal', () => {
     expect(copied).toContain('2. Quiz su Roma [QUIZ · 3A]');
     expect(screen.getByText('✓ Copiato')).toBeInTheDocument();
   });
+
+  it('mostra esportazione Markdown e backup JSON solo al docente (non allo studente)', () => {
+    const view = renderModal({ isProf: true, simulaSt: false });
+    expect(screen.getByRole('button', { name: 'Esporta bacheca in Markdown' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scarica backup bacheca in JSON' })).toBeInTheDocument();
+
+    view.rerender(
+      React.createElement(PrintModal, {
+        showStampa: true,
+        setShowStampa: vi.fn(),
+        visibleSorted: mkCards(),
+        cards: [],
+        annoScolastico: '2026/2027',
+        filterClasse: '3A',
+        isProf: false,
+        simulaSt: false,
+        tipoIcon: () => '📌',
+      })
+    );
+    expect(screen.getByRole('button', { name: 'Esporta bacheca in Markdown' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Scarica backup bacheca in JSON' })).toBeNull();
+  });
 });

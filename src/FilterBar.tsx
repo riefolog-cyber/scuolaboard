@@ -25,6 +25,10 @@ function FilterBar__({ $: props$ }: any) {
         }}
       >
         <div
+          role="button"
+          tabIndex={0}
+          aria-expanded={!!$.filtroBarOpen}
+          aria-label="Filtra bacheca per classe"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -40,6 +44,14 @@ function FilterBar__({ $: props$ }: any) {
             $.setFiltroBarOpen(function (v: any) {
               return !v;
             });
+          }}
+          onKeyDown={function (e: any) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              $.setFiltroBarOpen(function (v: any) {
+                return !v;
+              });
+            }
           }}
         >
           <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.6 }}>
@@ -67,7 +79,7 @@ function FilterBar__({ $: props$ }: any) {
                 e.stopPropagation();
                 $.setFilterClasse('tutte');
               }}
-              aria-label="×"
+              aria-label="Mostra tutte le classi"
               title="Mostra tutte"
               style={{
                 background: 'none',
@@ -121,6 +133,7 @@ function FilterBar__({ $: props$ }: any) {
               >
                 <button
                   type="button"
+                  aria-pressed={sel}
                   onClick={function () {
                     $.setFilterClasse(cl);
                   }}

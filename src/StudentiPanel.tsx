@@ -1,10 +1,13 @@
 // StudentiPanel.tsx  ·  pannello "Gestione Studenti" (assegnazione classi, ricerca live, KPI, export CSV).
 import { useMemo, useState } from 'react';
 import { compareStudenti, sanitizeCsvCell } from './utils/format.ts';
+import { chiaveStudente, estraiStudenteCasuale } from './utils/sorteggio.ts';
 
 function StudentiPanel(props: any) {
   var $ = props.$;
   var [filtro, setFiltro] = useState('');
+  var [estratto, setEstratto] = useState<any>(null);
+  var [giaEstratti, setGiaEstratti] = useState<string[]>([]);
   var studenti = $.studenti || [];
 
   var stats = useMemo(
@@ -47,6 +50,29 @@ function StudentiPanel(props: any) {
         });
     },
     [studenti, filtro]
+  );
+
+  var candidatiFiltrati = useMemo(
+    function () {
+      var list: any[] = [];
+      gruppi.forEach(function (g) {
+        g.lista.forEach(function (s: any) {
+          list.push(s);
+        });
+      });
+      return list;
+    },
+    [gruppi]
+  );
+
+  var estrattiVisibiliCount = useMemo(
+    function () {
+      var usati = new Set(giaEstratti);
+      return candidatiFiltrati.filter(function (s) {
+        return usati.has(chiaveStudente(s));
+      }).length;
+    },
+    [candidatiFiltrati, giaEstratti]
   );
 
   return (
@@ -219,7 +245,7 @@ function StudentiPanel(props: any) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                marginBottom: 14,
+                marginBottom: 12,
                 background: 'var(--sb-surface)',
                 border: '1px solid var(--sb-line)',
                 borderRadius: 14,
@@ -271,6 +297,92 @@ function StudentiPanel(props: any) {
                 </button>
               )}
             </div>
+
+            {candidatiFiltrati.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  flexWrap: 'wrap',
+                  marginBottom: 14,
+                  background: 'var(--sb-surface)',
+                  border: '1px solid var(--sb-primary-soft-border)',
+                  borderRadius: 16,
+                  padding: '10px 14px',
+                  boxShadow: 'var(--sb-card-shadow)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--sb-primary-fg)', letterSpacing: 0.6 }}>
+                    🎲 SORTEGGIO
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: 'var(--sb-text-3)',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {'Estratti ' + estrattiVisibiliCount + '/' + candidatiFiltrati.length}
+                  </span>
+                  {estratto && (
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '3px 12px',
+                        borderRadius: 999,
+                        background: 'var(--sb-primary-soft-bg)',
+                        border: '1px solid var(--sb-primary-soft-border)',
+                        color: 'var(--sb-primary-fg)',
+                        fontSize: 13,
+                        fontWeight: 800,
+                      }}
+                    >
+                      {'✨ ' + (estratto.nome || '') + (estratto.cognome ? ' ' + estratto.cognome : '')}
+                      {estratto.classe ? (
+                        <span style={{ fontSize: 11, opacity: 0.85 }}>{'· ' + estratto.classe}</span>
+                      ) : null}
+                    </span>
+                  )}
+                </div>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  {giaEstratti.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      aria-label="Reset giro sorteggio"
+                      onClick={function () {
+                        setGiaEstratti([]);
+                        setEstratto(null);
+                      }}
+                      style={{ minHeight: 30, padding: '4px 12px' }}
+                    >
+                      ↺ Reset giro
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    aria-label="Estrai studente a sorte"
+                    onClick={function () {
+                      var res = estraiStudenteCasuale(candidatiFiltrati, giaEstratti);
+                      setEstratto(res.studente);
+                      setGiaEstratti(res.nuoviEstratti);
+                    }}
+                    style={{ minHeight: 30, padding: '4px 14px' }}
+                  >
+                    🎲 Estrai
+                  </button>
+                </div>
+              </div>
+            )}
 
             {gruppi.length === 0 ? (
               <div
@@ -343,6 +455,9 @@ function StudentiPanel(props: any) {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {lista.map(function (s: any, idx: any) {
+                        var kStud = chiaveStudente(s);
+                        var isEstrattoCorrente = !!estratto && chiaveStudente(estratto) === kStud;
+                        var isGiaEstratto = !isEstrattoCorrente && giaEstratti.indexOf(kStud) >= 0;
                         return (
                           <div
                             key={s.uid}
@@ -352,8 +467,12 @@ function StudentiPanel(props: any) {
                               gap: 12,
                               padding: '8px 10px',
                               borderRadius: 12,
-                              background: 'var(--sb-bubble)',
-                              border: '1px solid var(--sb-line)',
+                              background: isEstrattoCorrente ? 'var(--sb-primary-soft-bg)' : 'var(--sb-bubble)',
+                              border:
+                                '1px solid ' +
+                                (isEstrattoCorrente ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
+                              opacity: isGiaEstratto ? 0.72 : 1,
+                              transition: 'background .18s ease, border-color .18s ease, opacity .18s ease',
                             }}
                           >
                             <div

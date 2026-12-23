@@ -173,6 +173,11 @@ export function escapeForPrompt(text: unknown) {
 
 // Sanifica una cella CSV contro la Formula Injection (Excel/LibreOffice, OWASP).
 // Prepone un apice singolo ai valori che iniziano (anche dopo spazi) con = + - @ \t \r.
+// Concordanza numero/sostantivo per i contatori in UI («1 commento», «3 commenti»).
+export function plurale(n: number, singolare: string, plur: string): string {
+  return n + ' ' + (n === 1 ? singolare : plur);
+}
+
 export function sanitizeCsvCell(value: any): string {
   var s = value == null ? '' : String(value);
   if (/^[\s]*[=+\-@\t\r]/.test(s)) s = "'" + s;

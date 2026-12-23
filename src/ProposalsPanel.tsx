@@ -35,7 +35,7 @@ function ProposalsPanel__({ $ }: any) {
   return (
     <>
       {myPending.length > 0 && (
-          <div style={wrapStyle}>
+          <div style={wrapStyle} role="region" aria-label="Le tue proposte in attesa">
             <div style={panelStyle('var(--sb-primary-soft-bg)', 'var(--sb-primary-soft-border)')}>
               <div
                 style={{
@@ -90,7 +90,7 @@ function ProposalsPanel__({ $ }: any) {
         )}
 
       {myRejected.length > 0 && (
-          <div style={wrapStyle}>
+          <div style={wrapStyle} role="region" aria-label="Proposte rifiutate">
             <div style={panelStyle('var(--sb-danger-soft-bg)', 'var(--sb-danger-soft-border)')}>
               <div
                 style={{

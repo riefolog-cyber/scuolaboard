@@ -1,6 +1,14 @@
 // csv-cell.test.ts — test sicurezza CSV Formula Injection per sanitizeCsvCell
 import { describe, it, expect } from 'vitest';
-import { sanitizeCsvCell } from './format.ts';
+import { sanitizeCsvCell, plurale } from './format.ts';
+
+describe('plurale', () => {
+  it('concorda il sostantivo con il numero', () => {
+    expect(plurale(0, 'commento', 'commenti')).toBe('0 commenti');
+    expect(plurale(1, 'commento', 'commenti')).toBe('1 commento');
+    expect(plurale(49, 'commento', 'commenti')).toBe('49 commenti');
+  });
+});
 
 describe('sanitizeCsvCell', () => {
   it('mantiene testo normale racchiuso tra virgolette', () => {

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import React from 'react';
-import AnalisiAIPanel from './AnalisiAIPanel.tsx';
+import AnalisiAIPanel, { formatAnalisiTesto, formatAnalisiMarkdown } from './AnalisiAIPanel.tsx';
 
 function mk$(overrides: any = {}) {
   return Object.assign(
@@ -55,5 +55,59 @@ describe('AnalisiAIPanel', () => {
     expect(copied).toContain('RIEPILOGO\nBuona partecipazione della classe.');
     expect(copied).toContain('DIBATTITO\nDiscussione focalizzata sui temi chiave.');
     expect(screen.getByText('✓ Copiato')).toBeInTheDocument();
+  });
+
+  it('formatAnalisiTesto include punti_chiave e spunti_dibattito nel formato singolo e suddiviso', () => {
+    var testoSingolo = formatAnalisiTesto({
+      riepilogo: 'Sintesi',
+      punti_chiave: ['Punto A', 'Punto B'],
+      spunti_dibattito: ['Domanda 1'],
+    });
+    expect(testoSingolo).toContain('PUNTI CHIAVE\n- Punto A\n- Punto B');
+    expect(testoSingolo).toContain('SPUNTI DIDATTICI\n- Domanda 1');
+
+    var testoSuddiviso = formatAnalisiTesto({
+      '3A': {
+        riepilogo: 'Ottimo lavoro',
+        punti_chiave: ['Chiave 3A'],
+        spunti_dibattito: ['Spunto 3A'],
+      },
+    });
+    expect(testoSuddiviso).toContain('=== 3A ===');
+    expect(testoSuddiviso).toContain('Punti chiave:\n- Chiave 3A');
+    expect(testoSuddiviso).toContain('Spunti didattici:\n- Spunto 3A');
+  });
+
+  it('formatAnalisiMarkdown genera intestazioni Markdown e badge di trasparenza AI', () => {
+    var md = formatAnalisiMarkdown(
+      {
+        riepilogo: 'Ottima partecipazione',
+        dibattito: 'Vivace',
+        punti_chiave: ['Idea 1'],
+        spunti_dibattito: ['Approfondire tema X'],
+      },
+      '3A'
+    );
+    expect(md).toContain('# Analisi AI della bacheca');
+    expect(md).toContain('_Classe 3A_');
+    expect(md).toContain('## Riepilogo');
+    expect(md).toContain('1. Idea 1');
+    expect(md).toContain('- Approfondire tema X');
+    expect(md).toContain('Supporto IA – revisionato dal docente');
+  });
+
+  it('mostra BadgeAi ufficiale e il pulsante di esportazione Markdown quando c è un risultato', () => {
+    render(
+      React.createElement(AnalisiAIPanel, {
+        $: mk$({
+          aiResult: {
+            riepilogo: 'Sintesi completa',
+            punti_chiave: ['Punto 1'],
+          },
+        }),
+      })
+    );
+    expect(screen.getByText(/Supporto IA – revisionato dal docente/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scarica report AI in Markdown' })).toBeInTheDocument();
   });
 });

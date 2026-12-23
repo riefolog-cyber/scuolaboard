@@ -1,0 +1,117 @@
+// backup-anno.test.ts — Test export Markdown e backup JSON GDPR-safe della bacheca
+import { describe, it, expect } from 'vitest';
+import { buildBackupMarkdown, buildBackupJson } from './backup-anno.ts';
+
+describe('buildBackupMarkdown', () => {
+  it('gestisce array vuoto senza errori', () => {
+    var md = buildBackupMarkdown([], { anno: '2026/2027', ambito: 'tutte le classi' });
+    expect(md).toContain('# ScuolaBoard — Bacheca');
+    expect(md).toContain('Anno 2026/2027 · tutte le classi · 0 card');
+  });
+
+  it('include titolo, tipo, classi, testo, link sicuri, quiz e opzioni sondaggio', () => {
+    var md = buildBackupMarkdown(
+      [
+        {
+          id: 'c1',
+          titolo: 'Ripasso Equazioni',
+          tipo: 'quiz',
+          classi: ['3A'],
+          testo: 'Svolgete le domande entro venerdì.',
+          scadenza: '2026-12-30',
+          pinned: true,
+          links: [
+            { label: 'Dispensa', url: 'https://example.org/dispensa.pdf' },
+            { label: 'Malevolo', url: 'javascript:alert(1)' },
+          ],
+          quizDomande: [{ tipo: 'verofalso', testo: 'x = 2 risolve x + 1 = 3', corretta: 0 }],
+          commenti: [{ testo: 'Ottimo' }],
+        },
+        {
+          id: 'c2',
+          titolo: 'Orario laboratorio',
+          tipo: 'sondaggio',
+          classi: ['3A'],
+          opzioni: ['Lunedì', 'Mercoledì'],
+        },
+      ],
+      { anno: '2026/2027', ambito: 'classe 3A' }
+    );
+
+    expect(md).toContain('## 1. Ripasso Equazioni');
+    expect(md).toContain('**Tipo:** quiz');
+    expect(md).toContain('**Classi:** 3A');
+    expect(md).toContain('**Scadenza:** 2026-12-30');
+    expect(md).toContain('**Fissata**');
+    expect(md).toContain('**Commenti:** 1');
+    expect(md).toContain('Svolgete le domande entro venerdì.');
+    expect(md).toContain('[Dispensa](https://example.org/dispensa.pdf)');
+    expect(md).not.toContain('javascript:');
+    expect(md).toContain('### Domande quiz');
+    expect(md).toContain('1. x = 2 risolve x + 1 = 3');
+    expect(md).toContain('### Opzioni sondaggio');
+    expect(md).toContain('- Lunedì');
+    expect(md).toContain('- Mercoledì');
+  });
+});
+
+describe('buildBackupJson', () => {
+  it('genera JSON schemaVersion 1 escludendo dati personali e blob base64', () => {
+    var raw = buildBackupJson(
+      [
+        {
+          id: 'c1',
+          titolo: 'Verifica Storia',
+          tipo: 'quiz',
+          testo: 'Testo verifica',
+          classi: ['4B'],
+          classiEscluse: ['4A'],
+          scadenza: '2026-12-31',
+          pinned: false,
+          links: [
+            { label: 'Fonte', url: 'https://example.org/storia' },
+            { label: 'Unsafe', url: 'javascript:evil()' },
+          ],
+          opzioni: [],
+          quizDomande: [
+            { tipo: 'multipla', testo: 'Anno?', opzioni: ['1915', '1918'], corretta: 0, ai: true, extra: 'ignora' },
+          ],
+          commenti: [{ autore: 'Mario Rossi', testo: 'Dato personale' }],
+          voti: { uid1: 0 },
+          avvisiMancanti: [{ uid: 'uid2', nome: 'Giulia Verdi' }],
+          copertina: 'data:image/png;base64,AAAA',
+          copertinaThumb: 'data:image/png;base64,BBBB',
+          immagini: ['data:image/png;base64,CCCC'],
+          allegati: [{ id: 'a1', name: 'file.pdf' }],
+        },
+      ],
+      { anno: '2026/2027', ambito: 'tutte le classi' }
+    );
+
+    var parsed = JSON.parse(raw);
+    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.anno).toBe('2026/2027');
+    expect(parsed.totaleCard).toBe(1);
+
+    var card = parsed.cards[0];
+    expect(card.titolo).toBe('Verifica Storia');
+    expect(card.nCommenti).toBe(1);
+    expect(card.links).toEqual([{ label: 'Fonte', url: 'https://example.org/storia' }]);
+    expect(card.quizDomande[0]).toEqual({
+      tipo: 'multipla',
+      testo: 'Anno?',
+      opzioni: ['1915', '1918'],
+      corretta: 0,
+      ai: true,
+    });
+
+    // Campi sensibili/pesanti mai inclusi nel backup
+    expect(card.commenti).toBeUndefined();
+    expect(card.voti).toBeUndefined();
+    expect(card.avvisiMancanti).toBeUndefined();
+    expect(card.copertina).toBeUndefined();
+    expect(card.copertinaThumb).toBeUndefined();
+    expect(card.immagini).toBeUndefined();
+    expect(card.allegati).toBeUndefined();
+  });
+});
