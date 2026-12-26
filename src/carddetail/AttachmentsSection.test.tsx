@@ -1,9 +1,11 @@
-// AttachmentsSection.test.tsx — test unitari su allegati, stati e allowlist URL
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+// AttachmentsSection.test.tsx — test unitari su allegati, stati, allowlist URL e download data: URL
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import React from 'react';
 
 import AttachmentsSection from './AttachmentsSection.tsx';
+
+afterEach(cleanup);
 
 describe('AttachmentsSection', () => {
   const baseProps = {
@@ -53,5 +55,44 @@ describe('AttachmentsSection', () => {
     expect(screen.queryByText(/XSS/)).toBeNull();
     const link = screen.getByRole('link', { name: /Dispensa esterna/ });
     expect(link).toHaveAttribute('href', 'https://esempio.edu/materiale');
+  });
+
+  it('imposta attributo download mantenendo target="_blank" per allegati data: URL', () => {
+    const dataUrl = 'data:application/pdf;base64,JVBERi0xLjQK';
+    render(
+      React.createElement(AttachmentsSection, {
+        ...baseProps,
+        c: {
+          id: 'c3',
+          allegati: [{ id: 'f1', name: 'dispensa.pdf', type: 'application/pdf', size: 1024 }],
+        },
+        contenutiAllegati: { f1: dataUrl },
+      })
+    );
+    const link = screen.getByText(/dispensa\.pdf/).closest('a');
+    expect(link).toBeTruthy();
+    expect(link?.getAttribute('href')).toBe(dataUrl);
+    expect(link?.getAttribute('download')).toBe('dispensa.pdf');
+    expect(link?.getAttribute('target')).toBe('_blank');
+  });
+
+  it('mantiene target="_blank" e rel="noopener noreferrer" senza download per allegati remoti https', () => {
+    const remoteUrl = 'https://example.org/file.pdf';
+    render(
+      React.createElement(AttachmentsSection, {
+        ...baseProps,
+        c: {
+          id: 'c4',
+          allegati: [{ id: 'f2', name: 'guida.pdf', type: 'application/pdf', size: 2048 }],
+        },
+        contenutiAllegati: { f2: remoteUrl },
+      })
+    );
+    const link = screen.getByText(/guida\.pdf/).closest('a');
+    expect(link).toBeTruthy();
+    expect(link?.getAttribute('href')).toBe(remoteUrl);
+    expect(link?.getAttribute('download')).toBeNull();
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
   });
 });

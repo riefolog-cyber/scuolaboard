@@ -28,6 +28,7 @@ function OpzioniSondaggio(props: any) {
             />
             {form.opzioni.length > 2 && (
               <button
+                type="button"
                 aria-label="Rimuovi opzione"
                 onClick={function () {
                   setForm(function (p: any) {
@@ -49,6 +50,7 @@ function OpzioniSondaggio(props: any) {
       })}
       {form.opzioni.length < 6 && (
         <button
+          type="button"
           onClick={function () {
             setForm(function (p: any) {
               return Object.assign({}, p, { opzioni: p.opzioni.concat(['']) });

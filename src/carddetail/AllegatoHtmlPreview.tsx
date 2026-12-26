@@ -326,6 +326,7 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
         <div
           data-testid="anteprima-conferma-uscita"
           role="dialog"
+          aria-modal="true"
           aria-label="Conferma uscita"
           style={{
             position: 'fixed',

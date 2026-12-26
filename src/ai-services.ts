@@ -4,6 +4,7 @@ import { classiDi, visibileAClasse } from './card-classi.ts';
 import { mascheraPII, ripristinaPII } from './utils/pii.ts';
 import { attesaProssimaChiamata, INTERVALLO_AI_MS } from './ai-throttle.ts';
 import { totaleVoti, votiDi } from './sondaggi.ts';
+import type { AiCardCacheEntry, AiCallOptions } from './types.ts';
 
 var db: any = window.SB && SB.db;
 var CFG = window.SB_CONFIG || { AI_CACHE_TTL_MS: 15 * 60 * 1000 };
@@ -36,18 +37,18 @@ function aiLog(...args: any[]): void {
 // URL del tuo Cloudflare Worker che fa da Proxy sicuro
 var WORKER_URL = 'https://scuolaboard-groq-proxy.scuolaboard.workers.dev';
 
-function cacheGet() {
+function cacheGet(): Record<string, AiCardCacheEntry> | null {
   try {
     var at = SB.LS.aiCacheAt.get();
     if (!at || Date.now() - Number(at) > CFG.AI_CACHE_TTL_MS) return null;
     var raw = SB.LS.aiCache.get();
-    return raw ? JSON.parse(raw) : null;
+    return raw ? (JSON.parse(raw) as Record<string, AiCardCacheEntry>) : null;
   } catch (e) {
     return null;
   }
 }
 
-function cacheSetAll(m: any) {
+function cacheSetAll(m: Record<string, AiCardCacheEntry>): void {
   // ponytail: sessionStorage — dati AI non sensibili ma invalidati ogni 15min. Se dati diventano personali, cifrare o spostare in Firestore.
   SB.LS.aiCache.set(JSON.stringify(m));
   SB.LS.aiCacheAt.set(String(Date.now()));
@@ -101,7 +102,7 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
  * Unica funzione di comunicazione con l'AI.
  * Invia la richiesta al Cloudflare Worker.
  */
-async function chiamaAI(type: any, content: any, options: any) {
+async function chiamaAI(type: string, content: string, options?: AiCallOptions): Promise<any> {
   // Prima si VALIDA, poi si consuma la finestra: con il controllo dopo, una
   // chiamata sbagliata (parametri mancanti, un refuso di un flusso nuovo)
   // bruciava 5 secondi di throttle a tutti, e il secondo tentativo corretto

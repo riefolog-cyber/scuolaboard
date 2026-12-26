@@ -6,7 +6,7 @@
 // il percorso completo sul Firestore finto: upload → sottocollezione → card
 // leggera → apertura → duplica → eliminazione.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { renderApp } from './harness';
 import { PROF, PROF_DOC, mkCard, modalRoot, setupTestEnv, teardownTestEnv } from './fixtures';
 
@@ -123,13 +123,15 @@ describe('Allegati in sottocollezione', () => {
     // come se il docente l'avesse aggiunto da un'altra scheda): la rilettura
     // fallisce e torna una lista vuota.
     db._failGets('cards/c1/allegati');
-    db._seed('cards', {
-      c1: Object.assign({}, card, {
-        allegati: [
-          { id: 'f1', name: 'dispensa.pdf', type: 'application/pdf', size: 2048 },
-          { id: 'f2', name: 'nuovo.pdf', type: 'application/pdf', size: 2048 },
-        ],
-      }),
+    act(() => {
+      db._seed('cards', {
+        c1: Object.assign({}, card, {
+          allegati: [
+            { id: 'f1', name: 'dispensa.pdf', type: 'application/pdf', size: 2048 },
+            { id: 'f2', name: 'nuovo.pdf', type: 'application/pdf', size: 2048 },
+          ],
+        }),
+      });
     });
 
     // Il contenuto già letto resta (un errore non è una cancellazione) e il file

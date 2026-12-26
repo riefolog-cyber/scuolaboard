@@ -1,9 +1,72 @@
 // PartecipazionePanel.tsx · ScuolaBoard · pannello estratto da CardDetail
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { classeContestoCommenti, commentiVisibili, mostraTuttiCommenti } from '../commenti-classe.ts';
 import { votantiDi } from '../sondaggi.ts';
+import { sanitizeCsvCell } from '../utils/format.ts';
+
+// Helper puro per esportare il riepilogo partecipazione in CSV (OWASP Formula Injection safe).
+export function buildPartecipazioneCsv(opts: {
+  commentiV: any[];
+  likers: string[];
+  votanti: string[];
+  totPart: string[];
+}): string {
+  var conteggioCommenti: Record<string, number> = {};
+  function contaRicorsivo(lista: any[]) {
+    (lista || []).forEach(function (item: any) {
+      var autore = item && item.autore;
+      if (autore && autore !== 'Prof') {
+        conteggioCommenti[autore] = (conteggioCommenti[autore] || 0) + 1;
+      }
+      if (item && Array.isArray(item.risposte) && item.risposte.length > 0) {
+        contaRicorsivo(item.risposte);
+      }
+    });
+  }
+  contaRicorsivo(opts.commentiV || []);
+
+  var setLike = new Set(opts.likers || []);
+  var setVoto = new Set(opts.votanti || []);
+  var ordinati = (opts.totPart || []).slice().sort(function (a, b) {
+    return String(a).localeCompare(String(b), 'it');
+  });
+
+  var righe = ['Studente;Commenti;Like;Voto sondaggio'];
+  ordinati.forEach(function (nome) {
+    righe.push(
+      [
+        sanitizeCsvCell(nome),
+        sanitizeCsvCell(conteggioCommenti[nome] || 0),
+        sanitizeCsvCell(setLike.has(nome) ? 'Sì' : 'No'),
+        sanitizeCsvCell(setVoto.has(nome) ? 'Sì' : 'No'),
+      ].join(';')
+    );
+  });
+  return righe.join('\r\n');
+}
 
 function PartecipazionePanel({ $, c }: any) {
+  var [confermaEliminaId, setConfermaEliminaId] = useState<string | null>(null);
+
+  // Ripristina automaticamente la conferma inline cambiando card o dopo 5s.
+  useEffect(
+    function () {
+      setConfermaEliminaId(null);
+    },
+    [c.id]
+  );
+  useEffect(
+    function () {
+      if (!confermaEliminaId) return;
+      var t = setTimeout(function () {
+        setConfermaEliminaId(null);
+      }, 5000);
+      return function () {
+        clearTimeout(t);
+      };
+    },
+    [confermaEliminaId]
+  );
   // I commenti sono indipendenti per classe: conteggi e nomi dei commentatori
   // seguono ciò che chi guarda vede davvero (studente/prof filtrato: solo la
   // propria classe + legacy; docente su 'tutte': tutto). I nomi restano comunque
@@ -51,6 +114,36 @@ function PartecipazionePanel({ $, c }: any) {
     [$.ammonizioniMap, c.id]
   );
 
+  function esportaCsv() {
+    try {
+      var csv = '\uFEFF' + buildPartecipazioneCsv({
+        commentiV: commentiV,
+        likers: likers,
+        votanti: votanti,
+        totPart: totPart,
+      });
+      var slugBase = String((c && (c.titolo || c.id)) || 'card')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/gi, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 40);
+      var filename = 'partecipazione_' + (slugBase || 'card') + '.csv';
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    } catch (_e) {
+      if ($.showToast) $.showToast('Errore esportazione CSV', 'err');
+    }
+  }
+
   return (
     <div
       style={{
@@ -63,14 +156,43 @@ function PartecipazionePanel({ $, c }: any) {
     >
       <div
         style={{
-          fontSize: 11,
-          fontWeight: 800,
-          color: 'var(--sb-text-3)',
-          letterSpacing: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
           marginBottom: 6,
         }}
       >
-        📋 PARTECIPAZIONE
+        <div
+          style={{
+            fontSize: 11,
+            fontWeight: 800,
+            color: 'var(--sb-text-3)',
+            letterSpacing: 1,
+          }}
+        >
+          📋 PARTECIPAZIONE
+        </div>
+        {$.isProf && !$.simulaSt && totPart.length > 0 && (
+          <button
+            type="button"
+            aria-label="Esporta partecipazione in CSV"
+            onClick={esportaCsv}
+            style={{
+              background: 'var(--sb-bubble)',
+              border: '1px solid var(--sb-line)',
+              borderRadius: 999,
+              padding: '3px 10px',
+              minHeight: 24,
+              fontSize: 11,
+              fontWeight: 700,
+              color: 'var(--sb-text-2)',
+              cursor: 'pointer',
+            }}
+          >
+            📥 CSV
+          </button>
+        )}
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <div
@@ -162,7 +284,7 @@ function PartecipazionePanel({ $, c }: any) {
           {votanti.join(', ')}
         </div>
       )}
-      {ammCard.length > 0 && (
+      {$.isProf && !$.simulaSt && ammCard.length > 0 && (
         <div
           style={{
             marginTop: 8,
@@ -212,25 +334,71 @@ function PartecipazionePanel({ $, c }: any) {
                     >
                       ✏️
                     </button>
-                    <button
-                      type="button"
-                      aria-label={'Rimuovi ammonizione di ' + a.nome}
-                      onClick={function () {
-                        $.eliminaAmm(a.nome, a.id);
-                      }}
-                      style={{
-                        background: 'var(--sb-danger-soft-bg)',
-                        border: '1px solid var(--sb-danger-soft-border)',
-                        borderRadius: 999,
-                        padding: '2px 7px',
-                        cursor: 'pointer',
-                        fontSize: 11,
-                        color: 'var(--sb-danger-fg)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      ×
-                    </button>
+                    {confermaEliminaId === String(a.id) ? (
+                      <>
+                        <button
+                          type="button"
+                          aria-label={'Conferma rimozione ammonizione di ' + a.nome}
+                          onClick={function () {
+                            setConfermaEliminaId(null);
+                            $.eliminaAmm(a.nome, a.id);
+                          }}
+                          style={{
+                            background: 'var(--sb-danger-soft-bg)',
+                            border: '1px solid var(--sb-danger-soft-border)',
+                            borderRadius: 999,
+                            padding: '2px 8px',
+                            minHeight: 24,
+                            cursor: 'pointer',
+                            fontSize: 11,
+                            color: 'var(--sb-danger-fg)',
+                            fontWeight: 700,
+                          }}
+                        >
+                          Conferma
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Annulla rimozione ammonizione"
+                          onClick={function () {
+                            setConfermaEliminaId(null);
+                          }}
+                          style={{
+                            background: 'var(--sb-surface)',
+                            border: '1px solid var(--sb-line)',
+                            borderRadius: 999,
+                            padding: '2px 8px',
+                            minHeight: 24,
+                            cursor: 'pointer',
+                            fontSize: 11,
+                            color: 'var(--sb-text-2)',
+                          }}
+                        >
+                          Annulla
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={'Rimuovi ammonizione di ' + a.nome}
+                        onClick={function () {
+                          setConfermaEliminaId(String(a.id));
+                        }}
+                        style={{
+                          background: 'var(--sb-danger-soft-bg)',
+                          border: '1px solid var(--sb-danger-soft-border)',
+                          borderRadius: 999,
+                          padding: '2px 7px',
+                          minHeight: 24,
+                          cursor: 'pointer',
+                          fontSize: 11,
+                          color: 'var(--sb-danger-fg)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        ×
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

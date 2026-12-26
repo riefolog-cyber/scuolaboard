@@ -162,8 +162,16 @@ function AttachmentsSectionInner({
               );
             }
 
+            var isDataUrl = String(url).indexOf('data:') === 0;
             return (
-              <a key={al.id || i} href={url} target="_blank" rel="noopener noreferrer" style={stileSicuro}>
+              <a
+                key={al.id || i}
+                href={url}
+                download={isDataUrl ? nome : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={stileSicuro}
+              >
                 {allegatoIcona(al)} {nome}
               </a>
             );

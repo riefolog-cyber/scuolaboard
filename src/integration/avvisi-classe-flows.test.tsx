@@ -8,7 +8,7 @@
 // completati. Le card pubblicate prima di questo intervento (senza flag) non
 // devono essere ri-annunciate.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { renderApp } from './harness';
 import { PROF, PROF_DOC, STUD, STUD_DOC, mkCard, setupTestEnv, teardownTestEnv } from './fixtures';
 // Il guard "un solo fan-out per card" vive nel modulo avvisi-classe: tra un test
@@ -65,7 +65,9 @@ describe('avvisi di classe: recupero degli invii interrotti', () => {
     const { db } = await renderApp({ seed, user: PROF });
 
     // Un attimo di margine: il recupero, se partisse, sarebbe già scattato.
-    await new Promise((r) => setTimeout(r, 300));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 300));
+    });
     expect(db._get('notifiche', 'stud2')).toBeFalsy();
   });
 
@@ -77,7 +79,9 @@ describe('avvisi di classe: recupero degli invii interrotti', () => {
     };
     const { db } = await renderApp({ seed, user: STUD });
 
-    await new Promise((r) => setTimeout(r, 300));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 300));
+    });
     expect(db._get('notifiche', 'stud2')).toBeFalsy();
     // La card resta pendente: la completerà un client docente.
     expect(db._get('cards', String(cardId)).avvisiPendenti).toBe(true);

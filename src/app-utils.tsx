@@ -5,6 +5,7 @@ import { Component } from 'react';
 import { CLASSI_DEFAULT, classeColor, sbSafeUrl, safeDocId, normalizeLinks, escapeForPrompt } from './utils/format.ts';
 import BadgeAi from './BadgeAi.tsx';
 import { eliminaTuttiAllegati } from './allegati-card-servizio.ts';
+import type { AuthErrorLike, CardFormState } from './types.ts';
 
 var SB = window.SB || {};
 window.SB = SB;
@@ -20,9 +21,10 @@ SB.classeColor = classeColor;
 // tre non avevano nulla e i chiamanti (es. togglePreferito) facevano
 // `fbFavSave(uid, next);` a vuoto: la rejection non gestita teneva la CI
 // rossa e, sul piano utente, il preferito risultava salvato ma non lo era.
-function conToast(p: any) {
-  if (!p || typeof p.catch !== 'function') return p;
-  p.catch(function (e: any) {
+function conToast<T>(p: T): T {
+  var promiseLike = p as any;
+  if (!promiseLike || typeof promiseLike.catch !== 'function') return p;
+  promiseLike.catch(function (e: AuthErrorLike) {
     if (SB.showToast) SB.showToast(fbErrTxt(e), 'err');
   });
   return p;
@@ -46,7 +48,7 @@ export function fbNascosteSave(arr: string[], anno: string) {
 export function fbFavSave(uid: string, ids: string[]) {
   return conToast(db.collection('preferiti').doc(uid).set({ ids: ids, aggiornato: new Date().toISOString() }));
 }
-export var FORM0 = {
+export var FORM0: CardFormState = {
   tipo: 'domanda',
   titolo: '',
   testo: '',
@@ -76,7 +78,7 @@ SB.ANNI_DISPONIBILI = ANNI_DISPONIBILI;
 SB.FORM0 = FORM0;
 
 // Traduce gli errori Firestore in messaggi leggibili (regole che bloccano le scritture)
-function fbErrTxt(e: any) {
+function fbErrTxt(e: AuthErrorLike | null | undefined): string {
   if (
     e &&
     (e.code === 'permission-denied' || String(e.message || '').indexOf('Missing or insufficient permissions') >= 0)
@@ -85,19 +87,19 @@ function fbErrTxt(e: any) {
   }
   return 'Errore di salvataggio: ' + ((e && e.message) || 'errore sconosciuto');
 }
-export function fbSave(c: any) {
+export function fbSave(c: Record<string, any>): Promise<any> {
   var p = db.collection('cards').doc(String(c.id)).set(c);
   // Safety-net centralizzato: mostra il toast su OGNI percorso di scrittura,
   // non solo su quelli che chiamano .catch() esplicitamente.
-  p.catch(function (e: any) {
+  p.catch(function (e: AuthErrorLike) {
     if (SB.showToast) SB.showToast(fbErrTxt(e), 'err');
   });
   return p;
 }
 SB.fbSave = fbSave;
-export function fbDel(id: any) {
+export function fbDel(id: string | number): Promise<any> {
   var p = db.collection('cards').doc(String(id)).delete();
-  p.catch(function (e: any) {
+  p.catch(function (e: AuthErrorLike) {
     if (SB.showToast) SB.showToast(fbErrTxt(e), 'err');
   });
   // Firestore non fa cascade: senza questa riga i file della card restano nella

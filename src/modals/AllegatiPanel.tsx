@@ -65,10 +65,10 @@ function AllegatiPanel(props: any) {
       </label>
       {allegati.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
-          {allegati.map(function (a: any) {
+          {allegati.map(function (a: any, idx: number) {
             return (
               <div
-                key={a.id}
+                key={a.id || (a.name || a.nome || 'allegato') + '_' + idx}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -97,6 +97,7 @@ function AllegatiPanel(props: any) {
                   </div>
                 </div>
                 <button
+                  type="button"
                   aria-label={'Rimuovi ' + (a.name || a.nome)}
                   onClick={function () {
                     handleRimuoviAllegato(a.id);

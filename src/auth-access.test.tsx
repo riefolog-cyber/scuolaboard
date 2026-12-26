@@ -14,7 +14,7 @@
 //   - logout → signOut + stato azzerato
 //   - auth/firestore non disponibili → offline mode (authLoad false, niente crash)
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
 
 import { useAuth } from './auth.ts';
@@ -397,7 +397,9 @@ describe('useAuth — filtro d\'accesso e ciclo di vita', () => {
     await waitFor(() => {
       expect(screen.getByTestId('autherr').textContent).toContain('dominio non autorizzato');
     });
-    await new Promise((r) => setTimeout(r, 200)); // lascia arrivare il null tardivo
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 200)); // lascia arrivare il null tardivo
+    });
     expect(screen.getByTestId('autherr').textContent).toContain('dominio non autorizzato');
     expect(screen.getByTestId('role').textContent).toBe('none');
     expect(screen.getByTestId('load').textContent).toBe('false');

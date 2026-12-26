@@ -33,4 +33,41 @@ describe('QuizBuilder', () => {
     expect(readSpy).not.toHaveBeenCalled();
     expect(getByRole('status').textContent).toContain('File troppo grande');
   });
+
+  it('esegue clamping del timer quiz tra 1 e 120 minuti', () => {
+    const setForm = vi.fn();
+    const { getByLabelText } = render(
+      <QuizBuilder form={{ quizDomande: [], quizTimer: 10 }} setForm={setForm} S={{}} setShowAiQuizGen={vi.fn()} />
+    );
+    const timerInput = getByLabelText('Minuti del timer quiz');
+
+    fireEvent.input(timerInput, { target: { value: '-5' } });
+    const lowNext = setForm.mock.calls[0][0]({ quizTimer: 10 });
+    expect(lowNext.quizTimer).toBe(1);
+
+    fireEvent.input(timerInput, { target: { value: '999' } });
+    const highNext = setForm.mock.calls[1][0]({ quizTimer: 10 });
+    expect(highNext.quizTimer).toBe(120);
+  });
+
+  it('espone aria-pressed sulle risposte corrette di domande multiple e vero/falso', () => {
+    const { getByLabelText, getByRole } = render(
+      <QuizBuilder
+        form={{
+          quizTimer: 10,
+          quizDomande: [
+            { tipo: 'multipla', testo: 'Q1', opzioni: ['A', 'B'], corretta: '1' },
+            { tipo: 'verofalso', testo: 'Q2', opzioni: ['Vero', 'Falso'], corretta: 'Vero' },
+          ],
+        }}
+        setForm={vi.fn()}
+        S={{}}
+        setShowAiQuizGen={vi.fn()}
+      />
+    );
+    expect(getByLabelText('Segna come risposta corretta 1').getAttribute('aria-pressed')).toBe('false');
+    expect(getByLabelText('Segna come risposta corretta 2').getAttribute('aria-pressed')).toBe('true');
+    expect(getByRole('button', { name: 'Vero' }).getAttribute('aria-pressed')).toBe('true');
+    expect(getByRole('button', { name: 'Falso' }).getAttribute('aria-pressed')).toBe('false');
+  });
 });

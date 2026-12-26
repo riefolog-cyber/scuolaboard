@@ -13,6 +13,8 @@ import useClassi from '../hooks/useClassi.ts';
 import useNotifiche from '../hooks/useNotifiche.ts';
 import useTheme from '../hooks/useTheme.ts';
 import useCardDraft from '../hooks/useCardDraft.ts';
+import useCardMedia from '../hooks/useCardMedia.ts';
+import useCardAIActions from '../hooks/useCardAIActions.ts';
 import { segnaApertura } from '../utils/apertura-card.ts';
 import { aggiungiToast, nuovoIdToast } from '../utils/toast.ts';
 import { creaUndoEliminazioni } from '../undo-eliminazione.ts';
@@ -72,12 +74,7 @@ import {
   buildCopiaAnno,
   countCommenti,
   getProposte,
-  aggiungiDomandaPubblicata,
-  rimuoviDomandaPubblicata,
   notifyProposalAuthor,
-  usedKBPerUpload,
-  urlKB,
-  computeImageTargetKB,
   cardJsonSize,
   CARD_SIZE_LIMIT,
 } from '../app-provider-helpers.ts';
@@ -171,7 +168,6 @@ function AppProvider({ children }: any) {
   var [duplicaClassi, setDuplicaClassi] = useState([]);
   var [copiaAnnoTarget, setCopiaAnnoTarget] = useState('');
   var [rifiutaInput, setRifiutaInput] = useState('');
-  var [imgUploading, setImgUploading] = useState(false);
   var [allegatiUploading, setAllegatiUploading] = useState(false);
   var [timerInput, setTimerInput] = useState('');
 
@@ -903,117 +899,26 @@ function AppProvider({ children }: any) {
     draftStorage: SB.LS && SB.LS.draft,
   });
 
-  async function handleImgUpload(e: any, isCover: any) {
-    var files = Array.from(e.target.files) as File[];
-    if (!files.length) return;
-    setImgUploading(true);
-    var CFG = window.SB_CONFIG || {};
-    // Budget dinamico: ogni immagine prende una quota dello spazio residuo della
-    // card (guard Firestore ~900KB) — qualità alta con 1-2 immagini, card sempre
-    // salvabile anche piena. maxSlots = IMG_MAX_COUNT galleria + 1 copertina.
-    var maxSlots = (CFG.IMG_MAX_COUNT != null ? CFG.IMG_MAX_COUNT : 5) + 1;
-    // Gli ALLEGATI non entrano più in questo budget: il loro contenuto vive in
-    // `cards/{id}/allegati` (un documento per file), quindi il MiB della card è
-    // tutto per testo e immagini. Fino al 24/10/2026 la copertina doveva
-    // riservare spazio ai PDF ed era la causa del "Card troppo grande".
-    // La riserva del thumb e l'esclusione della vecchia copertina stanno in un
-    // helper puro testato (usedKBPerUpload): qui non va riscritto il calcolo.
-    var usedKB = usedKBPerUpload(form, isCover);
-    var thumbTargetKB = 18;
-    var currentSlots = (isCover ? 0 : form.copertina ? 1 : 0) + (form.immagini || []).length;
-    var imgMimeOk = function (t: any) {
-      return t === 'image/jpeg' || t === 'image/png' || t === 'image/gif' || t === 'image/webp';
-    };
-    try {
-      for (var fi = 0; fi < files.length; fi++) {
-        var file = files[fi];
-        if (!imgMimeOk(file['type'])) {
-          showToast('Tipo immagine non supportato: ' + file['name'], 'warn');
-          continue;
-        }
-        var maxSrc = CFG.IMG_MAX_BYTES != null ? CFG.IMG_MAX_BYTES : 12 * 1024 * 1024;
-        if (file['size'] > maxSrc) {
-          showToast('Immagine troppo grande (max ' + Math.round(maxSrc / 1024 / 1024) + 'MB)', 'warn');
-          continue;
-        }
-        // Compressa a max IMG_COVER_SIZE px con qualità IMG_QUALITY (adattiva,
-        // WebP quando possibile) e target calcolato dal budget residuo della card.
-        var maxPx = CFG.IMG_COVER_SIZE != null ? CFG.IMG_COVER_SIZE : 1920;
-        var imgQ = CFG.IMG_QUALITY != null ? CFG.IMG_QUALITY : 0.85;
-        var targetKB = computeImageTargetKB({
-          usedKB: usedKB,
-          currentSlots: currentSlots,
-          maxSlots: maxSlots,
-          cardLimitKB: CARD_SIZE_LIMIT / 1024,
-        });
-        var b64 = await window.compressImage(file, maxPx, maxPx, imgQ, targetKB);
-        usedKB += urlKB(b64);
-        currentSlots++;
-        if (isCover) {
-          // Miniatura leggera per la griglia: l'originale (fino a 900 KB) resta in
-          // `copertina` e si carica solo aprendo la card; la bacheca usa thumb.
-          var thumbPx = 320;
-          var thumbQ = 0.72;
-          var thumb: string | null = null;
-          try {
-            // Dalla copertina GIÀ compressa (b64), non dal File: un solo decode
-            // dell'originale invece di due, e nessun secondo encode a piena
-            // risoluzione. Se la funzione non c'è (test con mock parziale) o la
-            // data URL non è decodificabile, lasciamo null: CardItem ricade già
-            // su `copertina`, e duplicare qui il base64 a piena risoluzione
-            // raddoppierebbe il peso del documento (e può far scattare il guard
-            // "Card troppo grande" per una card che con un thumb vero passerebbe).
-            var compressDataUrl = (window as any).compressDataUrl;
-            if (typeof compressDataUrl === 'function') {
-              thumb = await compressDataUrl(b64, thumbPx, thumbPx, thumbQ, thumbTargetKB);
-            }
-          } catch (e) {
-            thumb = null;
-          }
-          // Anche la miniatura sta nel documento della card: senza questa riga il
-          // budget delle immagini successive la ignorava. Senza thumb non c'è
-          // nulla da contare: l'originale è già stato aggiunto a usedKB sopra.
-          if (thumb) usedKB += urlKB(thumb);
-          setForm(function (p: any) {
-            return Object.assign({}, p, { copertina: b64, copertinaThumb: thumb });
-          });
-        } else {
-          setForm(function (p: any) {
-            if ((p.immagini || []).length >= 5) return p;
-            return Object.assign({}, p, {
-              immagini: (p.immagini || []).concat([
-                { id: Date.now() + '_' + Math.random().toString(36).slice(2, 6), url: b64, didascalia: '' },
-              ]),
-            });
-          });
-        }
-      }
-    } catch (err) {
-      showToast('Errore caricamento immagine', 'err');
-    }
-    setImgUploading(false);
-    e.target.value = '';
-  }
+  // ── MEDIA CARD (upload, rimozione, didascalia) ───────────────────────────
+  var { imgUploading, setImgUploading, handleImgUpload, rimuoviImmagine, setDidascalia } = useCardMedia({
+    form: form,
+    setForm: setForm,
+    showToast: showToast,
+    cardSizeLimit: CARD_SIZE_LIMIT,
+  });
 
-  function rimuoviImmagine(id: any) {
-    setForm(function (p: any) {
-      return Object.assign({}, p, {
-        immagini: (p.immagini || []).filter(function (x: any) {
-          return x.id !== id;
-        }),
-      });
-    });
-  }
-
-  function setDidascalia(id: any, val: any) {
-    setForm(function (p: any) {
-      return Object.assign({}, p, {
-        immagini: (p.immagini || []).map(function (x: any) {
-          return x.id === id ? Object.assign({}, x, { didascalia: val }) : x;
-        }),
-      });
-    });
-  }
+  // ── AZIONI AI DOCENTE SULLA CARD ─────────────────────────────────────────
+  var { eliminaAnalisiAI, eliminaDomandeAI, pubblicaDomandaAI, nascondiDomandaAI } = useCardAIActions({
+    db: db,
+    cards: cardsHook.cards,
+    isProf: isProf,
+    simulaSt: simulaSt,
+    showCard: showCard,
+    setShowCard: setShowCard,
+    setAiMap: ai.setAiMap,
+    setCardAiOpen: ai.setCardAiOpen,
+    showToast: showToast,
+  });
 
   function delCard(id: any) {
     modals.setConfirmDel({ type: 'card', id: id });
@@ -1245,105 +1150,6 @@ function AppProvider({ children }: any) {
     modals.setShowRifiutaModal(null);
     setRifiutaInput('');
     showToast('Proposta rifiutata', 'warn');
-  }
-
-  // Elimina l'analisi AI del prof dalla card: rimuove il campo aiAnalisi dal
-  // documento cards (così anche gli studenti smettono di vederla) e il doc
-  // ai_results/{cardId} (cache prof-only). Aggiorna anche lo stato locale
-  // aiMap per riflettere subito la rimozione senza aspettare il listener.
-  function eliminaAnalisiAI(cardId: any) {
-    var id = String(cardId);
-    var card = cardsHook.cards.find(function (c: any) {
-      return String(c.id) === String(id);
-    });
-    if (!card) return;
-    Promise.all([
-      db.collection('cards').doc(id).update({ aiAnalisi: null }),
-      db
-        .collection('ai_results')
-        .doc(id)
-        .delete()
-        .catch(function () {}), // il doc può non esistere → non è un errore
-    ])
-      .then(function () {
-        if (window.aiCacheInvalidate) window.aiCacheInvalidate();
-        ai.setAiMap(function (prev: any) {
-          var next = Object.assign({}, prev);
-          delete next[id];
-          return next;
-        });
-        // Sincronizza anche showCard: l'oggetto in CardDetail trattiene la
-        // vecchia analisi → senza questo update riapparirebbe riaprendo il pannello.
-        if (showCard && String(showCard.id) === String(id)) {
-          setShowCard(Object.assign({}, showCard, { aiAnalisi: null }));
-        }
-        ai.setCardAiOpen('closed_' + id);
-        showToast('Analisi AI eliminata', 'ok');
-      })
-      .catch(function (e) {
-        console.error('[ScuolaBoard] eliminaAnalisiAI:', e);
-        showToast('Errore eliminazione analisi AI', 'err');
-      });
-  }
-
-  // Elimina la cronologia delle domande libere all'AI del prof (riquadro
-  // "Fai una domanda all'AI"): svuota SOLO il campo `domande` del doc
-  // ai_results/{cardId}, preservando l'analisi (`analisi`) nello stesso doc.
-  function eliminaDomandeAI(cardId: any) {
-    var id = String(cardId);
-    db.collection('ai_results')
-      .doc(id)
-      .set({ domande: [] }, { merge: true })
-      .then(function () {
-        if (window.aiCacheInvalidate) window.aiCacheInvalidate();
-        ai.setAiMap(function (prev: any) {
-          var next = Object.assign({}, prev);
-          next[id] = Object.assign({}, next[id] || {}, { domande: [] });
-          return next;
-        });
-        showToast("Cronologia domande all'AI eliminata", 'ok');
-      })
-      .catch(function (e: any) {
-        console.error('[ScuolaBoard] eliminaDomandeAI:', e);
-        showToast('Errore eliminazione domande AI', 'err');
-      });
-  }
-
-  // ── PUBBLICAZIONE Q&A AI AGLI STUDENTI (sola lettura) ───────────────────
-  // Il docente interroga l'AI (ai_results, prof-only) e pubblica SOLO le
-  // risposte scelte nel campo card.aiDomandePubbliche. Lo studente le legge
-  // dalla card (gia leggibile se visibile) e non chiama MAI l'AI: nessun
-  // input/bottone lato studente, nessuna lettura di ai_results, runCardQ
-  // blindato su isProf. Difesa in profondita: le Rules vietano agli studenti
-  // di creare/modificare il campo (create: chiavi privilegiate negate).
-  function salvaPubblicate(card: any, next: any[], okMsg: string, errMsg: string) {
-    var id = String(card.id);
-    db.collection('cards')
-      .doc(id)
-      .update({ aiDomandePubbliche: next })
-      .then(function () {
-        // Sincronizza showCard come fa eliminaAnalisiAI (evita stale nel dettaglio)
-        if (showCard && String(showCard.id) === String(id)) {
-          setShowCard(Object.assign({}, showCard, { aiDomandePubbliche: next }));
-        }
-        showToast(okMsg, 'ok');
-      })
-      .catch(function (e: any) {
-        console.error('[ScuolaBoard] pubblicaDomandaAI:', e);
-        showToast(errMsg, 'err');
-      });
-  }
-
-  function pubblicaDomandaAI(card: any, dq: any) {
-    if (!isProf || simulaSt || !card || !dq) return;
-    var next = aggiungiDomandaPubblicata(card.aiDomandePubbliche, dq);
-    salvaPubblicate(card, next, 'Risposta pubblicata agli studenti ✓', 'Errore pubblicazione risposta');
-  }
-
-  function nascondiDomandaAI(card: any, dqId: any) {
-    if (!isProf || simulaSt || !card) return;
-    var next = rimuoviDomandaPubblicata(card.aiDomandePubbliche, dqId);
-    salvaPubblicate(card, next, 'Risposta nascosta agli studenti', 'Errore aggiornamento');
   }
 
   function saveEditCm(cid: any) {

@@ -114,9 +114,8 @@ describe('useAmmonizioni', () => {
     });
   });
 
-  it('eliminaAmm: con confirm=true aggiorna Firestore e rimuove la voce', async () => {
-    const prevConfirm = window.confirm;
-    window.confirm = vi.fn(() => true);
+  it('eliminaAmm: rimuove la voce e aggiorna Firestore senza window.confirm', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm');
     try {
       const h = mountHook({ uid: 'p1', role: 'prof', nome: 'Prof' });
       await waitFor(() => expect(h.getApi().ammonizioniMap['Luca Bianchi']).toHaveLength(1));
@@ -128,10 +127,27 @@ describe('useAmmonizioni', () => {
       await waitFor(() => {
         expect(h.getApi().ammonizioniMap['Luca Bianchi']).toEqual([]);
       });
+      expect(confirmSpy).not.toHaveBeenCalled();
       expect(setMock).toHaveBeenCalledTimes(1);
+      expect(setMock.mock.calls[0][1]).toEqual({ merge: true });
       expect(setMock.mock.calls[0][0].lista).toEqual([]);
     } finally {
-      window.confirm = prevConfirm;
+      confirmSpy.mockRestore();
     }
+  });
+
+  it('eliminaAmm: fa rollback locale se Firestore rigetta la scrittura', async () => {
+    setMock.mockRejectedValueOnce(new Error('permission-denied'));
+    const h = mountHook({ uid: 'p1', role: 'prof', nome: 'Prof' });
+    await waitFor(() => expect(h.getApi().ammonizioniMap['Luca Bianchi']).toHaveLength(1));
+
+    act(() => {
+      h.getApi().eliminaAmm('Luca Bianchi', 'a1');
+    });
+
+    await waitFor(() => {
+      expect(h.getApi().ammonizioniMap['Luca Bianchi']).toHaveLength(1);
+      expect(h.getApi().ammonizioniMap['Luca Bianchi'][0].id).toBe('a1');
+    });
   });
 });

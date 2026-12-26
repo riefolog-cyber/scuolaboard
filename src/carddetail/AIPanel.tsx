@@ -8,7 +8,7 @@ function AIPanel({ $, c }: any) {
   var manuallyClosed = $.cardAiOpen === 'closed_' + String(c.id);
   var manuallyOpen = $.cardAiOpen === String(c.id);
   var cOpen = manuallyOpen && !manuallyClosed;
-  var cLoad = $.cardAiLoad === c.id;
+  var cLoad = $.cardAiLoad != null && String($.cardAiLoad) === String(c.id);
   var isStudent = !$.isProf || $.simulaSt;
   var isProfActive = $.isProf && !$.simulaSt;
   var [confermaElimina, setConfermaElimina] = useState(false);

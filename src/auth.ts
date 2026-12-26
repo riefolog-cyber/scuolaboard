@@ -1,6 +1,7 @@
 // auth.ts — hook di autenticazione (pattern globali UMD: React, firebase via window)
 
 import { useState, useEffect } from 'react';
+import type { AuthErrorLike } from './types.ts';
 
 // ── Filtro accesso: dominio scuola + whitelist docente ─────────────────────
 // Minimizzazione dei dati (GDPR Art. 5): solo gli account istituzionali del
@@ -70,7 +71,7 @@ function isLoginPendingRecent(): boolean {
 // Messaggio per fallimenti del flusso Google (popup/redirect), distinto dal
 // DB: su localhost l'errore tipico è auth/unauthorized-domain (dominio non
 // autorizzato in Firebase Console) — mostrarlo come "database" confonde.
-function msgAuth(e: any): string {
+function msgAuth(e: AuthErrorLike | null | undefined): string {
   var code = (e && e.code) || '';
   if (code === 'auth/popup-blocked')
     return (

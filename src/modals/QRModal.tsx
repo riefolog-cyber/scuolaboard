@@ -106,6 +106,7 @@ function QRModal(props: any) {
           {copiato ? '✓ Link copiato' : '🔗 Copia link'}
         </button>
         <button
+          type="button"
           onClick={function () {
             setShowQR(false);
           }}

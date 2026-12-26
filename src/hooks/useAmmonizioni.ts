@@ -90,25 +90,23 @@ function useAmmonizioni(deps: AmmDep) {
 
   var eliminaAmm = useCallback(
     function (nome: string, id: string) {
-      if (confirm('Eliminare?')) {
-        var prevLista = ammonizioniMap[nome] || [];
-        var lista = prevLista.filter(function (a: Amm) {
-          return a.id !== id;
-        });
-        setAmmonizioniMap(function (prev) {
-          return Object.assign({}, prev, { [nome]: lista });
-        });
-        var p = db
-          .collection('ammonizioni')
-          .doc(nome)
-          .set({ lista: lista, aggiornato: new Date().toISOString() }, { merge: true });
-        if (p && typeof p.catch === 'function') {
-          p.catch(function (_e: any) {
-            setAmmonizioniMap(function (prev) {
-              return Object.assign({}, prev, { [nome]: prevLista });
-            });
+      var prevLista = ammonizioniMap[nome] || [];
+      var lista = prevLista.filter(function (a: Amm) {
+        return a.id !== id;
+      });
+      setAmmonizioniMap(function (prev) {
+        return Object.assign({}, prev, { [nome]: lista });
+      });
+      var p = db
+        .collection('ammonizioni')
+        .doc(nome)
+        .set({ lista: lista, aggiornato: new Date().toISOString() }, { merge: true });
+      if (p && typeof p.catch === 'function') {
+        p.catch(function (_e: any) {
+          setAmmonizioniMap(function (prev) {
+            return Object.assign({}, prev, { [nome]: prevLista });
           });
-        }
+        });
       }
     },
     [ammonizioniMap]

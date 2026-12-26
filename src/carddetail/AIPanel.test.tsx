@@ -66,4 +66,22 @@ describe('AIPanel', () => {
     expect(screen.queryByText(/Elimina analisi/)).toBeNull();
     expect(screen.queryByText(/Rigenera/)).toBeNull();
   });
+
+  it('mostra lo spinner anche quando card.id è numerico e cardAiLoad è stringa', () => {
+    var numCard = {
+      id: 17123456,
+      titolo: 'Lezione numerica',
+      commenti: [],
+    };
+    var props = mkProps({
+      c: numCard,
+      $: {
+        cardAiOpen: '17123456',
+        cardAiLoad: '17123456',
+        cards: [numCard],
+      },
+    });
+    render(React.createElement(AIPanel, props));
+    expect(screen.getByText('⚙️ Analisi in corso…')).toBeTruthy();
+  });
 });

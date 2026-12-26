@@ -111,16 +111,21 @@ function QuizBuilder(props: any) {
           >
             ✨ Genera con AI
           </button>
-          <label style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>⏱ Timer (min):</label>
+          <label htmlFor="quiz-timer-input" style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+            ⏱ Timer (min):
+          </label>
           <input
+            id="quiz-timer-input"
             type="number"
             min={1}
             max={120}
             aria-label="Minuti del timer quiz"
             value={form.quizTimer || 10}
             onInput={function (e: any) {
+              var raw = parseInt(e.target.value, 10);
+              var clamped = isNaN(raw) ? 10 : Math.max(1, Math.min(120, raw));
               setForm(function (p: any) {
-                return Object.assign({}, p, { quizTimer: parseInt(e.target.value) || 10 });
+                return Object.assign({}, p, { quizTimer: clamped });
               });
             }}
             style={Object.assign({}, S.input, { width: 58, textAlign: 'center', padding: '4px 6px', borderRadius: 10 })}
@@ -205,6 +210,7 @@ function QuizBuilder(props: any) {
                 }
                 {
                   <select
+                    aria-label="Tipo di domanda"
                     value={d.tipo || 'multipla'}
                     onChange={function (e: any) {
                       setForm(function (p: any) {
@@ -238,6 +244,7 @@ function QuizBuilder(props: any) {
                 }
                 {
                   <button
+                    type="button"
                     aria-label="Rimuovi domanda"
                     onClick={function () {
                       setForm(function (p: any) {
@@ -252,8 +259,10 @@ function QuizBuilder(props: any) {
                       background: 'none',
                       border: 'none',
                       cursor: 'pointer',
-                      color: 'rgba(239,68,68,.6)',
+                      color: 'var(--sb-danger-fg)',
                       fontSize: 16,
+                      minWidth: 24,
+                      minHeight: 24,
                       flexShrink: 0,
                     }}
                   >
@@ -284,6 +293,8 @@ function QuizBuilder(props: any) {
                     <div key={j} style={{ display: 'flex', gap: 5, marginBottom: 4, alignItems: 'center' }}>
                       {
                         <button
+                          type="button"
+                          aria-pressed={d.corretta === String(j)}
                           aria-label={'Segna come risposta corretta ' + (j + 1)}
                           onClick={function () {
                             setForm(function (p: any) {
@@ -293,8 +304,8 @@ function QuizBuilder(props: any) {
                             });
                           }}
                           style={{
-                            width: 18,
-                            height: 18,
+                            width: 24,
+                            height: 24,
                             borderRadius: '50%',
                             border: '2px solid ' + (d.corretta === String(j) ? '#22c55e' : 'var(--sb-line-strong)'),
                             background: d.corretta === String(j) ? '#22c55e' : 'transparent',
@@ -335,6 +346,8 @@ function QuizBuilder(props: any) {
                 {['Vero', 'Falso'].map(function (vf) {
                   return (
                     <button
+                      type="button"
+                      aria-pressed={d.corretta === vf}
                       key={vf}
                       onClick={function () {
                         setForm(function (p: any) {
@@ -371,6 +384,7 @@ function QuizBuilder(props: any) {
       })}
       {
         <button
+          type="button"
           onClick={function () {
             setForm(function (p: any) {
               return Object.assign({}, p, {
@@ -381,13 +395,13 @@ function QuizBuilder(props: any) {
             });
           }}
           style={{
-            background: 'rgba(236,72,153,.1)',
-            border: '1px dashed rgba(236,72,153,.3)',
+            background: 'var(--sb-primary-soft-bg)',
+            border: '1px dashed var(--sb-primary-soft-border)',
             borderRadius: 8,
             padding: '7px 12px',
             cursor: 'pointer',
             fontSize: 12,
-            color: '#f472b6',
+            color: 'var(--sb-primary-fg)',
             width: '100%',
             fontWeight: 700,
           }}

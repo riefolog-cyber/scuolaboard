@@ -83,6 +83,8 @@ function DomandeLiberePanel({ $, c }: any) {
         >
           <textarea
             id="ai-q-textarea"
+            aria-label="Fai una domanda all'AI su questa lezione"
+            maxLength={1000}
             value={$.cardQ}
             onInput={function (e: any) {
               $.setCardQ(e.target.value);
@@ -122,7 +124,7 @@ function DomandeLiberePanel({ $, c }: any) {
                 color: '#fff',
                 fontSize: 12,
                 fontWeight: 700,
-                cursor: $.cardQLoad ? 'wait' : 'pointer',
+                cursor: $.cardQLoad ? 'wait' : !$.cardQ.trim() ? 'not-allowed' : 'pointer',
               }}
             >
               {$.cardQLoad ? '⏳' : "🤖 Chiedi all'AI"}
@@ -144,7 +146,11 @@ function DomandeLiberePanel({ $, c }: any) {
               Chiudi
             </button>
           </div>
-          {$.cardQErr && <div style={{ color: 'var(--sb-danger-fg)', fontSize: 11.5, marginTop: 6 }}>{$.cardQErr}</div>}
+          {$.cardQErr && (
+            <div role="alert" style={{ color: 'var(--sb-danger-fg)', fontSize: 11.5, marginTop: 6 }}>
+              {$.cardQErr}
+            </div>
+          )}
           {domande.length > 0 && (
             <div style={{ marginTop: 12 }}>
               <div
