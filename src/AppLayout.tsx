@@ -9,7 +9,7 @@ import LoginScreen from './LoginScreen.tsx';
 import Header from './Header.tsx';
 import AIOverlay from './AIOverlay.tsx';
 import FilterBar from './FilterBar.tsx';
-import { plurale } from './utils/format.ts';
+import BachecaHero from './BachecaHero.tsx';
 var LazyProposalsPanel = lazy(function () {
   return import('./ProposalsPanel.tsx');
 });
@@ -17,7 +17,6 @@ import CardGrid from './CardGrid.tsx';
 import FAB from './FAB.tsx';
 import Toasts from './Toasts.tsx';
 import ScrollToTop from './ScrollToTop.tsx';
-import { etichettaSospesi } from './avvisi-classe.ts';
 import { ordinaBacheca, type OrdineBacheca } from './utils/ordina-bacheca.ts';
 import FocusTrap from './modals/focusTrap.tsx';
 import Modals from './Modals.tsx';
@@ -443,228 +442,13 @@ function AppLayout(props: any) {
           style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
         >
           {/* Bento Command Hero: identità classe, stato LIVE e KPI interattive */}
-          <div style={{ padding: '12px 18px 0' }}>
-            <div style={{ maxWidth: 1500, margin: '0 auto' }}>
-              <div className="sb-bento-hero">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flex: '1 1 280px' }}>
-                  <span
-                    style={{
-                      fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
-                      fontSize: 10.5,
-                      fontWeight: 800,
-                      letterSpacing: 1.5,
-                      color: 'var(--sb-primary-fg)',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {'SCUOLABOARD · ANNO ' + $.annoScolastico}
-                  </span>
-                  <h1 className="sb-hero-title">
-                    {$.filterClasse && $.filterClasse !== 'tutte' ? 'Classe ' + $.filterClasse : 'Bacheca della classe'}
-                  </h1>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span
-                      className="pulse"
-                      style={{ width: 6, height: 6, background: '#22c55e', borderRadius: '50%', display: 'inline-block' }}
-                    />
-                    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: 'var(--sb-live-fg)' }}>
-                      LIVE
-                    </span>
-                    <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                      {nonProposteCount + ' card'}
-                    </span>
-                    <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                      {plurale($.totC || 0, 'commento', 'commenti')}
-                    </span>
-
-                    {$.isProf && !$.simulaSt && $.proposte.length > 0 && (
-                      <span
-                        style={{
-                          background: 'var(--sb-danger-soft-bg)',
-                          color: 'var(--sb-danger-fg)',
-                          borderRadius: 999,
-                          padding: '1px 8px',
-                          fontSize: 10.5,
-                          fontWeight: 800,
-                          border: '1px solid var(--sb-danger-soft-border)',
-                        }}
-                      >
-                        {'⏳ ' + $.proposte.length + ' in attesa'}
-                      </span>
-                    )}
-
-                    {$.isProf && !$.simulaSt && $.annunciSospesi.length > 0 && (
-                      <span
-                        className="annunci-sospesi"
-                        title="La classe non ha ricevuto l'annuncio di queste card"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          background: 'var(--sb-warn-soft-bg)',
-                          color: 'var(--sb-warn-fg)',
-                          borderRadius: 999,
-                          padding: '1px 4px 1px 8px',
-                          fontSize: 10.5,
-                          fontWeight: 800,
-                          border: '1px solid var(--sb-warn-soft-border)',
-                        }}
-                      >
-                        {etichettaSospesi($.annunciSospesi.length)}
-                        <button
-                          type="button"
-                          aria-label="Riprova tutti gli avvisi"
-                          title="Riprova ora tutti gli avvisi in sospeso"
-                          onClick={function () {
-                            $.riprovaTuttiAnnunci();
-                          }}
-                          style={{
-                            border: 'none',
-                            background: 'rgba(245,158,11,.32)',
-                            color: 'var(--sb-warn-btn-fg)',
-                            borderRadius: 999,
-                            padding: '1px 7px',
-                            fontSize: 10,
-                            fontWeight: 800,
-                            cursor: 'pointer',
-                            fontFamily: 'inherit',
-                          }}
-                        >
-                          {'↻ Riprova tutti'}
-                        </button>
-                      </span>
-                    )}
-
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
-                    <button
-                      type="button"
-                      className="guida-badge"
-                      onClick={function () {
-                        $.setShowGuida(true);
-                      }}
-                      aria-label="Cos'è la bacheca: spiegazione e mappa del sistema"
-                      title="Cos'è la bacheca: spiegazione e mappa del sistema"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        background: 'var(--sb-guida-grad)',
-                        border: '1px solid var(--sb-guida-border)',
-                        borderRadius: 999,
-                        padding: '5px 12px',
-                        minHeight: 28,
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        fontWeight: 800,
-                        color: 'var(--sb-guida-fg)',
-                        fontFamily: 'inherit',
-                        lineHeight: 1.2,
-                      }}
-                    >
-                      <span aria-hidden="true">🗺️</span>
-                      <span>Cos'è la bacheca</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="privacy-badge"
-                      onClick={function () {
-                        $.setShowPrivacyInfo(true);
-                      }}
-                      aria-label="Privacy e trasparenza: nomi anonimi, IA trasparente, dati verificati dal docente"
-                      title="Privacy e trasparenza: nomi anonimi, IA trasparente, dati verificati dal docente"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        background: 'var(--sb-privacy-grad)',
-                        border: '1px solid var(--sb-privacy-border)',
-                        borderRadius: 999,
-                        padding: '5px 12px',
-                        minHeight: 28,
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        fontWeight: 800,
-                        color: 'var(--sb-privacy-fg)',
-                        fontFamily: 'inherit',
-                        lineHeight: 1.2,
-                      }}
-                    >
-                      <span aria-hidden="true">🛡️</span>
-                      <span>Privacy protetta</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="sb-kpi-grid" role="group" aria-label="Indicatori rapidi bacheca">
-                  <div className="sb-kpi-tile">
-                    <span className="sb-kpi-num">{$.bachecaOverview.visibili}</span>
-                    <span className="sb-kpi-lbl">{$.bachecaOverview.filtrati ? 'filtrate' : 'card'}</span>
-                  </div>
-
-                  {(counts.nuove > 0 || qfStato === 'nuove') && (
-                    <button
-                      type="button"
-                      className={'sb-kpi-tile kpi-nuove' + (qfStato === 'nuove' ? ' active' : '')}
-                      aria-pressed={qfStato === 'nuove'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'nuove' ? 'tutti' : 'nuove');
-                      }}
-                    >
-                      <span className="sb-kpi-num">{counts.nuove}</span>
-                      <span className="sb-kpi-lbl">Nuove</span>
-                    </button>
-                  )}
-
-                  {(counts.fissate > 0 || qfStato === 'fissate') && (
-                    <button
-                      type="button"
-                      className={'sb-kpi-tile kpi-fissate' + (qfStato === 'fissate' ? ' active' : '')}
-                      aria-pressed={qfStato === 'fissate'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'fissate' ? 'tutti' : 'fissate');
-                      }}
-                    >
-                      <span className="sb-kpi-num">{counts.fissate}</span>
-                      <span className="sb-kpi-lbl">Fissate</span>
-                    </button>
-                  )}
-
-                  {(counts.scadenza > 0 || qfStato === 'scadenza') && (
-                    <button
-                      type="button"
-                      className={'sb-kpi-tile kpi-scadenza' + (qfStato === 'scadenza' ? ' active' : '')}
-                      aria-pressed={qfStato === 'scadenza'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'scadenza' ? 'tutti' : 'scadenza');
-                      }}
-                    >
-                      <span className="sb-kpi-num">{counts.scadenza}</span>
-                      <span className="sb-kpi-lbl">Scadenza 48h</span>
-                    </button>
-                  )}
-
-                  {$.isProf && !$.simulaSt && counts.avviso > 0 ? (
-                    <button
-                      type="button"
-                      className={'sb-kpi-tile kpi-avviso' + (qfStato === 'avviso' ? ' active' : '')}
-                      aria-pressed={qfStato === 'avviso'}
-                      onClick={function () {
-                        setQfStato(qfStato === 'avviso' ? 'tutti' : 'avviso');
-                      }}
-                    >
-                      <span className="sb-kpi-num">{counts.avviso}</span>
-                      <span className="sb-kpi-lbl">Con avviso</span>
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          </div>
+          <BachecaHero
+            $={$}
+            nonProposteCount={nonProposteCount}
+            counts={counts}
+            qfStato={qfStato}
+            setQfStato={setQfStato}
+          />
 
           <FilterBar $={$} />
           {(($.cards || []).some(function (c: any) {
