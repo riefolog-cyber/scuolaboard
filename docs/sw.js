@@ -7,8 +7,9 @@
 // cache "stale": quelle di versioni precedenti senza meta vengono eliminate
 // subito, quelle recenti (installate da meno di 30 giorni) restano per non
 // rompere l'offline di client ancora aperti sulla shell precedente.
-var CACHE = 'scuolaboard-v4';
-var META_URL = './__sb_cache_meta__';
+var CACHE = 'scuolaboard-v5';
+var META_NAME = '__sb_cache_meta__';
+var META_URL = './' + META_NAME;
 var CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 giorni
 
 self.addEventListener('install', function (e) {
@@ -66,7 +67,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
   // La meta di installazione non va mai servita né messa in cache.
-  if (url.pathname.indexOf(META_URL) >= 0) return;
+  if (url.pathname.indexOf(META_NAME) >= 0) return;
 
   // Navigazioni: network-first, fallback all'app shell cache.
   if (req.mode === 'navigate') {
@@ -76,9 +77,12 @@ self.addEventListener('fetch', function (e) {
           // Evita di sovrascrivere la shell offline con risposte HTTP di errore (es. 404/500).
           if (res && res.ok) {
             var copy = res.clone();
-            caches.open(CACHE).then(function (c) {
-              c.put('./index.html', copy);
-            });
+            caches
+              .open(CACHE)
+              .then(function (c) {
+                return c.put('./index.html', copy);
+              })
+              .catch(function () {});
           }
           return res;
         })
@@ -96,14 +100,20 @@ self.addEventListener('fetch', function (e) {
         .then(function (res) {
           if (res && res.ok) {
             var copy = res.clone();
-            caches.open(CACHE).then(function (c) {
-              c.put(req, copy);
-            });
+            caches
+              .open(CACHE)
+              .then(function (c) {
+                return c.put(req, copy);
+              })
+              .catch(function () {});
           }
           return res;
         })
         .catch(function () {
-          return cached;
+          if (cached) return cached;
+          return typeof Response !== 'undefined' && typeof Response.error === 'function'
+            ? Response.error()
+            : new Response('', { status: 503 });
         });
       return cached || network;
     })

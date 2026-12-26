@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{i as t,r as n}from"./vendor-react-D1cxrVLG.js";import{R as r}from"./index-DEhISOaz.js";var i=e(t(),1),a=n();function o(e){return e?Array.isArray(e.punti_chiave)?e.punti_chiave:Array.isArray(e.puntiChiave)?e.puntiChiave:[]:[]}function s(e){return e?Array.isArray(e.spunti_dibattito)?e.spunti_dibattito:Array.isArray(e.spunti)?e.spunti:e.spunti?[String(e.spunti)]:[]:[]}function c(e){if(!e||typeof e!=`object`)return``;var t=[];if(e.riepilogo){t.push(`RIEPILOGO
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{i as t,r as n}from"./vendor-react-D1cxrVLG.js";import{R as r}from"./index-DmsysXLS.js";var i=e(t(),1),a=n();function o(e){return e?Array.isArray(e.punti_chiave)?e.punti_chiave:Array.isArray(e.puntiChiave)?e.puntiChiave:[]:[]}function s(e){return e?Array.isArray(e.spunti_dibattito)?e.spunti_dibattito:Array.isArray(e.spunti)?e.spunti:e.spunti?[String(e.spunti)]:[]:[]}function c(e){if(!e||typeof e!=`object`)return``;var t=[];if(e.riepilogo){t.push(`RIEPILOGO
 `+e.riepilogo),e.dibattito&&t.push(`DIBATTITO
 `+e.dibattito);var n=o(e);n.length&&t.push(`PUNTI CHIAVE
 - `+n.join(`
