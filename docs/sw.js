@@ -73,10 +73,13 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       fetch(req)
         .then(function (res) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) {
-            c.put('./index.html', copy);
-          });
+          // Evita di sovrascrivere la shell offline con risposte HTTP di errore (es. 404/500).
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (c) {
+              c.put('./index.html', copy);
+            });
+          }
           return res;
         })
         .catch(function () {
