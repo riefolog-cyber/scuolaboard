@@ -75,14 +75,16 @@ function WordCloudModal(props: any) {
       .join(', ');
     if (!testo) return;
     var nav: any = typeof navigator !== 'undefined' ? navigator : null;
-    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
-      Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {});
-    }
+    if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== 'function') return;
     setCopiato(true);
     if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
     copiaTimerRef.current = setTimeout(function () {
       setCopiato(false);
     }, 2000);
+    Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {
+      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+      setCopiato(false);
+    });
   }
   return (
     <ModalShell

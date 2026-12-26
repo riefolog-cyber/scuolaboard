@@ -169,15 +169,44 @@ describe('updateCard: routing (via toggleLike)', () => {
     };
     const fbSave = vi.fn().mockRejectedValue(new Error('denied'));
     const onOpt = vi.fn();
-    const handlers = createAppHandlers(likeCtx({ onOptimistic: onOpt, fbSave: fbSave }));
+    const myLikes = { current: new Set() };
+    const handlers = createAppHandlers(likeCtx({ myLikes: myLikes, onOptimistic: onOpt, fbSave: fbSave }));
     await expect(handlers.toggleLike('c1')).resolves.toBe(false);
     // L'overlay si pota solo quando lo snapshot del server converge ai valori del
-    // patch: un patch negato non converge mai, quindi va tolto a mano. Prima
-    // restava per sempre e la card mostrava un like che Firestore non aveva.
+    // patch: un patch negato non converge mai, quindi va tolto a mano.
     expect(onOpt).toHaveBeenCalledTimes(2);
     expect(onOpt.mock.calls[1][0]).toBe('c1');
     expect(onOpt.mock.calls[1][1]).toBeNull();
     expect(onOpt.mock.calls[1][2]).toEqual([]);
+    // Anche myLikes locale va ripristinato (era false prima del click).
+    expect(myLikes.current.has('c1')).toBe(false);
+
+    // Verifica il caso inverso: rimozione like fallita → 'c1' resta in myLikes.
+    const myLikesRimozione = { current: new Set(['c1']) };
+    const handlersRim = createAppHandlers(likeCtx({ myLikes: myLikesRimozione, onOptimistic: onOpt, fbSave: fbSave }));
+    await expect(handlersRim.toggleLike('c1')).resolves.toBe(false);
+    expect(myLikesRimozione.current.has('c1')).toBe(true);
+  });
+
+  it('togglePreferito: se fbFavSave rigetta ripristina preferiti e non mostra toast ok', async () => {
+    clearServices();
+    const setPreferiti = vi.fn();
+    const showToast = vi.fn();
+    const fbFavSave = vi.fn().mockRejectedValue(new Error('permission-denied'));
+    const handlers = createAppHandlers({
+      user: { uid: 'u1', role: 'studente' },
+      preferiti: ['c0'],
+      setPreferiti: setPreferiti,
+      fbFavSave: fbFavSave,
+      showToast: showToast,
+    });
+    handlers.togglePreferito('c1');
+    expect(setPreferiti).toHaveBeenCalledWith(['c0', 'c1']);
+    await vi.waitFor(() => {
+      expect(setPreferiti).toHaveBeenCalledTimes(2);
+    });
+    expect(setPreferiti).toHaveBeenLastCalledWith(['c0']);
+    expect(showToast).not.toHaveBeenCalledWith('Aggiunto ai preferiti ★', 'ok');
   });
 
   it('update diretto OK → nessun fallback fbSave', async () => {
@@ -1083,6 +1112,99 @@ describe('addCom/addReply: notifiche', () => {
     });
     handlers.addReply('cm1');
     expect(showToast).toHaveBeenCalledWith(expect.stringMatching(/2000/), 'warn');
+  });
+
+  it('addCom salva autoreUid sul commento creato', async () => {
+    clearServices();
+    const fbSave = vi.fn().mockResolvedValue({});
+    const handlers = createAppHandlers({
+      cards: [{ id: 'c1', titolo: 'T', commenti: [] }],
+      showCard: { id: 'c1' },
+      nc: { testo: 'Nuovo commento' },
+      user: { uid: 'uid-luca', role: 'studente' },
+      myName: () => 'Luca',
+      fbSave: fbSave,
+      setNc: vi.fn(),
+      showToast: vi.fn(),
+      onOptimistic: vi.fn(),
+    });
+    handlers.addCom();
+    await vi.waitFor(() => expect(fbSave).toHaveBeenCalledTimes(1));
+    expect(fbSave.mock.calls[0][0].commenti[0].autoreUid).toBe('uid-luca');
+  });
+
+  it('addReply con autoreUid sul padre notifica direttamente senza full-scan users.get()', async () => {
+    clearServices();
+    const notifyUser = vi.fn();
+    const usersGet = vi.fn().mockResolvedValue({ forEach: () => {} });
+    const fbSave = vi.fn().mockResolvedValue({});
+    window.SB.notifyUser = notifyUser;
+    window.db = {
+      collection: () => ({
+        get: usersGet,
+        where: () => ({ get: usersGet }),
+      }),
+    };
+    const handlers = createAppHandlers({
+      cards: [
+        {
+          id: 'c1',
+          titolo: 'Lezione',
+          commenti: [{ id: 'cm1', autore: 'Anna', autoreUid: 'uid-anna', testo: 'Ciao', risposte: [] }],
+        },
+      ],
+      showCard: { id: 'c1' },
+      replyTesto: 'Risposta diretta',
+      user: { uid: 'uid-luca', role: 'prof' },
+      myName: () => 'Luca',
+      fbSave: fbSave,
+      setReplyTo: vi.fn(),
+      setReplyTesto: vi.fn(),
+      showToast: vi.fn(),
+      onOptimistic: vi.fn(),
+    });
+    handlers.addReply('cm1');
+    await vi.waitFor(() => expect(notifyUser).toHaveBeenCalledTimes(1));
+    expect(notifyUser.mock.calls[0][0]).toBe('uid-anna');
+    expect(usersGet).not.toHaveBeenCalled();
+    expect(fbSave.mock.calls[0][0].commenti[0].risposte[0].autoreUid).toBe('uid-luca');
+  });
+
+  it('addReply sul proprio commento (autoreUid === user.uid) non invia auto-notifica né users.get()', async () => {
+    clearServices();
+    const notifyUser = vi.fn();
+    const usersGet = vi.fn().mockResolvedValue({ forEach: () => {} });
+    const fbSave = vi.fn().mockResolvedValue({});
+    window.SB.notifyUser = notifyUser;
+    window.db = {
+      collection: () => ({
+        get: usersGet,
+        where: () => ({ get: usersGet }),
+      }),
+    };
+    const handlers = createAppHandlers({
+      cards: [
+        {
+          id: 'c1',
+          titolo: 'Lezione',
+          commenti: [{ id: 'cm1', autore: 'Luca', autoreUid: 'uid-luca', testo: 'Nota', risposte: [] }],
+        },
+      ],
+      showCard: { id: 'c1' },
+      replyTesto: 'Aggiunta',
+      user: { uid: 'uid-luca', role: 'studente' },
+      myName: () => 'Luca',
+      fbSave: fbSave,
+      setReplyTo: vi.fn(),
+      setReplyTesto: vi.fn(),
+      showToast: vi.fn(),
+      onOptimistic: vi.fn(),
+    });
+    handlers.addReply('cm1');
+    await vi.waitFor(() => expect(fbSave).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(notifyUser).not.toHaveBeenCalled();
+    expect(usersGet).not.toHaveBeenCalled();
   });
 });
 

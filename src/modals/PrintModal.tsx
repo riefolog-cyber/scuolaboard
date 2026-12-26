@@ -78,15 +78,17 @@ function PrintModal(props: any) {
       if (c.testo) righe.push('   ' + String(c.testo).replace(/\s+/g, ' ').trim());
     });
     var nav: any = typeof navigator !== 'undefined' ? navigator : null;
-    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
-      // gestisce eventuale rifiuto clipboard in browser senza permessi
-      Promise.resolve(nav.clipboard.writeText(righe.join('\n'))).catch(function () {});
-    }
+    if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== 'function') return;
+    // Imposta subito il feedback ottimistico e lo annulla se la scrittura negli appunti rifiuta.
     setCopiato(true);
     if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
     copiaTimerRef.current = setTimeout(function () {
       setCopiato(false);
     }, 2000);
+    Promise.resolve(nav.clipboard.writeText(righe.join('\n'))).catch(function () {
+      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+      setCopiato(false);
+    });
   }
 
   function annoSlug(): string {
@@ -267,9 +269,10 @@ function PrintModal(props: any) {
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'center',
-          gap: 10,
-          padding: '12px 18px',
+          gap: 8,
+          padding: '12px 14px',
           background: 'var(--sb-dialog-bg)',
           borderTop: '1px solid var(--sb-line)',
         }}
@@ -360,6 +363,7 @@ function PrintModal(props: any) {
         )}
         <button
           type="button"
+          disabled={cards.length === 0}
           onClick={function () {
             window.print();
           }}
@@ -369,10 +373,11 @@ function PrintModal(props: any) {
             background: 'var(--sb-accent-grad)',
             border: 'none',
             borderRadius: 11,
-            cursor: 'pointer',
+            cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
             fontSize: 13,
             fontWeight: 800,
             color: '#fff',
+            opacity: cards.length === 0 ? 0.5 : 1,
             boxShadow: '0 4px 16px rgba(var(--c-primary-rgb),.35)',
           }}
         >

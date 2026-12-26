@@ -645,6 +645,7 @@ function CercaModalInner(props: any) {
                       var sel = !tuttiAnni && anno === annoScelto;
                       return (
                         <button
+                          type="button"
                           key={anno}
                           onClick={function () {
                             setAnnoScelto(anno);
@@ -771,7 +772,7 @@ function CercaModalInner(props: any) {
             </div>
           )}
           {needsAll && allYearsErr && (
-            <div style={{ fontSize: 11, color: 'var(--sb-warn-fg)', marginTop: 6, lineHeight: 1.5 }}>
+            <div role="alert" style={{ fontSize: 11, color: 'var(--sb-warn-fg)', marginTop: 6, lineHeight: 1.5 }}>
               ⚠️ Impossibile caricare gli anni passati: sto cercando solo nell&apos;anno corrente.
             </div>
           )}

@@ -1466,6 +1466,11 @@ html.projection .scroll-top-btn:focus-visible { opacity: 1; }
     flex: 1;
     justify-content: center;
   }
+  .sb-prof-nav button[aria-pressed="true"]::after {
+    left: 20%;
+    right: 20%;
+    bottom: -2px;
+  }
 }
 @media (max-width: 680px) {
   .card-avviso button { padding: 1px 5px; }
@@ -1495,7 +1500,7 @@ html.projection .scroll-top-btn:focus-visible { opacity: 1; }
     max-width: 100% !important;
   }
   .toast-container { left: 12px; right: 12px; top: 14px; bottom: auto; max-width: none; }
-  .sb-tools-end { margin-left: 0 !important; width: 100%; justify-content: flex-start; }
+  .sb-tools-end { margin-left: 0 !important; width: 100%; justify-content: flex-start; padding-right: 76px; box-sizing: border-box; }
   .bacheca-tools-compact { padding-right: 12px; }
   body { font-size: 14px; }
   button { min-height: 36px; }

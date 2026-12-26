@@ -1,8 +1,17 @@
 // EditAmmModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
-
+import { useEffect, useState } from 'react';
 import { S as SGlobal } from '../app-utils.tsx';
 import ModalShell from './ModalShell.tsx';
+
 function EditAmmModal(props: any) {
+  var [errore, setErrore] = useState('');
+  useEffect(
+    function () {
+      setErrore('');
+    },
+    [props.editAmm]
+  );
+
   if (!props.editAmm) return null;
   var editAmm = props.editAmm;
   var setEditAmm = props.setEditAmm;
@@ -10,13 +19,16 @@ function EditAmmModal(props: any) {
   function salva() {
     var val = ((document.getElementById('editamm-input') || {}) as any)['value'];
     if (val) val = String(val).trim();
-    if (val) {
-      props.modificaAmm(editAmm.nome, editAmm.id, val);
-      // FIX (bug E2E): la modale si chiude da sola dopo il salvataggio,
-      // come tutte le altre modali di conferma. Prima restava aperta
-      // e l'overlay z-600 bloccava i click sull'intera UI.
-      setEditAmm(null);
+    if (!val) {
+      setErrore('Inserisci una motivazione.');
+      return;
     }
+    setErrore('');
+    props.modificaAmm(editAmm.nome, editAmm.id, val);
+    // FIX (bug E2E): la modale si chiude da sola dopo il salvataggio,
+    // come tutte le altre modali di conferma. Prima restava aperta
+    // e l'overlay z-600 bloccava i click sull'intera UI.
+    setEditAmm(null);
   }
   return (
     <ModalShell
@@ -40,6 +52,9 @@ function EditAmmModal(props: any) {
         maxLength={300}
         rows={3}
         defaultValue={editAmm.motivazione}
+        onInput={function () {
+          if (errore) setErrore('');
+        }}
         onKeyDown={function (e: any) {
           if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
@@ -47,8 +62,25 @@ function EditAmmModal(props: any) {
           }
         }}
         placeholder="Scrivi la motivazione… (Ctrl+Invio per salvare)"
-        style={Object.assign({}, S.input, { resize: 'none', fontSize: 12, marginBottom: 12, borderRadius: 12 })}
+        style={Object.assign({}, S.input, { resize: 'none', fontSize: 12, marginBottom: errore ? 8 : 12, borderRadius: 12 })}
       />
+      {errore && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 12,
+            padding: '8px 12px',
+            borderRadius: 12,
+            background: 'var(--sb-danger-soft-bg)',
+            border: '1px solid var(--sb-danger-soft-border)',
+            color: 'var(--sb-danger-fg)',
+            fontSize: 12,
+            fontWeight: 700,
+          }}
+        >
+          {errore}
+        </div>
+      )}
       <div className="sb-modal-footer">
         <button
           type="button"

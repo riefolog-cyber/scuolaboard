@@ -471,7 +471,10 @@ export function createAppHandlers(ctx: any) {
                 try {
                   ctx.showToast(messaggioOk, 'ok');
                 } catch (e: any) {}
-            }).catch(function () {});
+            }).catch(function () {
+              // Scrittura negata: ripristina lo stato locale dei preferiti.
+              if (ctx.setPreferiti) ctx.setPreferiti(preferiti);
+            });
           } else if (ctx.showToast) {
             try {
               ctx.showToast(messaggioOk, 'ok');
@@ -515,8 +518,12 @@ export function createAppHandlers(ctx: any) {
         function () {
           return updateCard(cardId, { likes: ottimo.likes, likesBy: ottimo.likesBy }, ottimo);
         },
-        // Scrittura negata: togli il like ottimistico (vedi `esitoOttimistico`).
+        // Scrittura negata: togli il like ottimistico e ripristina myLikes.
         function () {
+          if (ctx.myLikes && ctx.myLikes.current) {
+            if (liked) ctx.myLikes.current.add(key);
+            else ctx.myLikes.current.delete(key);
+          }
           if (ctx.onOptimistic) ctx.onOptimistic(cardId, null, []);
         }
       );
@@ -614,6 +621,7 @@ export function createAppHandlers(ctx: any) {
           {
             id: cmIdNew,
             autore: getMyName()(user),
+            autoreUid: user.uid || null,
             testo: getNc().testo.trim(),
             data: new Date().toISOString(),
             risposte: [],
@@ -724,6 +732,7 @@ export function createAppHandlers(ctx: any) {
       var nuova = {
         id: Date.now(),
         autore: getMyName()(user),
+        autoreUid: user.uid || null,
         testo: getReplyTesto().trim(),
         data: new Date().toISOString(),
         risposte: [],
@@ -753,7 +762,19 @@ export function createAppHandlers(ctx: any) {
             // stessa regola, e la seconda non poteva che divergere.
             var parent = padreRep;
             var destAutore = parent ? parent.autore : null;
-            if (destAutore && destAutore !== getMyName()(user)) {
+            if (parent && parent.autoreUid) {
+              // Fast path: nessuna scansione di collection('users') per i commenti con autoreUid.
+              if (String(parent.autoreUid) !== String(user.uid)) {
+                SBn2.notifyUser(String(parent.autoreUid), {
+                  tipo: 'risposta',
+                  cardId: card.id,
+                  cmId: cmId,
+                  titolo: card.titolo,
+                  msg: msgConAnteprima(getMyName()(user) + ' ha risposto al tuo commento', nuova.testo),
+                  annoScolastico: card.annoScolastico,
+                });
+              }
+            } else if (destAutore && destAutore !== getMyName()(user)) {
               dbN2
                 .collection('users')
                 .get()

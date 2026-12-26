@@ -1,6 +1,7 @@
 // AnalisiAIPanel.tsx · vista dedicata all'Analisi AI della bacheca (caricata lazy)
 import { useState, useRef, useEffect } from 'react';
 import BadgeAi from './BadgeAi.tsx';
+import { scaricaFileTesto } from './utils/backup-anno.ts';
 
 function estraiPuntiChiave(obj: any): string[] {
   if (!obj) return [];
@@ -131,15 +132,17 @@ function AnalisiAIPanel({ $ }: any) {
     var testo = formatAnalisiTesto($.aiResult);
     if (!testo) return;
     var nav: any = typeof navigator !== 'undefined' ? navigator : null;
-    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
-      // evita unhandled rejection se la clipboard API non è permessa
-      Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {});
-    }
+    if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== 'function') return;
     setCopiato(true);
     if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
     copiaTimerRef.current = setTimeout(function () {
       setCopiato(false);
     }, 2000);
+    // evita unhandled rejection se la clipboard API non è permessa e annulla il feedback
+    Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {
+      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+      setCopiato(false);
+    });
   }
 
   function scaricaAnalisiMd() {
@@ -149,20 +152,11 @@ function AnalisiAIPanel({ $ }: any) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    try {
-      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'analisi-ai-' + (slug || 'bacheca') + '.md';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () {
-        URL.revokeObjectURL(url);
-      }, 1000);
-    } catch (e) {
-      if ($.showToast) $.showToast('Esportazione non riuscita in questo browser', 'err');
+    if (
+      !scaricaFileTesto(md, 'analisi-ai-' + (slug || 'bacheca') + '.md', 'text/markdown;charset=utf-8') &&
+      $.showToast
+    ) {
+      $.showToast('Esportazione non riuscita in questo browser', 'err');
     }
   }
 

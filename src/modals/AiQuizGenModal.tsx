@@ -59,7 +59,13 @@ function AiQuizGenModal(props: any) {
         justifyContent: 'center',
         padding: 16,
       }}
-      onClick={function () {
+      onPointerDown={function (e: any) {
+        if (e.target === e.currentTarget) e.currentTarget.dataset.sbDismiss = '1';
+        else delete e.currentTarget.dataset.sbDismiss;
+      }}
+      onClick={function (e: any) {
+        if (e.currentTarget.dataset.sbDismiss !== '1') return;
+        delete e.currentTarget.dataset.sbDismiss;
         if (!aqg.loading) {
           props.setShowAiQuizGen(false);
         }
@@ -197,6 +203,7 @@ function AiQuizGenModal(props: any) {
                               <button
                                 type="button"
                                 key={t.v}
+                                aria-pressed={sel}
                                 onClick={function () {
                                   saqg({ tipo: t.v });
                                 }}

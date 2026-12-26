@@ -130,15 +130,22 @@ export function buildBackupJson(cards: any[], opts?: { anno?: string; ambito?: s
   return JSON.stringify(payload, null, 2);
 }
 
-export function scaricaFileTesto(contenuto: string, nomeFile: string, mime: string): void {
-  if (!contenuto || typeof document === 'undefined') return;
-  var blob = new Blob([contenuto], { type: mime });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url;
-  a.download = nomeFile;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+export function scaricaFileTesto(contenuto: string, nomeFile: string, mime: string): boolean {
+  if (!contenuto || typeof document === 'undefined') return false;
+  try {
+    var blob = new Blob([contenuto], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeFile;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+    return true;
+  } catch (_e) {
+    return false;
+  }
 }

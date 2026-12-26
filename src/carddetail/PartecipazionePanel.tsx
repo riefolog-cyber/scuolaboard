@@ -3,6 +3,7 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { classeContestoCommenti, commentiVisibili, mostraTuttiCommenti } from '../commenti-classe.ts';
 import { votantiDi } from '../sondaggi.ts';
 import { sanitizeCsvCell } from '../utils/format.ts';
+import { scaricaFileTesto } from '../utils/backup-anno.ts';
 
 // Helper puro per esportare il riepilogo partecipazione in CSV (OWASP Formula Injection safe).
 export function buildPartecipazioneCsv(opts: {
@@ -115,32 +116,22 @@ function PartecipazionePanel({ $, c }: any) {
   );
 
   function esportaCsv() {
-    try {
-      var csv = '\uFEFF' + buildPartecipazioneCsv({
+    var csv =
+      '\uFEFF' +
+      buildPartecipazioneCsv({
         commentiV: commentiV,
         likers: likers,
         votanti: votanti,
         totPart: totPart,
       });
-      var slugBase = String((c && (c.titolo || c.id)) || 'card')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/gi, '_')
-        .replace(/^_+|_+$/g, '')
-        .slice(0, 40);
-      var filename = 'partecipazione_' + (slugBase || 'card') + '.csv';
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(function () {
-        URL.revokeObjectURL(url);
-      }, 1000);
-    } catch (_e) {
-      if ($.showToast) $.showToast('Errore esportazione CSV', 'err');
+    var slugBase = String((c && (c.titolo || c.id)) || 'card')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gi, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 40);
+    var filename = 'partecipazione_' + (slugBase || 'card') + '.csv';
+    if (!scaricaFileTesto(csv, filename, 'text/csv;charset=utf-8;') && $.showToast) {
+      $.showToast('Errore esportazione CSV', 'err');
     }
   }
 

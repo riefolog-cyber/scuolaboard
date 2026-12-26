@@ -2,6 +2,7 @@
 import { Fragment } from 'react';
 import BadgeAi from '../BadgeAi.tsx';
 import { sanitizeCsvCell } from '../utils/format.ts';
+import { scaricaFileTesto } from '../utils/backup-anno.ts';
 // Unico criterio di "risposta giusta" per punteggio, pannello prof e pannello studente.
 import { rispostaGiusta, testoRisposta, quizTotale } from '../quiz-corretta.ts';
 
@@ -162,26 +163,21 @@ function QuizPanel({ $, c }: any) {
                           title="Esporta risultati quiz in CSV"
                           onClick={function (e: any) {
                             e.stopPropagation();
-                            try {
-                              var csv = buildQuizRisultatiCsv(risProf);
-                              var slug = String(c.titolo || c.id || 'quiz')
-                                .toLowerCase()
-                                .replace(/[^a-z0-9]+/g, '_')
-                                .replace(/^_|_$/g, '')
-                                .slice(0, 40);
-                              var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-                              var url = URL.createObjectURL(blob);
-                              var a = document.createElement('a');
-                              a.href = url;
-                              a.download = 'risultati_quiz_' + (slug || 'quiz') + '.csv';
-                              document.body.appendChild(a);
-                              a.click();
-                              document.body.removeChild(a);
-                              setTimeout(function () {
-                                URL.revokeObjectURL(url);
-                              }, 1000);
-                            } catch (err) {
-                              if ($.showToast) $.showToast('Esportazione CSV non riuscita in questo browser', 'err');
+                            var csv = buildQuizRisultatiCsv(risProf);
+                            var slug = String(c.titolo || c.id || 'quiz')
+                              .toLowerCase()
+                              .replace(/[^a-z0-9]+/g, '_')
+                              .replace(/^_|_$/g, '')
+                              .slice(0, 40);
+                            if (
+                              !scaricaFileTesto(
+                                '\uFEFF' + csv,
+                                'risultati_quiz_' + (slug || 'quiz') + '.csv',
+                                'text/csv;charset=utf-8;'
+                              ) &&
+                              $.showToast
+                            ) {
+                              $.showToast('Esportazione CSV non riuscita in questo browser', 'err');
                             }
                           }}
                           style={{

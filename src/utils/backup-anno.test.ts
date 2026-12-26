@@ -1,6 +1,6 @@
 // backup-anno.test.ts — Test export Markdown e backup JSON GDPR-safe della bacheca
-import { describe, it, expect } from 'vitest';
-import { buildBackupMarkdown, buildBackupJson } from './backup-anno.ts';
+import { describe, it, expect, vi } from 'vitest';
+import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from './backup-anno.ts';
 
 describe('buildBackupMarkdown', () => {
   it('gestisce array vuoto senza errori', () => {
@@ -143,5 +143,39 @@ describe('buildBackupJson', () => {
     expect(raw).not.toContain('Mario Rossi');
     expect(raw).not.toContain('Lucia Bianchi');
     expect(raw).not.toContain('Anna Neri');
+  });
+});
+
+describe('scaricaFileTesto', () => {
+  it('restituisce false per contenuto vuoto', () => {
+    expect(scaricaFileTesto('', 'vuoto.csv', 'text/csv')).toBe(false);
+  });
+
+  it('crea un download Blob e restituisce true', () => {
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => 'blob:fake-url');
+    URL.revokeObjectURL = vi.fn();
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    try {
+      expect(scaricaFileTesto('a;b', 'test.csv', 'text/csv')).toBe(true);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      clickSpy.mockRestore();
+      URL.createObjectURL = origCreate;
+      URL.revokeObjectURL = origRevoke;
+    }
+  });
+
+  it('cattura errori Blob e restituisce false senza lanciare', () => {
+    const origBlob = (window as any).Blob;
+    (window as any).Blob = function () {
+      throw new Error('Blob non supportato');
+    };
+    try {
+      expect(scaricaFileTesto('dati', 'errore.md', 'text/markdown')).toBe(false);
+    } finally {
+      (window as any).Blob = origBlob;
+    }
   });
 });

@@ -246,5 +246,6 @@ describe('Modals', () => {
     fireEvent.click(screen.getByRole('button', { name: '✓ Salva modifica' }));
     expect(modificaAmm).not.toHaveBeenCalled();
     expect(setEditAmm).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(/Inserisci una motivazione/);
   });
 });

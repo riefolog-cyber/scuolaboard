@@ -1,6 +1,6 @@
 // PrintModal.test.tsx — Tests for the print/PDF preview modal
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import React from 'react';
 
 import PrintModal from './PrintModal.tsx';
@@ -83,6 +83,7 @@ describe('PrintModal', () => {
   it('shows the empty state when there are no cards', () => {
     renderModal({ visibleSorted: [] });
     expect(screen.getByText('Nessuna card da stampare.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Stampa \/ Salva PDF/ })).toBeDisabled();
   });
 
   it('lists the active filters in the header and preview', () => {
@@ -154,6 +155,19 @@ describe('PrintModal', () => {
     expect(copied).toContain('1. Le frazioni [INFO · 3A]');
     expect(copied).toContain('2. Quiz su Roma [QUIZ · 3A]');
     expect(screen.getByText('✓ Copiato')).toBeInTheDocument();
+  });
+
+  it('annulla il feedback ✓ Copiato se navigator.clipboard.writeText rifiuta', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('clipboard denied'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    renderModal();
+    fireEvent.click(screen.getByRole('button', { name: 'Copia testo bacheca' }));
+    await waitFor(() => {
+      expect(screen.queryByText('✓ Copiato')).toBeNull();
+    });
   });
 
   it('mostra esportazione Markdown e backup JSON solo al docente (non allo studente)', () => {

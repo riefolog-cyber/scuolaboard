@@ -1,6 +1,7 @@
 // StudentiPanel.tsx  ·  pannello "Gestione Studenti" (assegnazione classi, ricerca live, KPI, export CSV).
 import { useEffect, useMemo, useState } from 'react';
 import { compareStudenti, sanitizeCsvCell } from './utils/format.ts';
+import { scaricaFileTesto } from './utils/backup-anno.ts';
 import { chiaveStudente, estraiStudenteCasuale } from './utils/sorteggio.ts';
 
 export const STUDENTI_PAGE_SIZE = 80;
@@ -248,21 +249,10 @@ function StudentiPanel(props: any) {
                         : classeEffettiva === '_senza'
                           ? '_senza-classe'
                           : '_' + classeEffettiva.replace(/[^a-zA-Z0-9_-]/g, '');
-                    try {
-                      var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-                      var url = URL.createObjectURL(blob);
-                      var a = document.createElement('a');
-                      a.href = url;
-                      a.download =
-                        'studenti_' + String($.annoScolastico || 'bacheca').replace(/\//g, '-') + suffissoClasse + '.csv';
-                      document.body.appendChild(a);
-                      a.click();
-                      document.body.removeChild(a);
-                      setTimeout(function () {
-                        URL.revokeObjectURL(url);
-                      }, 1000);
-                    } catch (e) {
-                      if ($.showToast) $.showToast('Esportazione non riuscita in questo browser', 'err');
+                    var filename =
+                      'studenti_' + String($.annoScolastico || 'bacheca').replace(/\//g, '-') + suffissoClasse + '.csv';
+                    if (!scaricaFileTesto('\uFEFF' + csv, filename, 'text/csv;charset=utf-8;') && $.showToast) {
+                      $.showToast('Esportazione non riuscita in questo browser', 'err');
                     }
                   }}
                   title={
