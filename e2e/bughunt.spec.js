@@ -460,7 +460,10 @@ test('Command Palette e StudentiPanel: chiude Notifiche, apre Studenti, filtra p
   await page.getByRole('button', { name: 'Notifiche' }).click();
   await expect(page.locator('.sb-notif-menu')).toHaveCount(1);
 
-  await page.getByRole('button', { name: 'Cerca nelle card' }).click();
+  // L'harness di bughunt non carica styles.css: senza layout flex della toolbar
+  // `.sb-notif-menu` coprirebbe il bottone Cerca. Usiamo la scorciatoia Ctrl+K
+  // (che verifica anche la chiusura automatica del popover da CercaModal).
+  await page.keyboard.press('Control+k');
   await expect(page.locator('.sb-notif-menu')).toHaveCount(0);
 
   const searchModal = page.locator('[style*="z-index: 520"]');
