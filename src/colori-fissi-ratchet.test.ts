@@ -17,6 +17,8 @@
 import { describe, it, expect } from 'vitest';
 import cardItemRaw from './CardItem.tsx?raw';
 import cardDetailRaw from './CardDetail.tsx?raw';
+import attachmentsSectionRaw from './carddetail/AttachmentsSection.tsx?raw';
+import bachecaHeroRaw from './BachecaHero.tsx?raw';
 import cardGridRaw from './CardGrid.tsx?raw';
 import appLayoutRaw from './AppLayout.tsx?raw';
 import headerRaw from './Header.tsx?raw';
@@ -62,6 +64,8 @@ var BIANCO_FISSO = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,/g;
 var SOGLIE: Record<string, number> = {
   'CardItem.tsx': 0,
   'CardDetail.tsx': 0,
+  'carddetail/AttachmentsSection.tsx': 0,
+  'BachecaHero.tsx': 0,
   'CardGrid.tsx': 0,
   'AppLayout.tsx': 0,
   'Header.tsx': 0,
@@ -104,6 +108,8 @@ var SOGLIE: Record<string, number> = {
 var FILE: Record<string, string> = {
   'CardItem.tsx': cardItemRaw,
   'CardDetail.tsx': cardDetailRaw,
+  'carddetail/AttachmentsSection.tsx': attachmentsSectionRaw,
+  'BachecaHero.tsx': bachecaHeroRaw,
   'CardGrid.tsx': cardGridRaw,
   'AppLayout.tsx': appLayoutRaw,
   'Header.tsx': headerRaw,

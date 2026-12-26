@@ -216,10 +216,21 @@ describe('Header', () => {
       openCard,
     });
     expect(screen.getByText(/Mario ha pubblicato/)).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Nuova card'));
+    const item = screen.getByText('Nuova card').closest('[role="button"]') as HTMLElement;
+    expect(item).toBeTruthy();
+    fireEvent.keyDown(item, { key: 'Enter' });
     expect(segnaLetta).toHaveBeenCalledWith('n1');
     expect(setShowNotif).toHaveBeenCalledWith(false);
     expect(openCard).toHaveBeenCalledWith(cards[0]);
+  });
+
+  it('exposes aria-expanded on Anno scolastico and Notifiche triggers', () => {
+    const { rerender } = renderHeader({ showAnnoMenu: false, showNotifiche: false });
+    expect(screen.getByLabelText(/Anno scolastico/)).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByLabelText('Notifiche')).toHaveAttribute('aria-expanded', 'false');
+    rerender(React.createElement(Header, { $: Object.assign({}, $, { showAnnoMenu: true, showNotifiche: true }) }));
+    expect(screen.getByLabelText(/Anno scolastico/)).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Notifiche')).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('clears all notifications after confirm, deleting the user doc', () => {
@@ -346,9 +357,13 @@ describe('Header', () => {
   it('switches to studenti view via the 👥 tab', () => {
     const setView = vi.fn();
     const setViewStudenti = vi.fn();
-    renderHeader({ setView, setViewStudenti });
+    const setShowNotifiche = vi.fn();
+    const setShowAnnoMenu = vi.fn();
+    renderHeader({ setView, setViewStudenti, setShowNotifiche, setShowAnnoMenu });
     fireEvent.click(screen.getByLabelText('Gestione studenti'));
     expect(setView).toHaveBeenCalledWith('$.studenti');
     expect(setViewStudenti).toHaveBeenCalledWith(true);
+    expect(setShowNotifiche).toHaveBeenCalledWith(false);
+    expect(setShowAnnoMenu).toHaveBeenCalledWith(false);
   });
 });

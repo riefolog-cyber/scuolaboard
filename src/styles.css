@@ -1401,10 +1401,10 @@ html.projection .scroll-top-btn:focus-visible { opacity: 1; }
   .fab-btn { bottom: 22px !important; right: 18px !important; }
   .scroll-top-btn { bottom: 88px !important; right: 23px !important; }
 }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .sb-header-spacer { display: none; }
   .sb-app-canvas {
-    padding-top: 96px;
+    padding-top: 128px;
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
   .scuola-header {
@@ -1589,6 +1589,30 @@ html.projection .scroll-top-btn:focus-visible { opacity: 1; }
   transition: border-color var(--t-fast), transform var(--t-fast);
 }
 .sb-shortcut-row:hover { border-color: var(--sb-primary-soft-border); transform: translateX(3px); }
+
+.sb-notif-item {
+  transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+}
+.sb-notif-item:hover {
+  border-color: var(--sb-primary-soft-border) !important;
+  background: var(--sb-btn-soft-bg);
+}
+.sb-notif-item:focus-visible {
+  outline: 2px solid var(--sb-primary-fg);
+  outline-offset: 2px;
+}
+
+.sb-kpi-filter-btn {
+  transition: transform var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.sb-kpi-filter-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--sb-primary-soft-border) !important;
+}
+.sb-kpi-filter-btn:focus-visible {
+  outline: 2px solid var(--sb-primary-fg);
+  outline-offset: 2px;
+}
 
 /* ── RIFINITURE TEMA CHIARO ── */
 html[data-theme="light"] .modal-inner {

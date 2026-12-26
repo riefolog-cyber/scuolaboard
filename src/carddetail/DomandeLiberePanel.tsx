@@ -1,5 +1,6 @@
 // DomandeLiberePanel.tsx · ScuolaBoard · domande libere all'AI (token theme-aware)
 import { useEffect, useState } from 'react';
+import BadgeAi from '../BadgeAi.tsx';
 import { isDomandaPubblicata } from '../app-provider-helpers.ts';
 
 function DomandeLiberePanel({ $, c }: any) {
@@ -64,11 +65,8 @@ function DomandeLiberePanel({ $, c }: any) {
               </div>
             );
           })}
-          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>🤖</span>
-            <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)', fontStyle: 'italic' }}>
-              Risposte generate con IA e pubblicate dal docente
-            </span>
+          <div style={{ marginTop: 6 }}>
+            <BadgeAi separatore={false} />
           </div>
         </div>
       )}

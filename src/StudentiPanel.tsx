@@ -6,6 +6,7 @@ import { chiaveStudente, estraiStudenteCasuale } from './utils/sorteggio.ts';
 function StudentiPanel(props: any) {
   var $ = props.$;
   var [filtro, setFiltro] = useState('');
+  var [classeAttiva, setClasseAttiva] = useState<string>('tutte');
   var [estratto, setEstratto] = useState<any>(null);
   var [giaEstratti, setGiaEstratti] = useState<string[]>([]);
   var studenti = $.studenti || [];
@@ -13,19 +14,36 @@ function StudentiPanel(props: any) {
   var stats = useMemo(
     function () {
       var classiSet = new Set<string>();
+      var conteggiClassi: Record<string, number> = {};
       var daAssegnare = 0;
       studenti.forEach(function (s: any) {
-        if (s && s.classe) classiSet.add(String(s.classe));
-        else daAssegnare++;
+        if (!s) return;
+        if (s.classe) {
+          var cl = String(s.classe);
+          classiSet.add(cl);
+          conteggiClassi[cl] = (conteggiClassi[cl] || 0) + 1;
+        } else {
+          daAssegnare++;
+        }
       });
+      var classiOrdinate = Array.from(classiSet).sort();
       return {
         totale: studenti.length,
-        classiAttive: classiSet.size,
+        classiAttive: classiOrdinate.length,
         daAssegnare: daAssegnare,
+        classiOrdinate: classiOrdinate,
+        conteggiClassi: conteggiClassi,
       };
     },
     [studenti]
   );
+
+  // Evita stati orfani se l'ultima riga della classe filtrata viene riassegnata.
+  var classeEffettiva =
+    classeAttiva === 'tutte' ||
+    (classeAttiva === '_senza' ? stats.daAssegnare > 0 : !!stats.conteggiClassi[classeAttiva])
+      ? classeAttiva
+      : 'tutte';
 
   var gruppi = useMemo(
     function () {
@@ -33,6 +51,10 @@ function StudentiPanel(props: any) {
       var byClasse: Record<string, any[]> = {};
       studenti.forEach(function (s: any) {
         if (!s) return;
+        if (classeEffettiva === '_senza' && s.classe) return;
+        if (classeEffettiva !== 'tutte' && classeEffettiva !== '_senza' && String(s.classe || '') !== classeEffettiva) {
+          return;
+        }
         if (q) {
           var haystack = [s.nome || '', s.cognome || '', s.email || '', s.classe || '', s.uid || '']
             .join(' ')
@@ -49,7 +71,7 @@ function StudentiPanel(props: any) {
           return { cl: cl, lista: byClasse[cl].slice().sort(compareStudenti) };
         });
     },
-    [studenti, filtro]
+    [studenti, filtro, classeEffettiva]
   );
 
   var candidatiFiltrati = useMemo(
@@ -137,40 +159,91 @@ function StudentiPanel(props: any) {
               🔄 Carica studenti
             </button>
             {studenti.length > 0 && (
-              <button
-                type="button"
-                onClick={function () {
-                  // Esporta gli studenti caricati (anno selezionato) in CSV con separatore ';' e BOM UTF-8.
-                  var rows = [['Nome', 'Cognome', 'Classe', 'Email']];
-                  studenti.forEach(function (s: any) {
-                    rows.push([s.nome || '', s.cognome || '', s.classe || '', s.email || '']);
-                  });
-                  var csv = rows
-                    .map(function (r) {
-                      return r.map(sanitizeCsvCell).join(';');
-                    })
-                    .join('\r\n');
-                  try {
-                    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-                    var url = URL.createObjectURL(blob);
-                    var a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'studenti_' + String($.annoScolastico || 'bacheca').replace(/\//g, '-') + '.csv';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    setTimeout(function () {
-                      URL.revokeObjectURL(url);
-                    }, 1000);
-                  } catch (e) {
-                    if ($.showToast) $.showToast('Esportazione non riuscita in questo browser', 'err');
+              <>
+                <button
+                  type="button"
+                  onClick={function () {
+                    var seen = new Set<string>();
+                    var emails: string[] = [];
+                    candidatiFiltrati.forEach(function (s: any) {
+                      var mail = s && typeof s.email === 'string' ? s.email.trim() : '';
+                      if (mail && !seen.has(mail)) {
+                        seen.add(mail);
+                        emails.push(mail);
+                      }
+                    });
+                    if (emails.length === 0) {
+                      if ($.showToast) $.showToast('Nessuna email valida negli studenti visibili', 'err');
+                      return;
+                    }
+                    var testo = emails.join(', ');
+                    if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard
+                        .writeText(testo)
+                        .then(function () {
+                          if ($.showToast) $.showToast('✉️ ' + emails.length + ' email copiate negli appunti');
+                        })
+                        .catch(function () {
+                          if ($.showToast) $.showToast('Copia negli appunti non riuscita', 'err');
+                        });
+                    } else if ($.showToast) {
+                      $.showToast('Appunti non disponibili in questo browser', 'err');
+                    }
+                  }}
+                  title="Copia gli indirizzi email degli studenti filtrati"
+                  className="btn btn-ghost"
+                  style={{ padding: '9px 14px', fontWeight: 700, borderRadius: 999 }}
+                >
+                  ✉️ Copia email
+                </button>
+                <button
+                  type="button"
+                  onClick={function () {
+                    // Esporta gli studenti visibili (tutti o filtrati) in CSV con separatore ';' e BOM UTF-8.
+                    var daEsportare = candidatiFiltrati;
+                    var rows = [['Nome', 'Cognome', 'Classe', 'Email']];
+                    daEsportare.forEach(function (s: any) {
+                      rows.push([s.nome || '', s.cognome || '', s.classe || '', s.email || '']);
+                    });
+                    var csv = rows
+                      .map(function (r) {
+                        return r.map(sanitizeCsvCell).join(';');
+                      })
+                      .join('\r\n');
+                    var suffissoClasse =
+                      classeEffettiva === 'tutte'
+                        ? ''
+                        : classeEffettiva === '_senza'
+                          ? '_senza-classe'
+                          : '_' + classeEffettiva.replace(/[^a-zA-Z0-9_-]/g, '');
+                    try {
+                      var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download =
+                        'studenti_' + String($.annoScolastico || 'bacheca').replace(/\//g, '-') + suffissoClasse + '.csv';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function () {
+                        URL.revokeObjectURL(url);
+                      }, 1000);
+                    } catch (e) {
+                      if ($.showToast) $.showToast('Esportazione non riuscita in questo browser', 'err');
+                    }
+                  }}
+                  title={
+                    classeEffettiva !== 'tutte' || filtro.trim()
+                      ? 'Esporta ' + candidatiFiltrati.length + ' studenti filtrati'
+                      : 'Esporta tutti gli studenti in CSV'
                   }
-                }}
-                className="btn btn-ghost"
-                style={{ padding: '9px 16px', fontWeight: 700, borderRadius: 999 }}
-              >
-                📥 Esporta CSV
-              </button>
+                  className="btn btn-ghost"
+                  style={{ padding: '9px 16px', fontWeight: 700, borderRadius: 999 }}
+                >
+                  📥 Esporta CSV
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -201,26 +274,53 @@ function StudentiPanel(props: any) {
               }}
             >
               {[
-                { label: 'Iscritti totali', icon: '👥', val: stats.totale, color: 'var(--sb-primary-fg)' },
-                { label: 'Classi attive', icon: '🏫', val: stats.classiAttive, color: 'var(--sb-info-fg)' },
                 {
+                  key: 'tutte',
+                  label: 'Iscritti totali',
+                  icon: '👥',
+                  val: stats.totale,
+                  color: 'var(--sb-primary-fg)',
+                  cliccabile: true,
+                  attivo: classeEffettiva === 'tutte',
+                  onClick: function () {
+                    setClasseAttiva('tutte');
+                  },
+                },
+                {
+                  key: 'classi',
+                  label: 'Classi attive',
+                  icon: '🏫',
+                  val: stats.classiAttive,
+                  color: 'var(--sb-info-fg)',
+                  cliccabile: false,
+                  attivo: false,
+                  onClick: null as any,
+                },
+                {
+                  key: 'daAssegnare',
                   label: 'Da assegnare',
                   icon: stats.daAssegnare > 0 ? '⚠️' : '✅',
                   val: stats.daAssegnare,
                   color: stats.daAssegnare > 0 ? 'var(--sb-warn-fg)' : 'var(--sb-success-fg)',
+                  cliccabile: stats.daAssegnare > 0,
+                  attivo: classeEffettiva === '_senza',
+                  onClick: function () {
+                    setClasseAttiva(function (prev) {
+                      return prev === '_senza' ? 'tutte' : '_senza';
+                    });
+                  },
                 },
               ].map(function (k) {
-                return (
-                  <div
-                    key={k.label}
-                    style={{
-                      background: 'var(--sb-surface)',
-                      border: '1px solid var(--sb-line)',
-                      borderRadius: 14,
-                      padding: '12px 16px',
-                      boxShadow: 'var(--sb-card-shadow)',
-                    }}
-                  >
+                var stileCard = {
+                  background: k.attivo ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface)',
+                  border: '1px solid ' + (k.attivo ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
+                  borderRadius: 14,
+                  padding: '12px 16px',
+                  boxShadow: 'var(--sb-card-shadow)',
+                  textAlign: 'left' as const,
+                };
+                var contenuto = (
+                  <>
                     <div
                       style={{
                         fontSize: 22,
@@ -235,10 +335,96 @@ function StudentiPanel(props: any) {
                     <div style={{ fontSize: 11.5, color: 'var(--sb-text-3)', fontWeight: 600, marginTop: 2 }}>
                       {k.label}
                     </div>
-                  </div>
+                  </>
+                );
+                if (!k.cliccabile) {
+                  return (
+                    <div key={k.key} style={stileCard}>
+                      {contenuto}
+                    </div>
+                  );
+                }
+                return (
+                  <button
+                    type="button"
+                    key={k.key}
+                    className="sb-kpi-filter-btn"
+                    aria-pressed={k.attivo}
+                    onClick={k.onClick}
+                    style={Object.assign({}, stileCard, { cursor: 'pointer', width: '100%' })}
+                  >
+                    {contenuto}
+                  </button>
                 );
               })}
             </div>
+
+            {(stats.classiOrdinate.length > 0 || stats.daAssegnare > 0) && (
+              <div
+                role="group"
+                aria-label="Filtra per classe"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  flexWrap: 'wrap',
+                  marginBottom: 12,
+                }}
+              >
+                {[
+                  { k: 'tutte', label: 'Tutte (' + stats.totale + ')', danger: false },
+                ]
+                  .concat(
+                    stats.daAssegnare > 0
+                      ? [{ k: '_senza', label: 'Senza classe (' + stats.daAssegnare + ')', danger: true }]
+                      : []
+                  )
+                  .concat(
+                    stats.classiOrdinate.map(function (cl) {
+                      return { k: cl, label: cl + ' (' + stats.conteggiClassi[cl] + ')', danger: false };
+                    })
+                  )
+                  .map(function (pill) {
+                    var sel = classeEffettiva === pill.k;
+                    return (
+                      <button
+                        type="button"
+                        key={pill.k}
+                        aria-pressed={sel}
+                        onClick={function () {
+                          setClasseAttiva(pill.k);
+                        }}
+                        style={{
+                          padding: '5px 12px',
+                          borderRadius: 999,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          border:
+                            '1px solid ' +
+                            (sel
+                              ? pill.danger
+                                ? 'var(--sb-danger-soft-border)'
+                                : 'var(--sb-primary-soft-border)'
+                              : 'var(--sb-line)'),
+                          background: sel
+                            ? pill.danger
+                              ? 'var(--sb-danger-soft-bg)'
+                              : 'var(--sb-primary-soft-bg)'
+                            : 'var(--sb-surface)',
+                          color: sel
+                            ? pill.danger
+                              ? 'var(--sb-danger-fg)'
+                              : 'var(--sb-primary-fg)'
+                            : 'var(--sb-text-2)',
+                        }}
+                      >
+                        {pill.label}
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
 
             <div
               style={{
@@ -402,6 +588,7 @@ function StudentiPanel(props: any) {
                   className="btn btn-ghost btn-sm"
                   onClick={function () {
                     setFiltro('');
+                    setClasseAttiva('tutte');
                   }}
                 >
                   Mostra tutti

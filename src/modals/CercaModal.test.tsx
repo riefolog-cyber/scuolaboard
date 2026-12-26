@@ -366,6 +366,51 @@ describe('CercaModal', () => {
     expect(props.setShowCerca).toHaveBeenCalledWith(false);
   });
 
+  it('command palette: sincronizza setViewStudenti aprendo Studenti e tornando in Bacheca', () => {
+    const setView = vi.fn();
+    const setViewStudenti = vi.fn();
+    const { rerender } = render(
+      React.createElement(
+        CercaModal,
+        Object.assign({}, props, {
+          view: 'bacheca',
+          viewStudenti: false,
+          setView,
+          setViewStudenti,
+        })
+      )
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Vai a Studenti/ }));
+    expect(setView).toHaveBeenCalledWith('$.studenti');
+    expect(setViewStudenti).toHaveBeenCalledWith(true);
+
+    rerender(
+      React.createElement(
+        CercaModal,
+        Object.assign({}, props, {
+          view: '$.studenti',
+          viewStudenti: true,
+          setView,
+          setViewStudenti,
+        })
+      )
+    );
+    expect(screen.queryByRole('button', { name: /Vai a Studenti/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Vai a Bacheca/ }));
+    expect(setView).toHaveBeenCalledWith('bacheca');
+    expect(setViewStudenti).toHaveBeenCalledWith(false);
+  });
+
+  it('command palette: apre stampa e word cloud quando disponibili (prof)', () => {
+    const setShowStampa = vi.fn();
+    const setShowWordCloud = vi.fn();
+    renderModal({ setShowStampa, setShowWordCloud });
+    fireEvent.click(screen.getByRole('button', { name: /Stampa o esporta PDF/ }));
+    expect(setShowStampa).toHaveBeenCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: /Word Cloud commenti/ }));
+    expect(setShowWordCloud).toHaveBeenCalledWith(true);
+  });
+
   it('non viola le Rules of Hooks passando showCerca da false a true', () => {
     const view = render(React.createElement(CercaModal, Object.assign({}, props, { showCerca: false })));
     expect(screen.queryByRole('dialog')).toBeNull();

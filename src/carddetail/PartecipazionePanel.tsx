@@ -1,5 +1,5 @@
 // PartecipazionePanel.tsx · ScuolaBoard · pannello estratto da CardDetail
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { classeContestoCommenti, commentiVisibili, mostraTuttiCommenti } from '../commenti-classe.ts';
 import { votantiDi } from '../sondaggi.ts';
 
@@ -7,29 +7,37 @@ function PartecipazionePanel({ $, c }: any) {
   // I commenti sono indipendenti per classe: conteggi e nomi dei commentatori
   // seguono ciò che chi guarda vede davvero (studente/prof filtrato: solo la
   // propria classe + legacy; docente su 'tutte': tutto). I nomi restano comunque
-  // visibili solo al docente (sotto). Voti e like restano totali: sono strutture
-  // condivise, isolarli richiede un altro formato (non in questo cambio).
-  var commentiV = commentiVisibili(c.commenti, classeContestoCommenti($), mostraTuttiCommenti($));
-  var commentatori = [
-    ...new Set(
-      commentiV.flatMap(function (cm: any) {
-        return [cm.autore].concat(
-          (cm.risposte || []).map(function (r: any) {
-            return r.autore;
+  // visibili solo al docente (sotto).
+  var contestoCommenti = classeContestoCommenti($);
+  var tuttiCommentiFlag = mostraTuttiCommenti($);
+  var { commentiV, commentatori, votanti, likers, totPart } = useMemo(
+    function () {
+      var commV = commentiVisibili(c.commenti, contestoCommenti, tuttiCommentiFlag);
+      var comm = [
+        ...new Set(
+          commV.flatMap(function (cm: any) {
+            return [cm.autore].concat(
+              (cm.risposte || []).map(function (r: any) {
+                return r.autore;
+              })
+            );
           })
-        );
-      })
-    ),
-  ].filter(function (n) {
-    return n && n !== 'Prof';
-  });
-  // `votantiDi` (sondaggi.ts): con un'opzione senza `voti` questo `flatMap`
-  // inseriva `undefined` nell'insieme, quindi il pannello contava un
-  // partecipante in più che non sapeva nominare (nessun errore: solo un numero
-  // sbagliato accanto a un elenco di nomi più corto).
-  var votanti = votantiDi(c);
-  var likers = c.likesBy || [];
-  var totPart = [...new Set(commentatori.concat(votanti).concat(likers))];
+        ),
+      ].filter(function (n) {
+        return n && n !== 'Prof';
+      });
+      var vot = votantiDi(c);
+      var lik = c.likesBy || [];
+      return {
+        commentiV: commV,
+        commentatori: comm,
+        votanti: vot,
+        likers: lik,
+        totPart: [...new Set(comm.concat(vot).concat(lik))],
+      };
+    },
+    [c, contestoCommenti, tuttiCommentiFlag]
+  );
   var ammCard = useMemo(
     function () {
       var list: any[] = [];
@@ -233,4 +241,4 @@ function PartecipazionePanel({ $, c }: any) {
     </div>
   );
 }
-export default PartecipazionePanel;
+export default memo(PartecipazionePanel);

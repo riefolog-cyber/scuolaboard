@@ -202,8 +202,8 @@ function PrivacyModal(props: any) {
             lineHeight: 1.5,
           }}
         >
-          Conforme al Regolamento IA d&apos;Istituto, AI Act (Art. 50) e GDPR (Art. 4 par. 5). Per maggiori dettagli,
-          consulta l&apos;Informativa Privacy d&apos;Istituto.
+          Conforme al Regolamento IA d&apos;Istituto, al Patto educativo di corresponsabilità, ad AI Act (Art. 50) e GDPR
+          (Art. 4 par. 5). Per maggiori dettagli, consulta l&apos;Informativa Privacy d&apos;Istituto.
         </div>
 
         <button

@@ -94,11 +94,12 @@ describe('DomandeLiberePanel', () => {
     expect($.nascondiDomandaAI).toHaveBeenCalledWith(card, 1);
   });
 
-  it('studente: vede le risposte pubblicate ma NESSUN input/bottone AI', () => {
+  it('studente: vede le risposte pubblicate con badge AI Act ma NESSUN input/bottone AI', () => {
     card.aiDomandePubbliche = [{ id: 7, q: 'Domanda pub?', risposta: 'Risposta pub.' }];
     renderPanel({ isProf: false });
     expect(screen.getByText(/Domanda pub\?/)).toBeTruthy();
     expect(screen.getByText(/Risposta pub\./)).toBeTruthy();
+    expect(screen.getByText(/Supporto IA – revisionato dal docente/)).toBeTruthy();
     expect(screen.queryByPlaceholderText(/Fai una domanda all'AI/)).toBeNull();
     expect(screen.queryByText(/Chiedi all'AI/)).toBeNull();
   });

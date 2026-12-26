@@ -429,3 +429,66 @@ test('Esci: il prof torna alla login e il re-login funziona (fake auth fedele)',
 
   expect(fatalErrors(errors), 'Errori fatali: ' + JSON.stringify(fatalErrors(errors))).toEqual([]);
 });
+
+test('Command Palette e StudentiPanel: chiude Notifiche, apre Studenti, filtra per classe e torna in Bacheca', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 15000 });
+
+  await page.evaluate(() => {
+    window.__db._seed('users', {
+      stud1: {
+        role: 'studente',
+        nome: 'Luca',
+        cognome: 'Bianchi',
+        email: 'luca.bianchi@ferrarisfermiclass.it',
+        classiPerAnno: { '2026/2027': '3AO' },
+      },
+      stud2: {
+        role: 'studente',
+        nome: 'Giulia',
+        cognome: 'Verdi',
+        email: 'giulia.verdi@ferrarisfermiclass.it',
+        classiPerAnno: { '2026/2027': '3AI' },
+      },
+    });
+  });
+
+  // Apri il popover Notifiche e verifica che si chiuda aprendo la Command Palette
+  await page.getByRole('button', { name: 'Notifiche' }).click();
+  await expect(page.locator('.sb-notif-menu')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Cerca nelle card' }).click();
+  await expect(page.locator('.sb-notif-menu')).toHaveCount(0);
+
+  const searchModal = page.locator('[style*="z-index: 520"]');
+  await expect(searchModal).toBeVisible({ timeout: 5000 });
+  await searchModal.getByRole('button', { name: /Vai a Studenti/ }).click();
+
+  await expect(page.getByText('Gestione Studenti').first()).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('.sb-notif-menu')).toHaveCount(0);
+
+  // Carica gli studenti fittizi e verifica elenco, azioni e pillole filtro classe
+  await page.getByRole('button', { name: /Carica studenti/ }).click();
+  await expect(page.getByText('Luca Bianchi')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText('Giulia Verdi')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole('button', { name: /Copia email/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Esporta CSV/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: '3AO (1)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '3AI (1)' })).toBeVisible();
+
+  await page.getByRole('button', { name: '3AO (1)' }).click();
+  await expect(page.getByText('Luca Bianchi')).toBeVisible();
+  await expect(page.getByText('Giulia Verdi')).toHaveCount(0);
+
+  // Ritorno in Bacheca tramite Command Palette
+  await page.getByRole('button', { name: 'Cerca nelle card' }).click();
+  const returnModal = page.locator('[style*="z-index: 520"]');
+  await expect(returnModal).toBeVisible({ timeout: 5000 });
+  await returnModal.getByRole('button', { name: /Vai a Bacheca/ }).click();
+  await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 5000 });
+
+  expect(fatalErrors(errors), 'Errori fatali: ' + JSON.stringify(fatalErrors(errors))).toEqual([]);
+});

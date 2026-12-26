@@ -1,11 +1,10 @@
 // CardDetail.jsx · ScuolaBoard
-import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { normalizeLinks } from './app-utils.tsx';
 import { scrollInVista, scrollInCima } from './utils/scroll.ts';
 import { testoSecondario } from './grafica-testi.ts';
 import { segnaCardPronta } from './utils/apertura-card.ts';
-import { sbSafeUrl, urlImmagineSicura, cssUrlSicura } from './utils/format.ts';
-import { allegatoIcona, allegatoNome, isHtmlAllegato, urlAllegatoSicuro } from './allegati.ts';
+import { urlImmagineSicura, cssUrlSicura } from './utils/format.ts';
 import { caricaAllegati } from './allegati-card-servizio.ts';
 import BadgeAi from './BadgeAi.tsx';
 import FormContext from './contexts/FormContext.tsx';
@@ -23,13 +22,11 @@ var LazyQuizPanel = lazy(function () {
   return import('./carddetail/QuizPanel.tsx');
 });
 import AIPanel from './carddetail/AIPanel.tsx';
+import AttachmentsSection from './carddetail/AttachmentsSection.tsx';
 import PartecipazionePanel from './carddetail/PartecipazionePanel.tsx';
 import DomandeLiberePanel from './carddetail/DomandeLiberePanel.tsx';
 import CommentsSection from './carddetail/CommentsSection.tsx';
-var LazyAllegatoHtmlPreview = lazy(function () {
-  return import('./carddetail/AllegatoHtmlPreview.tsx');
-});
-import { chiaveAllegato, giaCompletato, leggiConsegne, registraConsegna } from './allegato-consegna-servizio.ts';
+import { leggiConsegne } from './allegato-consegna-servizio.ts';
 
 // Il tick del countdown sta in una FOGLIA, non in CardDetail__: qui lo stato
 // `now` cambia ogni secondo e, se stesse nel genitore, ri-renderizzerebbe l'intera
@@ -96,9 +93,6 @@ function CardDetail__({ $: props$ }: any) {
   // rifiuta) leggono editingCm/replyTesto/nc/qRisposte… che ora vivono qui.
   var $ = Object.assign({}, props$, useContext(FormContext));
   var c = $.showCard;
-  // Allegato HTML in anteprima: stato locale del pannello (non nel FormContext),
-  // perché non deve sopravvivire alla chiusura della card.
-  var [htmlPreview, setHtmlPreview] = useState<any>(null);
   var [activeSection, setActiveSection] = useState('cd-testo');
   var scrollRef = useRef<any>(null);
   var scrollRafRef = useRef<number | null>(null);
@@ -220,6 +214,14 @@ function CardDetail__({ $: props$ }: any) {
     [c && c.id]
   );
 
+  var cardLinks = useMemo(
+    function () {
+      if (!c) return [];
+      return normalizeLinks ? normalizeLinks(c) : [];
+    },
+    [c]
+  );
+
   if (!c) return null;
   var isLight = !!$.isLight;
   var tema = temaTipo(c.tipo);
@@ -227,7 +229,6 @@ function CardDetail__({ $: props$ }: any) {
   var liked = $.myLikes.current.has(String(c.id));
   // Cfr. la nota in CardItem: nessun "isOwner" per lo studente, perché le Rules non
   // gli permettono di riscrivere una card e il salvataggio falliva in silenzio.
-  var cardLinks = normalizeLinks ? normalizeLinks(c) : [];
   var nascosta = c.visibile === false;
   // Stessa lettura della bacheca: il dettaglio è il posto dove il docente
   // decide, e deve VEDERE che la card è tolta a una classe (card-classi.ts).
@@ -588,186 +589,15 @@ function CardDetail__({ $: props$ }: any) {
             </div>
           )}
 
-          {/* File attachments */}
-          {c.allegati && c.allegati.length > 0 && (
-            <div id="cd-allegati" className="cd-section" style={{ marginBottom: 16 }}>
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 800,
-                  color: 'var(--sb-text-3)',
-                  marginBottom: 8,
-                  letterSpacing: 1.2,
-                }}
-              >
-                📎 ALLEGATI
-              </div>
-              {c.allegati.map(function (al: any, i: any) {
-                var nome = allegatoNome(al, i);
-                // Contenuto: `al.url` c'è nelle card salvate prima (retrocompatibilità),
-                // altrimenti arriva dalla sottocollezione (allegati-card-servizio).
-                var url = al.url || (contenutiAllegati && contenutiAllegati[String(al.id)]);
-                // Allowlist URL: le Firestore Rules non validano `allegati`, quindi
-                // l'URL è il campo più economico da falsificare ("javascript:...").
-                // Un protocollo non consentito non diventa un link cliccabile: la riga
-                // resta visibile ma inerte, così il docente vede che l'allegato esiste.
-                var urlSicuro = urlAllegatoSicuro(url);
-                var stileFile = {
-                  display: 'flex' as const,
-                  alignItems: 'center' as const,
-                  gap: 6,
-                  padding: '7px 11px',
-                  background: 'var(--sb-surface)',
-                  borderRadius: 12,
-                  marginBottom: 5,
-                  color: urlSicuro ? 'var(--sb-info-fg)' : 'var(--sb-text-3)',
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  border: '1px solid var(--sb-line)',
-                };
-                if (!url) {
-                  // Riga senza contenuto: si mostra il nome invece di far sparire
-                  // l'allegato (sparire sarebbe una bugia: il file esiste, non è
-                  // leggibile adesso). Due casi distinti, perché non sono la stessa
-                  // cosa: la query è ancora in volo (⏳, il contenuto arriverà),
-                  // oppure è finita e quel documento non c'è (⚠️, non arriverà mai:
-                  // una ⏳ eterna direbbe il contrario).
-                  var letto = contenutiAllegati !== null;
-                  return (
-                    <div
-                      key={i}
-                      data-testid={letto ? 'allegato-non-disponibile' : 'allegato-in-caricamento'}
-                      style={stileFile}
-                      title={letto ? 'Contenuto del file non disponibile' : 'Contenuto in caricamento'}
-                    >
-                      {allegatoIcona(al)} {nome} {letto ? '⚠️' : '⏳'}
-                    </div>
-                  );
-                }
-                if (!urlSicuro) {
-                  return (
-                    <div
-                      key={i}
-                      data-testid="allegato-non-cliccabile"
-                      title="Allegato non apribile: link non sicuro"
-                      style={stileFile}
-                    >
-                      {allegatoIcona(al)} {nome} 🔒
-                    </div>
-                  );
-                }
-                // HTML: nessun link verso la data URL (i browser bloccano la navigazione
-                // top-level verso data:), quindi pulsante di anteprima sabbiata + download.
-                if (isHtmlAllegato(al)) {
-                  if (giaCompletato(consegne, chiaveAllegato(c.id, i))) {
-                    return (
-                      <div
-                        key={i}
-                        data-testid="allegato-gia-completato"
-                        title="Già completato: non si riapre"
-                        style={Object.assign({}, stileFile, {
-                          color: 'var(--sb-text-3)',
-                          borderColor: 'var(--sb-line)',
-                          opacity: 0.85,
-                        })}
-                      >
-                        {allegatoIcona(al)} {nome} <span style={{ color: 'var(--sb-success-fg)' }}>✓ completato</span>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div key={i} data-testid="riga-allegato-html" style={{ display: 'flex', gap: 4 }}>
-                      <button
-                        type="button"
-                        onClick={function () {
-                          // Si passa una copia con l'url risolto: l'anteprima legge
-                          // `al.url`, che nelle card nuove non è nel documento.
-                          setHtmlPreview({ al: Object.assign({}, al, { url: url }), i: i });
-                        }}
-                        style={Object.assign({}, stileFile, {
-                          flex: 1,
-                          minWidth: 0,
-                          cursor: 'pointer',
-                          textAlign: 'left' as const,
-                        })}
-                      >
-                        {allegatoIcona(al)} {nome}
-                      </button>
-                      <a href={url} download={nome} title="Scarica" aria-label={'Scarica ' + nome} style={stileFile}>
-                        ⬇
-                      </a>
-                    </div>
-                  );
-                }
-                return (
-                  <a key={i} href={url} target="_blank" rel="noopener noreferrer" style={stileFile}>
-                    {allegatoIcona(al)} {nome}
-                  </a>
-                );
-              })}
-              {htmlPreview && (
-                <Suspense fallback={null}>
-                  <LazyAllegatoHtmlPreview
-                    al={htmlPreview.al}
-                    indice={htmlPreview.i}
-                    onChiudi={function () {
-                      setHtmlPreview(null);
-                    }}
-                    onCompletato={function () {
-                      // L'allegato dichiara di essere finito. Lo registriamo per non
-                      // riproporglielo: NON è un voto (vedi allegato-consegna.ts).
-                      var u = $.user && $.user.uid;
-                      if (!u) return;
-                      var chiave = chiaveAllegato(c.id, htmlPreview.i);
-                      registraConsegna(u, chiave);
-                      // Aggiorna anche in memoria: senza, la riga resterebbe riapribile
-                      // finché non si ricarica la pagina, e sembrerebbe che il
-                      // "non ripeterlo" non funzioni.
-                      setConsegne(function (precedente) {
-                        return Object.assign({}, precedente, { [chiave]: new Date().toISOString() });
-                      });
-                    }}
-                  />
-                </Suspense>
-              )}
-            </div>
-          )}
-
-          {/* Links */}
-          {cardLinks.length > 0 && (
-            <div className="cd-section" style={{ marginBottom: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-text-3)', marginBottom: 8, letterSpacing: 1.2 }}>🔗 LINK</div>
-              {cardLinks.map(function (link: any, i: any) {
-                // Allowlist URL: senza questo, `javascript:` finiva in un href e il
-                // click del docente eseguiva codice con la sua sessione aperta. Il
-                // blocco 🔗 LINK della modale NON è gated su isProf e `links` non è
-                // fra i campi vietati dalle rules: la proposta di uno studente porta
-                // i link che vuole. Lo stesso controllo esiste già in app-utils.tsx
-                // (normalizeLinks) per l'altro renderer dei link: qui mancava, quindi
-                // due renderer dello stesso dato con regole diverse.
-                if (!link.url || !sbSafeUrl(link.url)) return null;
-                return (
-                  <a
-                    key={i}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: 'block',
-                      color: 'var(--sb-primary-fg)',
-                      fontSize: 13,
-                      marginBottom: 6,
-                      wordBreak: 'break-all',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {'🔗 ' + (link.label || link.url)}
-                  </a>
-                );
-              })}
-            </div>
-          )}
+          {/* File attachments & links */}
+          <AttachmentsSection
+            c={c}
+            userUid={$.user && $.user.uid}
+            contenutiAllegati={contenutiAllegati}
+            cardLinks={cardLinks}
+            consegne={consegne}
+            setConsegne={setConsegne}
+          />
 
           {/* Scadenza: il tick vive nella foglia, non qui (vedi ScadenzaDetail) */}
           {c.scadenza && (

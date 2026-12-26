@@ -38,6 +38,13 @@ function CercaModalInner(props: any) {
   var [debouncedQ, setDebouncedQ] = useState('');
   var [activeIdx, setActiveIdx] = useState(0);
 
+  // Chiude eventuali menu a tendina dell'header (Notifiche / Anno) quando si
+  // apre la Command Palette, evitando sovrapposizioni anche via Ctrl+K.
+  useEffect(function () {
+    if (props.setShowNotifiche) props.setShowNotifiche(false);
+    if (props.setShowAnnoMenu) props.setShowAnnoMenu(false);
+  }, []);
+
   useEffect(
     function () {
       if (debounceMs <= 0) {
@@ -248,9 +255,10 @@ function CercaModalInner(props: any) {
         [
           { k: 'bacheca', icona: '📌', titolo: 'Vai a Bacheca', sub: 'Torna alla griglia delle card' },
           { k: 'analisi', icona: '🤖', titolo: 'Vai ad Analisi AI', sub: 'Report e sintesi dei commenti' },
-          { k: 'studenti', icona: '👥', titolo: 'Vai a Studenti', sub: 'Elenco classi e assegnazioni' },
+          { k: '$.studenti', icona: '👥', titolo: 'Vai a Studenti', sub: 'Elenco classi e assegnazioni' },
         ].forEach(function (v) {
-          if (props.view === v.k) return;
+          var attiva = v.k === '$.studenti' ? !!props.viewStudenti || props.view === '$.studenti' : !props.viewStudenti && props.view === v.k;
+          if (attiva) return;
           list.push({
             id: 'cmd-view-' + v.k,
             icona: v.icona,
@@ -260,8 +268,35 @@ function CercaModalInner(props: any) {
             esegui: function () {
               setShowCerca(false);
               props.setView(v.k);
+              if (props.setViewStudenti) props.setViewStudenti(v.k === '$.studenti');
             },
           });
+        });
+      }
+      if (props.setShowStampa) {
+        list.push({
+          id: 'cmd-stampa',
+          icona: '🖨️',
+          titolo: 'Stampa o esporta PDF',
+          sottotitolo: 'Apri anteprima di stampa della bacheca',
+          chiavi: 'stampa pdf esporta bacheca print',
+          esegui: function () {
+            setShowCerca(false);
+            props.setShowStampa(true);
+          },
+        });
+      }
+      if (!isStudentView && props.setShowWordCloud) {
+        list.push({
+          id: 'cmd-wordcloud',
+          icona: '☁️',
+          titolo: 'Word Cloud commenti',
+          sottotitolo: 'Parole ricorrenti nelle discussioni',
+          chiavi: 'word cloud parole commenti nuvola tag',
+          esegui: function () {
+            setShowCerca(false);
+            props.setShowWordCloud(true);
+          },
         });
       }
       if (!isStudentView && props.setAulaMode) {
@@ -331,6 +366,10 @@ function CercaModalInner(props: any) {
       props.setFilterClasse,
       props.setView,
       props.view,
+      props.viewStudenti,
+      props.setViewStudenti,
+      props.setShowStampa,
+      props.setShowWordCloud,
       props.setAulaMode,
       props.aulaMode,
       props.toggleTheme,

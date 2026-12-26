@@ -8,6 +8,10 @@ function Header__({ $ }: any) {
   // Lookup indicizzata, non ternario: la guardia tema-token vieta ternari su isLight.
   var prossimoTema = ['chiaro', 'scuro'][Number(isLight === true)];
   var toggleTheme = $.toggleTheme || function () {};
+  function chiudiMenuHeader() {
+    if ($.setShowAnnoMenu) $.setShowAnnoMenu(false);
+    if ($.setShowNotifiche) $.setShowNotifiche(false);
+  }
   return (
     <div className="sb-header-shell">
       <header
@@ -162,8 +166,12 @@ function Header__({ $ }: any) {
       >
         <button
           type="button"
+          aria-haspopup="menu"
+          aria-expanded={!!$.showAnnoMenu}
+          aria-label={'Anno scolastico ' + $.annoScolastico}
           onClick={function (e: any) {
             e.stopPropagation();
+            if ($.setShowNotifiche) $.setShowNotifiche(false);
             $.setShowAnnoMenu(function (v: any) {
               return !v;
             });
@@ -297,6 +305,7 @@ function Header__({ $ }: any) {
                 title={t.t}
                 aria-pressed={$.view === t.k}
                 onClick={function () {
+                  chiudiMenuHeader();
                   $.setView(t.k);
                   $.setViewStudenti(t.k === '$.studenti');
                 }}
@@ -332,6 +341,7 @@ function Header__({ $ }: any) {
         aria-label="Cerca nelle card"
         title="Cerca nelle card"
         onClick={function () {
+          chiudiMenuHeader();
           $.setShowCerca(true);
         }}
         style={{
@@ -363,9 +373,12 @@ function Header__({ $ }: any) {
             type="button"
             className="sb-icon-btn"
             aria-label="Notifiche"
+            aria-haspopup="menu"
+            aria-expanded={!!$.showNotifiche}
             title={($.nonLette || 0) > 0 ? $.nonLette + ' notifiche non lette' : 'Notifiche'}
             onClick={function (e: any) {
               e.stopPropagation();
+              if ($.setShowAnnoMenu) $.setShowAnnoMenu(false);
               $.setShowNotifiche(function (v: any) {
                 return !v;
               });
@@ -494,16 +507,26 @@ function Header__({ $ }: any) {
                         : n.tipo === 'ammonizione'
                           ? '⚠️'
                           : '💬';
+                  var apriNotifica = function () {
+                    $.segnaLetta(n.id);
+                    $.setShowNotifiche(false);
+                    var card = ($.cards || $.visibleSorted || []).find(function (c: any) {
+                      return String(c.id) === String(n.cardId);
+                    });
+                    if (card && $.openCard) $.openCard(card);
+                  };
                   return (
                     <div
                       key={n.id}
-                      onClick={function () {
-                        $.segnaLetta(n.id);
-                        $.setShowNotifiche(false);
-                        var card = ($.cards || $.visibleSorted || []).find(function (c: any) {
-                          return String(c.id) === String(n.cardId);
-                        });
-                        if (card && $.openCard) $.openCard(card);
+                      role="button"
+                      tabIndex={0}
+                      className="sb-notif-item"
+                      onClick={apriNotifica}
+                      onKeyDown={function (e: any) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          apriNotifica();
+                        }
                       }}
                       style={{
                         display: 'flex',
@@ -578,6 +601,7 @@ function Header__({ $ }: any) {
             aria-label="Ammonizioni"
             title="Ammonizioni"
             onClick={function () {
+              chiudiMenuHeader();
               $.setShowAmm({ autore: null, cardId: null, cmId: null });
             }}
             style={{ background: 'transparent', border: 'none', color: 'var(--sb-warn-fg)' }}
@@ -592,6 +616,7 @@ function Header__({ $ }: any) {
           aria-label="Stampa bacheca"
           title="Stampa / salva PDF della bacheca"
           onClick={function () {
+            chiudiMenuHeader();
             $.setShowStampa(true);
           }}
           style={{ background: 'transparent', border: 'none', color: 'var(--sb-text-2)' }}
@@ -605,6 +630,7 @@ function Header__({ $ }: any) {
           aria-label="QR Code bacheca"
           title="QR Code bacheca"
           onClick={function () {
+            chiudiMenuHeader();
             $.setShowQR(true);
           }}
           style={{ background: 'transparent', border: 'none', color: 'var(--sb-text-2)' }}
@@ -617,6 +643,7 @@ function Header__({ $ }: any) {
         <button
           type="button"
           onClick={function () {
+            chiudiMenuHeader();
             $.setPreviewSt(function (v: any) {
               return !v;
             });
@@ -642,6 +669,7 @@ function Header__({ $ }: any) {
         <button
           type="button"
           onClick={function () {
+            chiudiMenuHeader();
             $.setShowProfilo(true);
           }}
           style={{

@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import filterBtn from './filterBtn.ts';
 import { S as SGlobal } from '../app-utils.tsx';
 import { imgUsageKB } from '../app-provider-helpers.ts';
+import { sbSafeUrl } from '../utils/format.ts';
 import AllegatiPanel from './AllegatiPanel.tsx';
 import OpzioniSondaggio from './OpzioniSondaggio.tsx';
 
@@ -191,6 +192,7 @@ function NuovaCardModal(props: any) {
                   <button
                     type="button"
                     key={t.v}
+                    aria-pressed={sel}
                     onClick={function () {
                       setForm(function (p: any) {
                         return Object.assign({}, p, { tipo: t.v });
@@ -217,11 +219,21 @@ function NuovaCardModal(props: any) {
           )}
           {
             <div style={{ marginBottom: 10 }}>
-              {
-                <label className="u-label" style={{ display: 'block', marginBottom: 4 }}>
-                  TITOLO *
-                </label>
-              }
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                <label className="u-label">TITOLO *</label>
+                {form.titolo && form.titolo.length >= 180 && (
+                  <span
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      color: form.titolo.length >= 240 ? 'var(--sb-warn-fg)' : 'var(--sb-text-3)',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {form.titolo.length + '/250'}
+                  </span>
+                )}
+              </div>
               {
                 <input
                   value={form.titolo}
@@ -278,6 +290,7 @@ function NuovaCardModal(props: any) {
                   {
                     <button
                       type="button"
+                      aria-pressed={!!(form.classi && form.classi.indexOf('TUTTE') >= 0)}
                       onClick={function () {
                         setForm(function (f: any) {
                           var isAll = f.classi && f.classi.indexOf('TUTTE') >= 0;
@@ -298,6 +311,7 @@ function NuovaCardModal(props: any) {
                       <button
                         type="button"
                         key={cl}
+                        aria-pressed={!!sel}
                         onClick={function () {
                           setForm(function (f: any) {
                             var cur = (f.classi || []).filter(function (x: any) {
@@ -498,6 +512,54 @@ function NuovaCardModal(props: any) {
                         style={Object.assign({}, S.input, { fontSize: 11 })}
                       />
                     }
+                    {(function () {
+                      var urlTrim = String((l && l.url) || '').trim();
+                      if (!urlTrim || sbSafeUrl(urlTrim)) return null;
+                      var senzaSchema = !/^[a-z][a-z0-9+.-]*:/i.test(urlTrim);
+                      return (
+                        <div
+                          role="alert"
+                          style={{
+                            marginTop: 5,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 8,
+                            flexWrap: 'wrap',
+                            fontSize: 11,
+                            color: 'var(--sb-danger-fg)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <span>⚠️ URL non valido: usa un indirizzo http:// o https://</span>
+                          {senzaSchema && (
+                            <button
+                              type="button"
+                              onClick={function () {
+                                setForm(function (p: any) {
+                                  var ls = p.links.map(function (x: any, j: number) {
+                                    return j === i ? Object.assign({}, x, { url: 'https://' + urlTrim }) : x;
+                                  });
+                                  return Object.assign({}, p, { links: ls });
+                                });
+                              }}
+                              style={{
+                                background: 'var(--sb-primary-soft-bg)',
+                                border: '1px solid var(--sb-primary-soft-border)',
+                                borderRadius: 999,
+                                padding: '2px 9px',
+                                fontSize: 10.5,
+                                fontWeight: 700,
+                                color: 'var(--sb-primary-fg)',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              + https://
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -659,10 +721,10 @@ function NuovaCardModal(props: any) {
                               color: '#fff',
                               border: 'none',
                               borderRadius: '50%',
-                              width: 16,
-                              height: 16,
+                              width: 24,
+                              height: 24,
                               cursor: 'pointer',
-                              fontSize: 11,
+                              fontSize: 13,
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',

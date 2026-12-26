@@ -24,6 +24,8 @@ import { describe, it, expect } from 'vitest';
 const TERNARIO = /\bisLight\b(?:\s*===\s*(?:true|false)\s*)?\s*\?(?!\s*:)/g;
 import cardItemRaw from './CardItem.tsx?raw';
 import cardDetailRaw from './CardDetail.tsx?raw';
+import attachmentsSectionRaw from './carddetail/AttachmentsSection.tsx?raw';
+import bachecaHeroRaw from './BachecaHero.tsx?raw';
 import commentsRaw from './carddetail/CommentsSection.tsx?raw';
 import partecipazioneRaw from './carddetail/PartecipazionePanel.tsx?raw';
 import filterBarRaw from './FilterBar.tsx?raw';
@@ -53,6 +55,8 @@ var FILE: Record<string, string> = {
   'CardGrid.tsx': cardGridRaw,
   'Diagnostica.tsx': diagnosticaRaw,
   'AppLayout.tsx': appLayoutRaw,
+  'BachecaHero.tsx': bachecaHeroRaw,
+  'carddetail/AttachmentsSection.tsx': attachmentsSectionRaw,
   'Header.tsx': headerRaw,
   'ProposalsPanel.tsx': proposalsRaw,
   'modals/PrivacyModal.tsx': privacyModalRaw,
@@ -68,6 +72,7 @@ describe('temi · nessun nuovo ternario isLight nei file migrati', function () {
     // inosservato e il tema sbagliato non sarebbe visto da nessun test.
     expect(Object.keys(FILE).sort()).toEqual([
       'AppLayout.tsx',
+      'BachecaHero.tsx',
       'CardDetail.tsx',
       'CardGrid.tsx',
       'CardItem.tsx',
@@ -78,6 +83,7 @@ describe('temi · nessun nuovo ternario isLight nei file migrati', function () {
       'PartecipazionePanel.tsx',
       'ProposalsPanel.tsx',
       'SommarioModal.tsx',
+      'carddetail/AttachmentsSection.tsx',
       'modals/AmmModal.tsx',
       'modals/GuidaModal.tsx',
       'modals/NuovaCardModal.tsx',

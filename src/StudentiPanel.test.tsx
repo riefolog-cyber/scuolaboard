@@ -162,4 +162,35 @@ describe('StudentiPanel', () => {
     expect($.showToast).toHaveBeenCalledWith('Esportazione non riuscita in questo browser', 'err');
     (window as any).Blob = origBlob;
   });
+
+  it('filtra per classe / da assegnare via pillole e KPI e copia email del filtro', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    renderPanel({
+      studenti: [
+        { uid: '1', nome: 'Mario', cognome: 'Rossi', classe: '1AO', email: 'm@x.it' },
+        { uid: '2', nome: 'Anna', cognome: 'Bianchi', classe: '1AI', email: 'a@x.it' },
+        { uid: '3', nome: 'Luca', cognome: 'Neri', classe: null, email: 'l@x.it' },
+      ],
+    });
+
+    // Filtro pillola 1AO: restano solo i 1AO
+    fireEvent.click(screen.getByRole('button', { name: '1AO (1)' }));
+    expect(screen.getByText('Mario Rossi')).toBeInTheDocument();
+    expect(screen.queryByText('Anna Bianchi')).toBeNull();
+
+    // Copia email del filtro corrente (1AO -> m@x.it)
+    fireEvent.click(screen.getByRole('button', { name: /Copia email/ }));
+    await Promise.resolve();
+    expect(writeText).toHaveBeenCalledWith('m@x.it');
+
+    // KPI "Da assegnare" attiva il filtro _senza
+    fireEvent.click(screen.getByRole('button', { name: /Da assegnare/ }));
+    expect(screen.getByText('Luca Neri')).toBeInTheDocument();
+    expect(screen.queryByText('Mario Rossi')).toBeNull();
+  });
 });
