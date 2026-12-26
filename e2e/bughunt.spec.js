@@ -495,3 +495,38 @@ test('Command Palette e StudentiPanel: chiude Notifiche, apre Studenti, filtra p
 
   expect(fatalErrors(errors), 'Errori fatali: ' + JSON.stringify(fatalErrors(errors))).toEqual([]);
 });
+
+test('OfflineBanner, anteprima proposta e Word Cloud interattiva: flussi completi in Chrome', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 15000 });
+
+  // 1) OfflineBanner reattivo agli eventi browser offline/online
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await expect(page.getByRole('status').filter({ hasText: 'Sei offline' })).toBeVisible({ timeout: 5000 });
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByRole('status').filter({ hasText: 'Sei offline' })).toHaveCount(0);
+
+  // 2) Anteprima 1-click proposta in attesa
+  await page.getByRole('button', { name: /Proposta di Luca/ }).click();
+  await expect(page.getByRole('dialog', { name: /Proposta di Luca/ })).toBeVisible({ timeout: 5000 });
+  await page.getByRole('button', { name: 'Chiudi card' }).click();
+  await expect(page.getByRole('dialog', { name: /Proposta di Luca/ })).toHaveCount(0);
+
+  // 3) Word Cloud interattiva da Command Palette con drill-down sulla card
+  await page.keyboard.press('Control+k');
+  const searchModal = page.locator('[style*="z-index: 520"]');
+  await expect(searchModal).toBeVisible({ timeout: 5000 });
+  await searchModal.getByRole('button', { name: /Word Cloud commenti/ }).click();
+
+  const wcModal = page.getByRole('dialog', { name: /Analisi parole per classe/ });
+  await expect(wcModal).toBeVisible({ timeout: 5000 });
+  await wcModal.getByRole('button', { name: 'punto' }).click();
+  await expect(wcModal.getByText('Card con «punto» (1)')).toBeVisible({ timeout: 5000 });
+  await wcModal.getByRole('button', { name: /Lezione su X/ }).click();
+
+  await expect(page.getByRole('dialog', { name: /Lezione su X/ })).toBeVisible({ timeout: 5000 });
+  await page.getByRole('button', { name: 'Chiudi card' }).click();
+
+  expect(fatalErrors(errors), 'Errori fatali: ' + JSON.stringify(fatalErrors(errors))).toEqual([]);
+});

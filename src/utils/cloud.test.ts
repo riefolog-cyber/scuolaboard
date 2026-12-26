@@ -9,7 +9,7 @@
 // vale per tutte) spariva. In più i commenti non erano filtrati per classe, quindi il
 // cloud della 3A conteneva anche quello che aveva scritto la 3B sulla stessa card.
 import { describe, it, expect } from 'vitest';
-import { buildWordCloud, collectCloudStats } from './cloud.ts';
+import { buildWordCloud, collectCloudStats, findCardsByCloudWord } from './cloud.ts';
 
 /** Parole del cloud, nell'ordine in cui escono. */
 function parole(cards: any[], target: string): string[] {
@@ -102,5 +102,39 @@ describe('cloud · tolleranza ai dati sporchi', function () {
       buildWordCloud([card], 'tutte');
     }).not.toThrow();
     expect(collectCloudStats([card], 'tutte')).toEqual({ cardCount: 1, commentCount: 1, studentCount: 0 });
+  });
+});
+
+describe('findCardsByCloudWord', function () {
+  it('trova e ordina le card per occorrenze rispettando il filtro classe', function () {
+    var c1 = {
+      id: 'c1',
+      classi: ['TUTTE'],
+      commenti: [{ classe: '3A', testo: 'algebra e algebra', risposte: [{ testo: 'algebra' }] }],
+    };
+    var c2 = {
+      id: 'c2',
+      classi: ['TUTTE'],
+      commenti: [{ classe: '3A', testo: 'introduzione algebra' }, { classe: '3B', testo: 'algebra algebra' }],
+    };
+    var c3 = {
+      id: 'c3',
+      classi: ['3B'],
+      commenti: [{ classe: '3B', testo: 'algebra solo 3B' }],
+    };
+
+    var res3A = findCardsByCloudWord([c1, c2, c3], 'classe_3A', 'Algebra');
+    expect(res3A.map((r) => [r.card.id, r.count])).toEqual([
+      ['c1', 3],
+      ['c2', 1],
+    ]);
+
+    var resTutte = findCardsByCloudWord([c1, c2, c3], 'tutte', 'algebra');
+    expect(resTutte.map((r) => [r.card.id, r.count])).toEqual([
+      ['c1', 3],
+      ['c2', 3],
+      ['c3', 1],
+    ]);
+    expect(findCardsByCloudWord([c1], 'tutte', '')).toEqual([]);
   });
 });

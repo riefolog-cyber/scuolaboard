@@ -33,6 +33,7 @@ import cardGridRaw from './CardGrid.tsx?raw';
 import diagnosticaRaw from './Diagnostica.tsx?raw';
 import appLayoutRaw from './AppLayout.tsx?raw';
 import headerRaw from './Header.tsx?raw';
+import offlineBannerRaw from './OfflineBanner.tsx?raw';
 import proposalsRaw from './ProposalsPanel.tsx?raw';
 import privacyModalRaw from './modals/PrivacyModal.tsx?raw';
 import guidaModalRaw from './modals/GuidaModal.tsx?raw';
@@ -58,6 +59,7 @@ var FILE: Record<string, string> = {
   'BachecaHero.tsx': bachecaHeroRaw,
   'carddetail/AttachmentsSection.tsx': attachmentsSectionRaw,
   'Header.tsx': headerRaw,
+  'OfflineBanner.tsx': offlineBannerRaw,
   'ProposalsPanel.tsx': proposalsRaw,
   'modals/PrivacyModal.tsx': privacyModalRaw,
   'modals/GuidaModal.tsx': guidaModalRaw,
@@ -80,6 +82,7 @@ describe('temi · nessun nuovo ternario isLight nei file migrati', function () {
       'Diagnostica.tsx',
       'FilterBar.tsx',
       'Header.tsx',
+      'OfflineBanner.tsx',
       'PartecipazionePanel.tsx',
       'ProposalsPanel.tsx',
       'SommarioModal.tsx',

@@ -1,6 +1,6 @@
 // CardGrid.test.tsx — Tests for CardGrid component
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 // Mock window globals needed by CardGrid and CardItem
@@ -192,5 +192,31 @@ describe('CardGrid', () => {
     var { container } = render(React.createElement(CardGrid, { $ }));
     expect(container.querySelector('#timeline-day-2026-12-20')).toBeTruthy();
     expect(screen.getByText('Verifica di fine modulo')).toBeTruthy();
+  });
+
+  it('pagina progressivamente oltre 60 card ed espande con Mostra altre', () => {
+    var molte = Array.from({ length: 70 }, function (_, i) {
+      return {
+        id: 'p' + i,
+        titolo: 'Card Pagina ' + i,
+        tipo: 'nota',
+        classi: ['TUTTE'],
+        commenti: [],
+        likes: 0,
+        likesBy: [],
+        reazioni: {},
+        visibile: true,
+        data: new Date().toISOString(),
+        autore: 'Prof',
+      };
+    });
+    var $ = make$({ cards: molte, visible: molte, visibleSorted: molte });
+    render(React.createElement(CardGrid, { $ }));
+    expect(screen.getByText('Mostrate 60 di 70 card')).toBeTruthy();
+    expect(screen.queryByText('Card Pagina 69')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostra altre 10' }));
+    expect(screen.getByText('Card Pagina 69')).toBeTruthy();
+    expect(screen.queryByText(/Mostrate .* di 70 card/)).toBeNull();
   });
 });

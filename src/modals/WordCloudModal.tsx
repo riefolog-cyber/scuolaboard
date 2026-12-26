@@ -1,18 +1,17 @@
 // WordCloudModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { findCardsByCloudWord } from '../utils/cloud.ts';
 import ModalShell from './ModalShell.tsx';
 
+// Palette 100% basata su token theme-aware (AA in tema scuro e chiaro).
 var WCCOLORS = [
-  '#a5b4fc',
-  '#c084fc',
-  '#67e8f9',
-  'var(--c-success, #4ade80)',
-  'var(--c-warn, #fbbf24)',
-  'var(--c-danger, #f87171)',
-  '#fb923c',
-  '#e879f9',
-  '#34d399',
-  '#60a5fa',
+  'var(--sb-primary-fg)',
+  'var(--sb-info-fg)',
+  'var(--sb-success-fg)',
+  'var(--sb-warn-fg)',
+  'var(--sb-danger-fg)',
+  'var(--sb-text-1)',
+  'var(--sb-text-2)',
 ];
 
 function WordCloudModal(props: any) {
@@ -23,6 +22,23 @@ function WordCloudModal(props: any) {
   var setShowWordCloud = props.setShowWordCloud;
   var buildWordCloud = props.buildWordCloud;
   var collectCloudStats = props.collectCloudStats;
+  var [parolaSel, setParolaSel] = useState<string | null>(null);
+  var [copiato, setCopiato] = useState(false);
+  var copiaTimerRef = useRef<any>(null);
+
+  useEffect(
+    function () {
+      setParolaSel(null);
+    },
+    [wcTarget, aperto]
+  );
+
+  useEffect(function () {
+    return function () {
+      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+    };
+  }, []);
+
   var parole = useMemo(
     function () {
       if (!aperto || typeof buildWordCloud !== 'function') return [];
@@ -39,9 +55,35 @@ function WordCloudModal(props: any) {
     },
     [aperto, collectCloudStats, cards, wcTarget]
   );
+  var cardMatch = useMemo(
+    function () {
+      if (!aperto || !parolaSel) return [];
+      return findCardsByCloudWord(cards, wcTarget || 'tutte', parolaSel);
+    },
+    [aperto, cards, wcTarget, parolaSel]
+  );
+
   if (!aperto) return null;
   var maxFreq = parole.length > 0 ? parole[0][1] : 1;
   var aiCardClasses = props.aiCardClasses || [];
+
+  function copiaParole() {
+    var testo = parole
+      .map(function (entry: any) {
+        return entry[0] + ' (' + entry[1] + ')';
+      })
+      .join(', ');
+    if (!testo) return;
+    var nav: any = typeof navigator !== 'undefined' ? navigator : null;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {});
+    }
+    setCopiato(true);
+    if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
+    copiaTimerRef.current = setTimeout(function () {
+      setCopiato(false);
+    }, 2000);
+  }
   return (
     <ModalShell
       open={true}
@@ -63,6 +105,7 @@ function WordCloudModal(props: any) {
           </p>
         </div>
         <button
+          type="button"
           aria-label="Chiudi"
           className="sb-modal-close"
           onClick={function () {
@@ -75,6 +118,8 @@ function WordCloudModal(props: any) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16, alignItems: 'center' }}>
         <div style={{ fontSize: 11, color: 'var(--sb-text-3)', fontWeight: 700 }}>Filtro classi:</div>
         <button
+          type="button"
+          aria-pressed={(wcTarget || 'tutte') === 'tutte'}
           onClick={function () {
             setWcTarget('tutte');
           }}
@@ -94,7 +139,9 @@ function WordCloudModal(props: any) {
         {aiCardClasses.map(function (cl: any) {
           return (
             <button
+              type="button"
               key={cl}
+              aria-pressed={wcTarget === 'classe_' + cl}
               onClick={function () {
                 setWcTarget('classe_' + cl);
               }}
@@ -154,37 +201,138 @@ function WordCloudModal(props: any) {
                 justifyContent: 'center',
                 alignItems: 'center',
                 padding: '12px 0',
-                minHeight: 200,
+                minHeight: 160,
               }}
             >
               {parole.map(function (entry: any, i: number) {
                 var parola = entry[0],
                   freq = entry[1];
-                var size = Math.round(12 + (freq / maxFreq) * 28);
-                var opacity = 0.45 + (freq / maxFreq) * 0.55;
+                var size = Math.round(12 + (freq / maxFreq) * 26);
+                var opacity = 0.78 + (freq / maxFreq) * 0.22;
                 var color = WCCOLORS[i % WCCOLORS.length];
+                var selezionata = parolaSel === parola;
                 return (
-                  <span
+                  <button
+                    type="button"
                     key={parola}
-                    title={freq + ' occorrenze'}
+                    aria-pressed={selezionata}
+                    title={freq + ' occorrenze — clicca per vedere le card'}
                     className="fadein"
+                    onClick={function () {
+                      setParolaSel(selezionata ? null : parola);
+                    }}
                     style={{
                       fontSize: size,
-                      fontWeight: freq / maxFreq > 0.5 ? 800 : 600,
-                      color: color,
+                      fontWeight: freq / maxFreq > 0.5 || selezionata ? 800 : 600,
+                      color: selezionata ? 'var(--sb-primary-fg)' : color,
                       opacity: opacity,
                       lineHeight: 1.2,
-                      cursor: 'default',
+                      cursor: 'pointer',
+                      background: selezionata ? 'var(--sb-primary-soft-bg)' : 'transparent',
+                      border: '1px solid ' + (selezionata ? 'var(--sb-primary-soft-border)' : 'transparent'),
                       transition: 'all .2s',
-                      padding: '2px 4px',
-                      borderRadius: 4,
+                      padding: '3px 8px',
+                      minHeight: 28,
+                      borderRadius: 999,
+                      fontFamily: 'inherit',
                       animationDelay: i * 0.02 + 's',
                     }}
                   >
                     {parola}
-                  </span>
+                  </button>
                 );
               })}
+            </div>
+          )}
+          {parolaSel && (
+            <div
+              role="region"
+              aria-label={'Card con la parola ' + parolaSel}
+              style={{
+                marginTop: 12,
+                padding: '12px 14px',
+                borderRadius: 14,
+                background: 'var(--sb-surface)',
+                border: '1px solid var(--sb-primary-soft-border)',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: cardMatch.length > 0 ? 8 : 0,
+                }}
+              >
+                <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--sb-primary-fg)' }}>
+                  {'Card con «' + parolaSel + '» (' + cardMatch.length + ')'}
+                </span>
+                <button
+                  type="button"
+                  onClick={function () {
+                    setParolaSel(null);
+                  }}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--sb-text-3)',
+                    cursor: 'pointer',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    minHeight: 24,
+                    padding: '2px 6px',
+                  }}
+                >
+                  ✕ Pulisci
+                </button>
+              </div>
+              {cardMatch.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {cardMatch.map(function (item) {
+                    return (
+                      <button
+                        type="button"
+                        key={item.card.id}
+                        onClick={function () {
+                          setShowWordCloud(false);
+                          if (props.openCard) props.openCard(item.card);
+                        }}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          padding: '7px 11px',
+                          borderRadius: 10,
+                          background: 'var(--sb-bubble)',
+                          border: '1px solid var(--sb-line)',
+                          color: 'var(--sb-text-1)',
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                          fontFamily: 'inherit',
+                        }}
+                      >
+                        <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {item.card.titolo || 'Card senza titolo'}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 800,
+                            color: 'var(--sb-primary-fg)',
+                            fontVariantNumeric: 'tabular-nums',
+                          }}
+                        >
+                          {item.count + '×'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
           {parole.length > 0 && (
@@ -196,18 +344,26 @@ function WordCloudModal(props: any) {
                 display: 'flex',
                 gap: 12,
                 flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
               }}
             >
-              {
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
                   {'Parole analizzate: ' + parole.length}
                 </span>
-              }
-              {
                 <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
                   {'Parola più usata: ' + parole[0][0] + ' (' + parole[0][1] + 'x)'}
                 </span>
-              }
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={copiaParole}
+                style={{ borderRadius: 999, minHeight: 28 }}
+              >
+                {copiato ? '✓ Copiato' : '📋 Copia parole'}
+              </button>
             </div>
           )}
     </ModalShell>

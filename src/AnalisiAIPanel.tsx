@@ -149,15 +149,21 @@ function AnalisiAIPanel({ $ }: any) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'analisi-ai-' + (slug || 'bacheca') + '.md';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    try {
+      var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'analisi-ai-' + (slug || 'bacheca') + '.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    } catch (e) {
+      if ($.showToast) $.showToast('Esportazione non riuscita in questo browser', 'err');
+    }
   }
 
   return (
@@ -222,6 +228,7 @@ function AnalisiAIPanel({ $ }: any) {
             })}
           </select>
           <button
+            type="button"
             onClick={function () {
               $.runAI();
             }}
@@ -264,6 +271,7 @@ function AnalisiAIPanel({ $ }: any) {
 
       {$.aiErr && (
         <div
+          role="alert"
           style={{
             background: 'var(--sb-danger-soft-bg)',
             border: '1px solid var(--sb-danger-soft-border)',

@@ -22,6 +22,7 @@ import bachecaHeroRaw from './BachecaHero.tsx?raw';
 import cardGridRaw from './CardGrid.tsx?raw';
 import appLayoutRaw from './AppLayout.tsx?raw';
 import headerRaw from './Header.tsx?raw';
+import offlineBannerRaw from './OfflineBanner.tsx?raw';
 import filterBarRaw from './FilterBar.tsx?raw';
 import commentsRaw from './carddetail/CommentsSection.tsx?raw';
 import partecipazioneRaw from './carddetail/PartecipazionePanel.tsx?raw';
@@ -69,6 +70,7 @@ var SOGLIE: Record<string, number> = {
   'CardGrid.tsx': 0,
   'AppLayout.tsx': 0,
   'Header.tsx': 0,
+  'OfflineBanner.tsx': 0,
   'FilterBar.tsx': 0,
   'CommentsSection.tsx': 0,
   'PartecipazionePanel.tsx': 0,
@@ -113,6 +115,7 @@ var FILE: Record<string, string> = {
   'CardGrid.tsx': cardGridRaw,
   'AppLayout.tsx': appLayoutRaw,
   'Header.tsx': headerRaw,
+  'OfflineBanner.tsx': offlineBannerRaw,
   'FilterBar.tsx': filterBarRaw,
   'CommentsSection.tsx': commentsRaw,
   'PartecipazionePanel.tsx': partecipazioneRaw,

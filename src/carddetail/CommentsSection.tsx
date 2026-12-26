@@ -1,4 +1,5 @@
 // CommentsSection.tsx · ScuolaBoard · pannello estratto da CardDetail
+import { memo, useMemo } from 'react';
 import { classeContestoCommenti, commentiVisibili, mostraTuttiCommenti } from '../commenti-classe.ts';
 
 function CommentsSection({ $, c }: any) {
@@ -10,7 +11,12 @@ function CommentsSection({ $, c }: any) {
   // propria classe + i commenti legacy senza classe (visibili a tutti).
   var contesto = classeContestoCommenti($);
   var tutti = mostraTuttiCommenti($);
-  var visibili = commentiVisibili(c.commenti, contesto, tutti);
+  var visibili = useMemo(
+    function () {
+      return commentiVisibili(c.commenti, contesto, tutti);
+    },
+    [c.commenti, contesto, tutti]
+  );
   // Rendering ricorsivo di un commento e delle sue risposte (thread nidificato).
   // parentId = id dell'item GENITORE (usato da executeDelReply per cancellare
   // una risposta dalla lista del genitore, a qualsiasi profondità).
@@ -79,6 +85,7 @@ function CommentsSection({ $, c }: any) {
               <span style={{ fontSize: 10.5, color: 'var(--sb-text-3)' }}>{$.timeAgo(item.data)}</span>
               {!isEditing && (
                 <button
+                  type="button"
                   onClick={function (e: any) {
                     e.stopPropagation();
                     $.setReplyTo({ id: item.id, autore: item.autore });
@@ -91,8 +98,14 @@ function CommentsSection({ $, c }: any) {
                     border: 'none',
                     color: 'var(--sb-primary-fg)',
                     cursor: 'pointer',
-                    fontSize: 11,
-                    padding: '1px 4px',
+                    fontSize: 12,
+                    minWidth: 26,
+                    minHeight: 26,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 8,
+                    padding: '2px 4px',
                     lineHeight: 1,
                   }}
                 >
@@ -101,6 +114,7 @@ function CommentsSection({ $, c }: any) {
               )}
               {canManage && !isEditing && (
                 <button
+                  type="button"
                   onClick={function (e: any) {
                     e.stopPropagation();
                     $.setEditingCm({ id: item.id, testo: item.testo });
@@ -112,8 +126,14 @@ function CommentsSection({ $, c }: any) {
                     border: 'none',
                     color: 'var(--sb-primary-fg)',
                     cursor: 'pointer',
-                    fontSize: 11,
-                    padding: '1px 4px',
+                    fontSize: 12,
+                    minWidth: 26,
+                    minHeight: 26,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 8,
+                    padding: '2px 4px',
                     lineHeight: 1,
                   }}
                 >
@@ -122,6 +142,7 @@ function CommentsSection({ $, c }: any) {
               )}
               {canManage && !isEditing && (
                 <button
+                  type="button"
                   onClick={function (e: any) {
                     e.stopPropagation();
                     $.setConfirmDel(
@@ -137,8 +158,14 @@ function CommentsSection({ $, c }: any) {
                     border: 'none',
                     color: 'var(--sb-danger-fg)',
                     cursor: 'pointer',
-                    fontSize: 11,
-                    padding: '1px 4px',
+                    fontSize: 12,
+                    minWidth: 26,
+                    minHeight: 26,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 8,
+                    padding: '2px 4px',
                     lineHeight: 1,
                   }}
                 >
@@ -166,9 +193,13 @@ function CommentsSection({ $, c }: any) {
                   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && ($.editingCm.testo || '').trim()) {
                     e.preventDefault();
                     $.saveEditCm(c.id);
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    $.setEditingCm(null);
                   }
                 }}
-                placeholder="Modifica il commento… (Ctrl+Invio per salvare)"
+                placeholder="Modifica il commento… (Ctrl+Invio per salvare, Esc per annullare)"
                 aria-label="Testo del commento da modificare"
                 style={{
                   width: '100%',
@@ -189,6 +220,7 @@ function CommentsSection({ $, c }: any) {
               />
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
+                  type="button"
                   onClick={function () {
                     $.saveEditCm(c.id);
                   }}
@@ -201,7 +233,7 @@ function CommentsSection({ $, c }: any) {
                       $.editingCm.testo && $.editingCm.testo.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
                     borderRadius: 999,
-                    color: '#fff',
+                    color: $.editingCm.testo && $.editingCm.testo.trim() ? '#fff' : 'var(--sb-text-3)',
                     fontSize: 11.5,
                     fontWeight: 700,
                     cursor: $.editingCm.testo && $.editingCm.testo.trim() ? 'pointer' : 'not-allowed',
@@ -210,6 +242,7 @@ function CommentsSection({ $, c }: any) {
                   💾 Salva
                 </button>
                 <button
+                  type="button"
                   onClick={function () {
                     $.setEditingCm(null);
                   }}
@@ -265,8 +298,21 @@ function CommentsSection({ $, c }: any) {
                 }}
                 rows={5}
                 maxLength={2000}
+                onKeyDown={function (e: any) {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    if (($.replyTesto || '').trim()) {
+                      e.preventDefault();
+                      $.addReply(item.id);
+                    }
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    $.setReplyTo(null);
+                    $.setReplyTesto('');
+                  }
+                }}
                 placeholder="Scrivi una risposta…"
-                title="Invio per inviare, Shift+Invio per nuova riga"
+                title="Invio per inviare, Shift+Invio per nuova riga, Esc per annullare"
                 aria-label="Testo della risposta"
                 style={{
                   width: '100%',
@@ -287,6 +333,7 @@ function CommentsSection({ $, c }: any) {
               />
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
+                  type="button"
                   onClick={function () {
                     $.addReply(item.id);
                   }}
@@ -299,7 +346,7 @@ function CommentsSection({ $, c }: any) {
                       $.replyTesto && $.replyTesto.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
                     borderRadius: 999,
-                    color: '#fff',
+                    color: $.replyTesto && $.replyTesto.trim() ? '#fff' : 'var(--sb-text-3)',
                     fontSize: 11.5,
                     fontWeight: 700,
                     cursor: $.replyTesto && $.replyTesto.trim() ? 'pointer' : 'not-allowed',
@@ -308,6 +355,7 @@ function CommentsSection({ $, c }: any) {
                   Invia
                 </button>
                 <button
+                  type="button"
                   onClick={function () {
                     $.setReplyTo(null);
                     $.setReplyTesto('');
@@ -331,6 +379,7 @@ function CommentsSection({ $, c }: any) {
           )}
           {!isReply && $.isProf && !$.simulaSt && (
             <button
+              type="button"
               onClick={function (e: any) {
                 e.stopPropagation();
                 $.setShowAmm({ autore: item.autore, cardId: c.id, cmId: item.id });
@@ -370,19 +419,20 @@ function CommentsSection({ $, c }: any) {
         </span>
         {$.isProf && !$.simulaSt && visibili.length >= 2 && (
           <button
+            type="button"
             onClick={function (e: any) {
               e.stopPropagation();
               $.setShowSommario(c.id);
               if (!$.sommarioResult[c.id]) $.riassuntiCommentiRun(c);
             }}
             style={{
-              background: 'rgba(34,197,94,.12)',
-              border: '1px solid rgba(34,197,94,.3)',
+              background: 'var(--sb-success-soft-bg)',
+              border: '1px solid var(--sb-success-soft-border)',
               borderRadius: 20,
               padding: '3px 9px',
               cursor: 'pointer',
               fontSize: 11,
-              color: 'var(--c-success, #4ade80)',
+              color: 'var(--sb-success-fg)',
               fontWeight: 700,
             }}
           >
@@ -453,6 +503,7 @@ function CommentsSection({ $, c }: any) {
           }}
         />
         <button
+          type="button"
           onClick={function () {
             $.addCom(c.id);
           }}
@@ -480,4 +531,4 @@ function CommentsSection({ $, c }: any) {
     </div>
   );
 }
-export default CommentsSection;
+export default memo(CommentsSection);

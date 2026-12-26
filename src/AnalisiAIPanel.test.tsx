@@ -110,4 +110,31 @@ describe('AnalisiAIPanel', () => {
     expect(screen.getByText(/Supporto IA – revisionato dal docente/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Scarica report AI in Markdown' })).toBeInTheDocument();
   });
+
+  it('mostra errore con role="alert" e gestisce errori di esportazione .md con toast', () => {
+    const showToast = vi.fn();
+    render(React.createElement(AnalisiAIPanel, { $: mk$({ aiErr: 'Errore di rete AI', showToast }) }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Errore di rete AI/);
+    expect(screen.getByRole('button', { name: /Avvia analisi AI/ })).toHaveAttribute('type', 'button');
+
+    cleanup();
+    const origBlob = (window as any).Blob;
+    (window as any).Blob = function () {
+      throw new Error('Blob non supportato');
+    };
+    try {
+      render(
+        React.createElement(AnalisiAIPanel, {
+          $: mk$({
+            aiResult: { riepilogo: 'Testo di prova' },
+            showToast,
+          }),
+        })
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Scarica report AI in Markdown' }));
+      expect(showToast).toHaveBeenCalledWith('Esportazione non riuscita in questo browser', 'err');
+    } finally {
+      (window as any).Blob = origBlob;
+    }
+  });
 });

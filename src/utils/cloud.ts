@@ -268,3 +268,40 @@ export function collectCloudStats(cards: any[], cardId: string) {
   });
   return { cardCount: filtered.length, commentCount: commentCount, studentCount: studentSet.size };
 }
+
+// Restituisce le card del target che contengono una specifica parola nei commenti
+// (o risposte), ordinate per frequenza decrescente. Riusa gli stessi filtri di buildWordCloud.
+export function findCardsByCloudWord(
+  cards: any[],
+  cardId: string,
+  parola: string
+): Array<{ card: any; count: number }> {
+  var target = String(parola || '').trim().toLowerCase();
+  if (!target) return [];
+  var classe = classeDelTarget(cardId);
+  var out: Array<{ card: any; count: number }> = [];
+  filterCardsForCloud(cards, cardId).forEach(function (c) {
+    var testi: string[] = [];
+    commentiDelTarget(c.commenti, classe).forEach(function (cm: any) {
+      testi.push(cm.testo || '');
+      if (Array.isArray(cm.risposte)) {
+        cm.risposte.forEach(function (r: any) {
+          testi.push((r && r.testo) || '');
+        });
+      }
+    });
+    var cleaned = testi
+      .join(' ')
+      .toLowerCase()
+      .replace(/(https?:\/\/[^\s]+)/g, '')
+      .replace(/[^\p{L}\s]/gu, ' ');
+    var count = 0;
+    cleaned.split(/\s+/).forEach(function (w) {
+      if (w === target) count++;
+    });
+    if (count > 0) out.push({ card: c, count: count });
+  });
+  return out.sort(function (a, b) {
+    return b.count - a.count;
+  });
+}

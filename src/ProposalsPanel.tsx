@@ -1,25 +1,37 @@
 // ProposalsPanel.tsx · ScuolaBoard
+import { memo, useMemo } from 'react';
 import { fbDel } from './app-utils.tsx';
 
 function ProposalsPanel__({ $ }: any) {
   var isStudente = !$.isProf && !$.simulaSt;
   var myName = isStudente && $.user ? $.myName($.user) : '';
-  var myPending = isStudente
-    ? $.cards.filter(function (c: any) {
+  var myPending = useMemo(
+    function () {
+      if (!isStudente) return [];
+      return ($.cards || []).filter(function (c: any) {
         return c.proposta === true && c.autore === myName;
-      })
-    : [];
-  var myRejected = isStudente
-    ? $.cards.filter(function (c: any) {
+      });
+    },
+    [isStudente, $.cards, myName]
+  );
+  var myRejected = useMemo(
+    function () {
+      if (!isStudente) return [];
+      return ($.cards || []).filter(function (c: any) {
         return c.proposta === 'rifiutata' && c.autore === myName;
-      })
-    : [];
-  var prefCards =
-    !$.isProf && !$.simulaSt && $.preferiti.length > 0
-      ? $.visible.filter(function (c: any) {
-          return $.preferiti.indexOf(String(c.id)) >= 0;
-        })
-      : [];
+      });
+    },
+    [isStudente, $.cards, myName]
+  );
+  var prefCards = useMemo(
+    function () {
+      if ($.isProf || $.simulaSt || !($.preferiti || []).length) return [];
+      return ($.visible || []).filter(function (c: any) {
+        return $.preferiti.indexOf(String(c.id)) >= 0;
+      });
+    },
+    [$.isProf, $.simulaSt, $.preferiti, $.visible]
+  );
   var panelStyle = function (bg: string, border: string) {
     return {
       margin: '10px auto 0',
@@ -181,7 +193,7 @@ function ProposalsPanel__({ $ }: any) {
         )}
 
       {$.isProf && !$.simulaSt && $.proposte.length > 0 && (
-        <div style={wrapStyle}>
+        <div style={wrapStyle} role="region" aria-label="Proposte in attesa di approvazione">
           <div style={panelStyle('var(--sb-warn-soft-bg)', 'var(--sb-warn-soft-border)')}>
             <div
               style={{
@@ -210,7 +222,25 @@ function ProposalsPanel__({ $ }: any) {
                       gap: 10,
                     }}
                   >
-                    <span style={{ flex: 1, fontSize: 13.5, color: 'var(--sb-text-1)', fontWeight: 700 }}>
+                    <button
+                      type="button"
+                      title="Apri anteprima della proposta"
+                      onClick={function () {
+                        if ($.openCard) $.openCard(c);
+                      }}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        padding: 0,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        flex: 1,
+                        fontSize: 13.5,
+                        color: 'var(--sb-text-1)',
+                        fontWeight: 700,
+                        fontFamily: 'inherit',
+                      }}
+                    >
                       <span
                         style={{
                           fontSize: 11,
@@ -226,7 +256,7 @@ function ProposalsPanel__({ $ }: any) {
                         {c.autore || 'Studente'}
                       </span>
                       {c.titolo}
-                    </span>
+                    </button>
                     <button
                       type="button"
                       aria-label="Accetta proposta"
@@ -276,7 +306,7 @@ function ProposalsPanel__({ $ }: any) {
       )}
 
       {prefCards.length > 0 && (
-        <div style={wrapStyle}>
+        <div style={wrapStyle} role="region" aria-label="Card preferite">
           <div style={panelStyle('var(--sb-warn-soft-bg)', 'var(--sb-warn-soft-border)')}>
             <div
               style={{
@@ -324,7 +354,7 @@ function ProposalsPanel__({ $ }: any) {
       )}
 
       {!$.isProf && $.showBanner && $.newCardsBanner.length > 0 && (
-        <div style={wrapStyle}>
+        <div style={wrapStyle} role="region" aria-label="Nuove card in bacheca">
           <div
             style={{
               margin: '10px auto 0',
@@ -373,4 +403,12 @@ function ProposalsPanel__({ $ }: any) {
   );
 }
 
-export default ProposalsPanel__;
+var MemoProposalsPanel = memo(ProposalsPanel__);
+
+// Wrapper funzionale: preserva sia la memoizzazione interna sia i consumer/smoke test
+// che si aspettano un export default di tipo function.
+function ProposalsPanel(props: any) {
+  return <MemoProposalsPanel {...props} />;
+}
+
+export default ProposalsPanel;

@@ -9,6 +9,7 @@ function ProfiloModal(props: any) {
   var user = props.user;
   var cards = props.cards || [];
   var preferiti = props.preferiti || [];
+  var quizRisposte = Array.isArray(props.quizRisposte) ? props.quizRisposte : [];
   var setShowProfilo = props.setShowProfilo;
   var myName = props.myName;
   function c(n: any) {
@@ -17,12 +18,17 @@ function ProfiloModal(props: any) {
   var statistiche = useMemo(
     function () {
       if (!aperto || !user || typeof myName !== 'function') {
-        return { meiCommenti: 0, meiLike: 0, meiVoti: 0, meiPref: 0, pctComm: 0 };
+        return { meiCommenti: 0, meiLike: 0, meiVoti: 0, meiPref: 0, pctComm: 0, quizSvolti: 0, mediaQuizPct: null as number | null };
       }
       var vn = myName(user);
       var mieCard = cards.filter(function (cd: any) {
         return !cd.proposta && cd.visibile !== false;
       });
+      var mieCardIds = new Set(
+        mieCard.map(function (cd: any) {
+          return String(cd.id);
+        })
+      );
       var meiCommenti = 0;
       mieCard.forEach(function (cd: any) {
         (cd.commenti || []).forEach(function (cm: any) {
@@ -43,6 +49,19 @@ function ProfiloModal(props: any) {
           })
         );
       }).length;
+      var mieRisposteQuiz = quizRisposte.filter(function (r: any) {
+        if (!r || r.studente !== vn) return false;
+        return mieCardIds.size === 0 ? true : mieCardIds.has(String(r.cardId));
+      });
+      var quizSvolti = mieRisposteQuiz.length;
+      var mediaQuizPct =
+        quizSvolti > 0
+          ? Math.round(
+              mieRisposteQuiz.reduce(function (acc: number, r: any) {
+                return acc + (r.punteggio && typeof r.punteggio.pct === 'number' ? r.punteggio.pct : 0);
+              }, 0) / quizSvolti
+            )
+          : null;
       var totCard = mieCard.length;
       var pctComm = totCard > 0 ? Math.round((meiCommenti / totCard) * 10) / 10 : 0;
       return {
@@ -51,9 +70,11 @@ function ProfiloModal(props: any) {
         meiVoti: meiVoti,
         meiPref: preferiti.length,
         pctComm: pctComm,
+        quizSvolti: quizSvolti,
+        mediaQuizPct: mediaQuizPct,
       };
     },
-    [aperto, user, cards, preferiti.length, myName]
+    [aperto, user, cards, preferiti.length, myName, quizRisposte]
   );
   if (!aperto) return null;
   var meiCommenti = statistiche.meiCommenti;
@@ -61,6 +82,11 @@ function ProfiloModal(props: any) {
   var meiVoti = statistiche.meiVoti;
   var meiPref = statistiche.meiPref;
   var pctComm = statistiche.pctComm;
+  var quizSvolti = statistiche.quizSvolti;
+  var mediaQuizPct = statistiche.mediaQuizPct;
+  var nomeCompleto =
+    [user && user.nome, user && user.cognome].filter(Boolean).join(' ') ||
+    (typeof myName === 'function' ? myName(user) : 'Studente');
   return (
     <ModalShell
       open={true}
@@ -87,7 +113,7 @@ function ProfiloModal(props: any) {
             }}
           />
         )}
-        <div style={{ fontWeight: 800, color: 'var(--sb-text-1)', fontSize: 17 }}>{user.nome + ' ' + user.cognome}</div>
+        <div style={{ fontWeight: 800, color: 'var(--sb-text-1)', fontSize: 17 }}>{nomeCompleto}</div>
         {/* Solo la classe dell'ANNO SELEZIONATO (props.classeCorrente):
             il campo piatto legacy mostrava la classe di un altro anno. */}
         {props.classeCorrente && (
@@ -139,7 +165,7 @@ function ProfiloModal(props: any) {
                 border: '1px solid var(--sb-primary-soft-border)',
                 borderRadius: 14,
                 padding: '10px 14px',
-                marginBottom: 14,
+                marginBottom: quizSvolti > 0 ? 10 : 14,
                 textAlign: 'center',
                 fontSize: 12,
                 color: 'var(--sb-text-2)',
@@ -148,7 +174,27 @@ function ProfiloModal(props: any) {
               Media di <span style={{ color: 'var(--sb-primary-fg)', fontWeight: 800 }}>{pctComm}</span> commenti per card
             </div>
           )}
+          {quizSvolti > 0 && (
+            <div
+              style={{
+                background: 'var(--sb-success-soft-bg)',
+                border: '1px solid var(--sb-success-soft-border)',
+                borderRadius: 14,
+                padding: '10px 14px',
+                marginBottom: 14,
+                textAlign: 'center',
+                fontSize: 12,
+                color: 'var(--sb-text-2)',
+              }}
+            >
+              {'🧩 Quiz completati: '}
+              <strong style={{ color: 'var(--sb-success-fg)' }}>{quizSvolti}</strong>
+              {' · Media: '}
+              <strong style={{ color: 'var(--sb-success-fg)' }}>{mediaQuizPct + '%'}</strong>
+            </div>
+          )}
           <button
+            type="button"
             onClick={function () {
               setShowProfilo(false);
             }}

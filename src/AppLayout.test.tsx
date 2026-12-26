@@ -326,4 +326,31 @@ describe('AppLayout', () => {
     fireEvent.keyDown(document, { key: '?' });
     expect(await screen.findByText('⌨️ Scorciatoie da tastiera')).toBeTruthy();
   });
+
+  it('monta ProposalsPanel per lo studente quando ha solo una proposta rifiutata', async () => {
+    var Wrapper = wrap(
+      {
+        user: { uid: 's1', nome: 'Luca', cognome: 'Bianchi', photoURL: null, classe: '3AO', classiPerAnno: { '2026/2027': '3AO' } },
+        isProf: false,
+        authLoad: false,
+        myName: () => 'Luca Bianchi',
+      },
+      {
+        cards: [
+          {
+            id: 'r1',
+            titolo: 'Proposta respinta',
+            autore: 'Luca Bianchi',
+            proposta: 'rifiutata',
+            motivazioneRifiuto: 'Fuori tema',
+            classi: ['3AO'],
+          },
+        ],
+      },
+      {}
+    );
+    render(React.createElement(AppLayout), { wrapper: Wrapper });
+    expect(await screen.findByText('PROPOSTE RIFIUTATE', { exact: false })).toBeTruthy();
+    expect(screen.getByText('Proposta respinta')).toBeTruthy();
+  });
 });

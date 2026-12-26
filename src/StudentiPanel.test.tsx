@@ -193,4 +193,22 @@ describe('StudentiPanel', () => {
     expect(screen.getByText('Luca Neri')).toBeInTheDocument();
     expect(screen.queryByText('Mario Rossi')).toBeNull();
   });
+
+  it('pagina progressivamente oltre 80 studenti mantenendo il totale per sorteggio e conteggio classe', () => {
+    const molti = Array.from({ length: 90 }, (_, i) => ({
+      uid: 's' + i,
+      nome: 'Nome' + String(i).padStart(2, '0'),
+      cognome: 'Cognome' + String(i).padStart(2, '0'),
+      classe: '1AO',
+      email: 's' + i + '@x.it',
+    }));
+    renderPanel({ studenti: molti });
+    expect(screen.getByText('Mostrati 80 di 90 studenti')).toBeInTheDocument();
+    expect(screen.getByText('90 studenti')).toBeInTheDocument();
+    expect(screen.queryByText('Nome89 Cognome89')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostra altri 10' }));
+    expect(screen.getByText('Nome89 Cognome89')).toBeInTheDocument();
+    expect(screen.queryByText(/Mostrati .* di 90 studenti/)).toBeNull();
+  });
 });

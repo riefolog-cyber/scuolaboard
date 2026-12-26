@@ -122,4 +122,20 @@ describe('ProposalsPanel', () => {
     var { container } = render(React.createElement(ProposalsPanel, { $ }));
     expect(container.innerHTML).toBe('');
   });
+
+  it('prof: click sul titolo di una proposta in attesa apre l anteprima via openCard', () => {
+    var called: any = null;
+    var prop = { id: 9, titolo: 'Approfondimento', autore: 'Luca', proposta: true };
+    var $ = make$({
+      isProf: true,
+      proposte: [prop],
+      openCard: (c: any) => {
+        called = c;
+      },
+    });
+    render(React.createElement(ProposalsPanel, { $ }));
+    const btn = screen.getByRole('button', { name: /Approfondimento/ });
+    btn.click();
+    expect(called).toEqual(prop);
+  });
 });

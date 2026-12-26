@@ -7,6 +7,7 @@ import AIContext from './contexts/AIContext.tsx';
 import UIContext from './contexts/UIContext.tsx';
 import LoginScreen from './LoginScreen.tsx';
 import Header from './Header.tsx';
+import OfflineBanner from './OfflineBanner.tsx';
 import AIOverlay from './AIOverlay.tsx';
 import FilterBar from './FilterBar.tsx';
 import BachecaHero from './BachecaHero.tsx';
@@ -433,6 +434,7 @@ function AppLayout(props: any) {
         Salta al contenuto principale
       </a>
       <Header $={$} />
+      <OfflineBanner />
       <AIOverlay $={$} />
 
       {($.view === 'bacheca' || $.simulaSt) && (
@@ -452,9 +454,10 @@ function AppLayout(props: any) {
 
           <FilterBar $={$} />
           {(($.cards || []).some(function (c: any) {
-            return c && c.proposta === true;
+            return c && (c.proposta === true || c.proposta === 'rifiutata');
           }) ||
-            ($.preferiti && $.preferiti.length > 0)) && (
+            ($.preferiti && $.preferiti.length > 0) ||
+            (!$.isProf && $.showBanner && ($.newCardsBanner || []).length > 0)) && (
             <Suspense fallback={null}>
               <LazyProposalsPanel $={$} />
             </Suspense>
@@ -603,7 +606,10 @@ function AppLayout(props: any) {
                     </button>
                   )}
 
-                  <div style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div
+                    className="sb-tools-end"
+                    style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}
+                  >
                     <select
                       aria-label="Ordina bacheca"
                       value={bachecaOrdine}

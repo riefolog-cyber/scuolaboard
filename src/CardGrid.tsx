@@ -1,5 +1,5 @@
 // CardGrid.tsx · ScuolaBoard
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import CardItem from './CardItem.tsx';
 import { FORM0 } from './app-utils.tsx';
 import { temaTipo, etichettaTipo } from './card-tipo-tema.ts';
@@ -9,6 +9,8 @@ import { statoScadenza, labelScadenza, coloreScadenza } from './urgenza.ts';
 import { scrollInVista } from './utils/scroll.ts';
 import { testoSecondario } from './grafica-testi.ts';
 import { plurale } from './utils/format.ts';
+
+export const CARD_PAGE_SIZE = 60;
 
 // Griglia ROW-MAJOR (riga per riga, da sinistra a destra).
 export const GRID_STYLE = {
@@ -335,6 +337,13 @@ function TimelineView({ $, cards }: any) {
 
 function CardGrid__({ $ }: any) {
   var [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  var [limiteCard, setLimiteCard] = useState(CARD_PAGE_SIZE);
+  useEffect(
+    function () {
+      setLimiteCard(CARD_PAGE_SIZE);
+    },
+    [$.filterClasse, $.bachecaVista, $.quickFilterActive]
+  );
   if ($.cards.length === 0 && $.cardsLoaded !== true) {
     return (
       <div style={{ padding: '8px 0 18px' }}>
@@ -533,7 +542,56 @@ function CardGrid__({ $ }: any) {
     );
   }
 
-  return renderList($.visibleSorted);
+  if ($.visibleSorted.length <= limiteCard) {
+    return renderList($.visibleSorted);
+  }
+  var visibiliPagina = $.visibleSorted.slice(0, limiteCard);
+  var rimanenti = $.visibleSorted.length - visibiliPagina.length;
+  return (
+    <>
+      {renderList(visibiliPagina)}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 10,
+          flexWrap: 'wrap',
+          marginTop: 18,
+          padding: '10px 14px',
+          borderRadius: 16,
+          background: 'var(--sb-surface)',
+          border: '1px solid var(--sb-line)',
+        }}
+      >
+        <span style={{ fontSize: 12, color: 'var(--sb-text-3)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+          {'Mostrate ' + visibiliPagina.length + ' di ' + $.visibleSorted.length + ' card'}
+        </span>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          style={{ borderRadius: 999, minHeight: 30 }}
+          onClick={function () {
+            setLimiteCard(function (n) {
+              return n + CARD_PAGE_SIZE;
+            });
+          }}
+        >
+          {'Mostra altre ' + Math.min(CARD_PAGE_SIZE, rimanenti)}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          style={{ borderRadius: 999, minHeight: 30 }}
+          onClick={function () {
+            setLimiteCard($.visibleSorted.length);
+          }}
+        >
+          Mostra tutte
+        </button>
+      </div>
+    </>
+  );
 }
 
 export default CardGrid__;

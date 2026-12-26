@@ -1,12 +1,15 @@
 // StudentiPanel.tsx  ·  pannello "Gestione Studenti" (assegnazione classi, ricerca live, KPI, export CSV).
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { compareStudenti, sanitizeCsvCell } from './utils/format.ts';
 import { chiaveStudente, estraiStudenteCasuale } from './utils/sorteggio.ts';
+
+export const STUDENTI_PAGE_SIZE = 80;
 
 function StudentiPanel(props: any) {
   var $ = props.$;
   var [filtro, setFiltro] = useState('');
   var [classeAttiva, setClasseAttiva] = useState<string>('tutte');
+  var [limiteStudenti, setLimiteStudenti] = useState(STUDENTI_PAGE_SIZE);
   var [estratto, setEstratto] = useState<any>(null);
   var [giaEstratti, setGiaEstratti] = useState<string[]>([]);
   var studenti = $.studenti || [];
@@ -44,6 +47,13 @@ function StudentiPanel(props: any) {
     (classeAttiva === '_senza' ? stats.daAssegnare > 0 : !!stats.conteggiClassi[classeAttiva])
       ? classeAttiva
       : 'tutte';
+
+  useEffect(
+    function () {
+      setLimiteStudenti(STUDENTI_PAGE_SIZE);
+    },
+    [filtro, classeEffettiva]
+  );
 
   var gruppi = useMemo(
     function () {
@@ -95,6 +105,28 @@ function StudentiPanel(props: any) {
       }).length;
     },
     [candidatiFiltrati, giaEstratti]
+  );
+
+  var gruppiVisibili = useMemo(
+    function () {
+      if (candidatiFiltrati.length <= limiteStudenti) {
+        return gruppi.map(function (g) {
+          return { cl: g.cl, lista: g.lista, totaleGruppo: g.lista.length };
+        });
+      }
+      var rimasti = limiteStudenti;
+      var out: Array<{ cl: string; lista: any[]; totaleGruppo: number }> = [];
+      for (var i = 0; i < gruppi.length && rimasti > 0; i++) {
+        var g = gruppi[i];
+        var slice = g.lista.slice(0, rimasti);
+        if (slice.length > 0) {
+          out.push({ cl: g.cl, lista: slice, totaleGruppo: g.lista.length });
+          rimasti -= slice.length;
+        }
+      }
+      return out;
+    },
+    [gruppi, candidatiFiltrati.length, limiteStudenti]
   );
 
   return (
@@ -595,9 +627,11 @@ function StudentiPanel(props: any) {
                 </button>
               </div>
             ) : (
-              gruppi.map(function (g) {
+              <>
+              {gruppiVisibili.map(function (g) {
                 var cl = g.cl;
                 var lista = g.lista;
+                var totaleGruppo = g.totaleGruppo;
                 var isSenza = cl === 'Senza classe';
                 return (
                   <div
@@ -637,7 +671,7 @@ function StudentiPanel(props: any) {
                         {cl}
                       </span>
                       <span style={{ fontSize: 12, color: 'var(--sb-text-3)', fontWeight: 600 }}>
-                        {lista.length + (lista.length !== 1 ? ' studenti' : ' studente')}
+                        {totaleGruppo + (totaleGruppo !== 1 ? ' studenti' : ' studente')}
                       </span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -720,7 +754,50 @@ function StudentiPanel(props: any) {
                     </div>
                   </div>
                 );
-              })
+              })}
+              {candidatiFiltrati.length > limiteStudenti && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                    marginTop: 6,
+                    padding: '10px 14px',
+                    borderRadius: 16,
+                    background: 'var(--sb-surface)',
+                    border: '1px solid var(--sb-line)',
+                  }}
+                >
+                  <span style={{ fontSize: 12, color: 'var(--sb-text-3)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                    {'Mostrati ' + Math.min(limiteStudenti, candidatiFiltrati.length) + ' di ' + candidatiFiltrati.length + ' studenti'}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    style={{ borderRadius: 999, minHeight: 30 }}
+                    onClick={function () {
+                      setLimiteStudenti(function (n) {
+                        return n + STUDENTI_PAGE_SIZE;
+                      });
+                    }}
+                  >
+                    {'Mostra altri ' + Math.min(STUDENTI_PAGE_SIZE, candidatiFiltrati.length - limiteStudenti)}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ borderRadius: 999, minHeight: 30 }}
+                    onClick={function () {
+                      setLimiteStudenti(candidatiFiltrati.length);
+                    }}
+                  >
+                    Mostra tutti
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </>
         )}
