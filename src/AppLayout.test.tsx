@@ -353,4 +353,52 @@ describe('AppLayout', () => {
     expect(await screen.findByText('PROPOSTE RIFIUTATE', { exact: false })).toBeTruthy();
     expect(screen.getByText('Proposta respinta')).toBeTruthy();
   });
+
+  it('mostra filtro rapido "⏳ Da fare" solo agli studenti e filtra non lette o in scadenza entro 7 giorni', () => {
+    var tra3g = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    var tra20g = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString();
+    var sampleCards = [
+      { id: 'c1', titolo: 'Card letta senza scadenza', tipo: 'nota', classi: ['3AO'], data: '2026-10-01' },
+      { id: 'c2', titolo: 'Card non letta', tipo: 'nota', classi: ['3AO'], data: '2026-10-02' },
+      { id: 'c3', titolo: 'Card in scadenza breve', tipo: 'quiz', classi: ['3AO'], data: '2026-10-03', scadenza: tra3g },
+      { id: 'c4', titolo: 'Card lontana', tipo: 'nota', classi: ['3AO'], data: '2026-10-04', scadenza: tra20g },
+    ];
+    var seen = { current: new Set(['c1', 'c3', 'c4']) };
+
+    // Docente: bottone assente
+    var ProfWrap = wrap(
+      {
+        user: { uid: 'p1', nome: 'Prof', cognome: 'Test', photoURL: null, classe: null, classiPerAnno: {} },
+        isProf: true,
+        authLoad: false,
+      },
+      { cards: sampleCards, visibleSorted: sampleCards, seenRef: seen, myLikes: { current: new Set() }, timeAgo: () => '', fmt: (d: any) => String(d || ''), CLASSI_DEFAULT: ['3AO'], classeColor: () => '#4f46e5' },
+      {}
+    );
+    var resProf = render(React.createElement(AppLayout), { wrapper: ProfWrap });
+    expect(screen.queryByRole('button', { name: 'Filtra card da fare o in scadenza' })).toBeNull();
+    resProf.unmount();
+
+    // Studente: conteggio 2 (c2 non letta + c3 in scadenza entro 7 giorni)
+    var StudWrap = wrap(
+      {
+        user: { uid: 's1', nome: 'Luca', cognome: 'Bianchi', photoURL: null, classe: '3AO', classiPerAnno: { '2026/2027': '3AO' } },
+        isProf: false,
+        authLoad: false,
+        myName: () => 'Luca Bianchi',
+      },
+      { cards: sampleCards, visibleSorted: sampleCards, seenRef: seen, myLikes: { current: new Set() }, timeAgo: () => '', fmt: (d: any) => String(d || ''), CLASSI_DEFAULT: ['3AO'], classeColor: () => '#4f46e5' },
+      {}
+    );
+    render(React.createElement(AppLayout), { wrapper: StudWrap });
+    var btn = screen.getByRole('button', { name: 'Filtra card da fare o in scadenza' });
+    expect(btn.textContent).toContain('⏳ Da fare');
+    expect(btn.textContent).toContain('2');
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText('Card letta senza scadenza')).toBeNull();
+    expect(screen.getByText('Card non letta')).toBeTruthy();
+    expect(screen.getByText('Card in scadenza breve')).toBeTruthy();
+    expect(screen.queryByText('Card lontana')).toBeNull();
+  });
 });

@@ -5,7 +5,7 @@
 // beforeAll con import dinamico; il fallback si testa rimuovendo db.batch
 // (lo stesso oggetto db è condiviso dal modulo).
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { render, waitFor, act } from '@testing-library/react';
 import React from 'react';
 
 let useQuiz: any = null;
@@ -216,5 +216,178 @@ describe('C3 — writeBatch in useQuiz', () => {
     apiRef.valutaAperteProfAI(card, ris);
     await waitFor(() => expect(commitMock).toHaveBeenCalledTimes(1));
     expect(fakeDb._ops.set[0].data.aiScores[0].voto).toBe(1); // 8 → 1
+  });
+});
+
+describe('Timer quiz — stale closure e blocco ri-invio', () => {
+  it('auto-consegna a tempo scaduto salva le risposte compilate (non {})', async () => {
+    vi.useFakeTimers();
+    try {
+      localStorage.clear();
+      const quizCard = {
+        id: 't1',
+        tipo: 'quiz',
+        quizTimer: 1,
+        quizDomande: [{ tipo: 'multipla', testo: '2+2?', opzioni: ['3', '4'], corretta: '1' }],
+      };
+      const setSpy = vi.fn().mockResolvedValue({});
+      const prevCollection = fakeDb.collection;
+      fakeDb.collection = () => ({
+        where: () => ({
+          get: () => Promise.resolve({ forEach: () => {} }),
+        }),
+        doc: (id: string) => ({ set: setSpy, delete: vi.fn(), update: vi.fn(), _id: id }),
+      });
+      const prevListen = (window as any).quizListenRisposte;
+      (window as any).quizListenRisposte = () => () => {};
+
+      let studApi: any = null;
+      function StudProbe() {
+        const quiz = useQuiz({
+          user: { uid: 's1', role: 'studente' },
+          myName: () => 'Luca Bianchi',
+          cards: [quizCard],
+          showToast: vi.fn(),
+          showCard: quizCard,
+          inviaRisposteQuizAuto: (cid: any) => {
+            studApi.inviaRisposteQuiz(cid);
+          },
+        });
+        studApi = quiz;
+        return null;
+      }
+
+      const { unmount } = render(React.createElement(StudProbe));
+      await act(async () => {
+        studApi.setQRisposte({ t1: { 0: 1 } });
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(61000);
+      });
+
+      expect(setSpy).toHaveBeenCalledTimes(1);
+      expect(setSpy.mock.calls[0][0].risposte).toEqual({ 0: 1 });
+      expect(setSpy.mock.calls[0][0].punteggio.score).toBe(1);
+
+      unmount();
+      fakeDb.collection = prevCollection;
+      (window as any).quizListenRisposte = prevListen;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('non avvia né consegna automaticamente se il quiz è già stato consegnato', async () => {
+    vi.useFakeTimers();
+    try {
+      localStorage.clear();
+      const quizCard = {
+        id: 't2',
+        tipo: 'quiz',
+        quizTimer: 1,
+        quizDomande: [{ tipo: 'multipla', testo: 'Capitale?', opzioni: ['Roma', 'Milano'], corretta: '0' }],
+      };
+      const autoSpy = vi.fn();
+      const setSpy = vi.fn().mockResolvedValue({});
+      const prevCollection = fakeDb.collection;
+      fakeDb.collection = () => ({
+        where: () => ({ get: () => Promise.resolve({ forEach: () => {} }) }),
+        doc: (id: string) => ({ set: setSpy, delete: vi.fn(), update: vi.fn(), _id: id }),
+      });
+
+      // Simula listener Firestore che restituisce già la consegna dello studente
+      let modQuiz: any = null;
+      const origListen = (window as any).quizListenRisposte;
+      (window as any).quizListenRisposte = (_cid: any, cb: any) => {
+        cb([{ cardId: 't2', studente: 'Luca Bianchi', risposte: { 0: 0 }, punteggio: { score: 1, totale: 1, pct: 100 } }]);
+        return () => {};
+      };
+      vi.resetModules();
+      modQuiz = (await import('./hooks/useQuiz.ts')).default;
+
+      let studApi: any = null;
+      function StudProbe() {
+        const quiz = modQuiz({
+          user: { uid: 's1', role: 'studente' },
+          myName: () => 'Luca Bianchi',
+          cards: [quizCard],
+          showToast: vi.fn(),
+          showCard: quizCard,
+          inviaRisposteQuizAuto: autoSpy,
+        });
+        studApi = quiz;
+        return null;
+      }
+
+      const { unmount } = render(React.createElement(StudProbe));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(65000);
+      });
+
+      expect(autoSpy).not.toHaveBeenCalled();
+      expect(setSpy).not.toHaveBeenCalled();
+      expect(studApi.qSecondi.t2).toBeUndefined();
+
+      unmount();
+      fakeDb.collection = prevCollection;
+      (window as any).quizListenRisposte = origListen;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('salva la bozza locale in sb_quiz_<uid>_<cardId>, la ripristina al rimontaggio e la rimuove alla consegna', async () => {
+    localStorage.clear();
+    const quizCard = {
+      id: 'd1',
+      tipo: 'quiz',
+      quizDomande: [{ tipo: 'multipla', testo: 'Domanda 1', opzioni: ['A', 'B'], corretta: '0' }],
+    };
+    const setSpy = vi.fn().mockResolvedValue({});
+    const prevCollection = fakeDb.collection;
+    fakeDb.collection = () => ({
+      where: () => ({ get: () => Promise.resolve({ forEach: () => {} }) }),
+      doc: (id: string) => ({ set: setSpy, delete: vi.fn(), update: vi.fn(), _id: id }),
+    });
+    const prevListen = (window as any).quizListenRisposte;
+    (window as any).quizListenRisposte = () => () => {};
+
+    let studApi: any = null;
+    function StudProbe() {
+      const quiz = useQuiz({
+        user: { uid: 's1', role: 'studente' },
+        myName: () => 'Luca Bianchi',
+        cards: [quizCard],
+        showToast: vi.fn(),
+        showCard: quizCard,
+      });
+      studApi = quiz;
+      return null;
+    }
+
+    // 1) Compilazione → salva bozza in localStorage
+    const first = render(React.createElement(StudProbe));
+    await act(async () => {
+      studApi.setQRisposte({ d1: { 0: 1 } });
+    });
+    expect(JSON.parse(localStorage.getItem('sb_quiz_s1_d1') || '{}')).toEqual({ '0': 1 });
+    first.unmount();
+
+    // 2) Rimontaggio → ripristina la bozza e segna qBozzaRipristinata
+    const second = render(React.createElement(StudProbe));
+    await waitFor(() => {
+      expect(studApi.qRisposte.d1).toEqual({ '0': 1 });
+      expect(studApi.qBozzaRipristinata.d1).toBe(true);
+    });
+
+    // 3) Consegna → rimuove la bozza da localStorage
+    await act(async () => {
+      await studApi.inviaRisposteQuiz('d1');
+    });
+    expect(localStorage.getItem('sb_quiz_s1_d1')).toBeNull();
+    second.unmount();
+
+    fakeDb.collection = prevCollection;
+    (window as any).quizListenRisposte = prevListen;
   });
 });

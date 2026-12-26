@@ -60,6 +60,7 @@ function LightboxModal(props: any) {
     >
       {
         <button
+          type="button"
           aria-label="Chiudi immagine"
           onClick={function () {
             setLb(null);
@@ -84,6 +85,7 @@ function LightboxModal(props: any) {
       }
       {lb.tutti && lb.tutti.length > 1 && (
         <button
+          type="button"
           aria-label="Immagine precedente"
           onClick={function (e: any) {
             e.stopPropagation();
@@ -171,6 +173,7 @@ function LightboxModal(props: any) {
       )}
       {lb.tutti && lb.tutti.length > 1 && (
         <button
+          type="button"
           aria-label="Immagine successiva"
           onClick={function (e: any) {
             e.stopPropagation();

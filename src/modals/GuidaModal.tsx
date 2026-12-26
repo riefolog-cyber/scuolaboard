@@ -137,6 +137,7 @@ function GuidaModal(props: any) {
         </div>
 
         <button
+          type="button"
           onClick={chiudi}
           style={{
             width: '100%',

@@ -18,29 +18,42 @@ function useAmmonizioni(deps: AmmDep) {
   // Listener ammonizioni
   useEffect(
     function () {
-      if (!user) return;
+      if (!user) {
+        setAmmonizioni([]);
+        setAmmonizioniMap({});
+        return;
+      }
+      var active = true;
       var u5: (() => void) | null = null;
       if (user.role === 'studente') {
         u5 = db
           .collection('ammonizioni')
           .doc(myName(user))
-          .onSnapshot(function (doc: any) {
-            if (doc.exists) {
-              setAmmonizioni(doc.data().lista || []);
+          .onSnapshot(
+            function (doc: any) {
+              if (active && doc && doc.exists) {
+                setAmmonizioni(doc.data().lista || []);
+              }
+            },
+            function () {
+              // Evita errori non gestiti in console se la lettura viene negata o offline.
             }
-          });
+          );
+      } else if (user.role === 'prof') {
+        db.collection('ammonizioni')
+          .get()
+          .then(function (snap: any) {
+            if (!active) return;
+            var m: Record<string, Amm[]> = {};
+            snap.forEach(function (doc: any) {
+              m[doc.id] = doc.data().lista || [];
+            });
+            setAmmonizioniMap(m);
+          })
+          .catch(function () {});
       }
-      db.collection('ammonizioni')
-        .get()
-        .then(function (snap: any) {
-          var m: Record<string, Amm[]> = {};
-          snap.forEach(function (doc: any) {
-            m[doc.id] = doc.data().lista || [];
-          });
-          setAmmonizioniMap(m);
-        })
-        .catch(function () {});
       return function () {
+        active = false;
         if (u5) u5();
       };
     },
@@ -49,15 +62,28 @@ function useAmmonizioni(deps: AmmDep) {
 
   var modificaAmm = useCallback(
     function (nome: string, id: string, mot: string) {
-      var lista = (ammonizioniMap[nome] || []).map(function (a: Amm) {
-        return a.id === id ? Object.assign({}, a, { motivazione: mot, modificata: true }) : a;
+      var pulita = String(mot || '').trim().slice(0, 300);
+      if (!pulita) return;
+      var prevLista = ammonizioniMap[nome] || [];
+      var lista = prevLista.map(function (a: Amm) {
+        return a.id === id ? Object.assign({}, a, { motivazione: pulita, modificata: true }) : a;
       });
-      // Safety-net: senza, una scrittura negata da Firestore lasciava l'utente
-      // convinto del salvataggio (l'elenco ottimistico è già aggiornato) e al
-      // reload l'ammonizione tornava quella vecchia. Il catch vuoto è
-      // commentato: serve a marcare la promise come gestita.
-      var p = db.collection('ammonizioni').doc(nome).set({ lista: lista });
-      if (p && typeof p.catch === 'function') p.catch(function (_e: any) {});
+      setAmmonizioniMap(function (prev) {
+        return Object.assign({}, prev, { [nome]: lista });
+      });
+      // Safety-net: in caso di errore Firestore ripristina lo stato precedente e
+      // marca la promise come gestita (niente unhandled rejection).
+      var p = db
+        .collection('ammonizioni')
+        .doc(nome)
+        .set({ lista: lista, aggiornato: new Date().toISOString() }, { merge: true });
+      if (p && typeof p.catch === 'function') {
+        p.catch(function (_e: any) {
+          setAmmonizioniMap(function (prev) {
+            return Object.assign({}, prev, { [nome]: prevLista });
+          });
+        });
+      }
     },
     [ammonizioniMap]
   );
@@ -65,11 +91,24 @@ function useAmmonizioni(deps: AmmDep) {
   var eliminaAmm = useCallback(
     function (nome: string, id: string) {
       if (confirm('Eliminare?')) {
-        var lista = (ammonizioniMap[nome] || []).filter(function (a: Amm) {
+        var prevLista = ammonizioniMap[nome] || [];
+        var lista = prevLista.filter(function (a: Amm) {
           return a.id !== id;
         });
-        var p = db.collection('ammonizioni').doc(nome).set({ lista: lista });
-        if (p && typeof p.catch === 'function') p.catch(function (_e: any) {});
+        setAmmonizioniMap(function (prev) {
+          return Object.assign({}, prev, { [nome]: lista });
+        });
+        var p = db
+          .collection('ammonizioni')
+          .doc(nome)
+          .set({ lista: lista, aggiornato: new Date().toISOString() }, { merge: true });
+        if (p && typeof p.catch === 'function') {
+          p.catch(function (_e: any) {
+            setAmmonizioniMap(function (prev) {
+              return Object.assign({}, prev, { [nome]: prevLista });
+            });
+          });
+        }
       }
     },
     [ammonizioniMap]

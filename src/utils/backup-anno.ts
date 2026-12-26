@@ -101,7 +101,17 @@ export function buildBackupJson(cards: any[], opts?: { anno?: string; ambito?: s
         scadenza: c.scadenza || null,
         pinned: !!c.pinned,
         links: estraiLinkSicuri(c),
-        opzioni: Array.isArray(c.opzioni) ? c.opzioni.slice() : [],
+        opzioni: Array.isArray(c.opzioni)
+          ? c.opzioni.map(function (o: any) {
+              if (o && typeof o === 'object') {
+                return {
+                  id: o.id != null ? o.id : '',
+                  testo: String(o.testo || o.label || ''),
+                };
+              }
+              return String(o == null ? '' : o);
+            })
+          : [],
         quizDomande: Array.isArray(c.quizDomande)
           ? c.quizDomande.map(function (d: any) {
               return {

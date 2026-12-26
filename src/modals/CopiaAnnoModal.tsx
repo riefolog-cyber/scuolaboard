@@ -30,10 +30,11 @@ function CopiaAnnoModal(props: any) {
       <p style={{ color: 'var(--sb-text-3)', fontSize: 11, margin: '0 0 12px' }}>
         La copia sarà creata nascosta nel nuovo anno, senza commenti e voti
       </p>
-      <label className="u-label" style={{ display: 'block', marginBottom: 6 }}>
+      <label htmlFor="copia-anno-select" className="u-label" style={{ display: 'block', marginBottom: 6 }}>
         ANNO SCOLASTICO
       </label>
       <select
+        id="copia-anno-select"
         aria-label="Anno scolastico di destinazione"
         value={copiaAnnoTarget}
         onChange={function (e: any) {
@@ -63,6 +64,7 @@ function CopiaAnnoModal(props: any) {
       </select>
       <div className="sb-modal-footer">
         <button
+          type="button"
           onClick={function () {
             setShowCopiaAnno && setShowCopiaAnno(null);
           }}
@@ -81,6 +83,7 @@ function CopiaAnnoModal(props: any) {
           Annulla
         </button>
         <button
+          type="button"
           disabled={!copiaAnnoTarget}
           onClick={function () {
             confermaCopiaAnno && confermaCopiaAnno();

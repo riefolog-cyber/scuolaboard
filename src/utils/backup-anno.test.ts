@@ -114,4 +114,34 @@ describe('buildBackupJson', () => {
     expect(card.immagini).toBeUndefined();
     expect(card.allegati).toBeUndefined();
   });
+
+  it('esclude sempre i nomi reali nei voti delle opzioni sondaggio (GDPR)', () => {
+    var raw = buildBackupJson(
+      [
+        {
+          id: 's1',
+          titolo: 'Giorno laboratorio',
+          tipo: 'sondaggio',
+          classi: ['3A'],
+          opzioni: [
+            { id: 'o1', testo: 'Lunedì', voti: ['Mario Rossi', 'Lucia Bianchi'] },
+            { id: 'o2', testo: 'Martedì', voti: ['Anna Neri'] },
+          ],
+        },
+      ],
+      { anno: '2026/2027', ambito: 'classe 3A' }
+    );
+
+    var parsed = JSON.parse(raw);
+    expect(parsed.cards[0].opzioni).toEqual([
+      { id: 'o1', testo: 'Lunedì' },
+      { id: 'o2', testo: 'Martedì' },
+    ]);
+    parsed.cards[0].opzioni.forEach(function (o: any) {
+      expect(o.voti).toBeUndefined();
+    });
+    expect(raw).not.toContain('Mario Rossi');
+    expect(raw).not.toContain('Lucia Bianchi');
+    expect(raw).not.toContain('Anna Neri');
+  });
 });

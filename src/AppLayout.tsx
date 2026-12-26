@@ -295,6 +295,8 @@ function AppLayout(props: any) {
     [$base.annunciSospesi]
   );
 
+  var DA_FARE_FINESTRA_MS = 7 * 24 * 60 * 60 * 1000;
+
   var quickFiltered = useMemo(
     function () {
       var cards = ($base.visibleSorted || []) as any[];
@@ -307,6 +309,12 @@ function AppLayout(props: any) {
         if (qfStato === 'scadenza') {
           var t = c.scadenza ? new Date(c.scadenza).getTime() : NaN;
           if (isNaN(t) || t < now || t - now > 48 * 60 * 60 * 1000) return false;
+        }
+        if (qfStato === 'dafare') {
+          var nonLetta = !!(seen && !seen.has(String(c.id)));
+          var tsDaFare = c.scadenza ? new Date(c.scadenza).getTime() : NaN;
+          var inScadenza7g = !isNaN(tsDaFare) && tsDaFare >= now && tsDaFare - now <= DA_FARE_FINESTRA_MS;
+          if (!nonLetta && !inScadenza7g) return false;
         }
         if (qfStato === 'avviso' && !($base.isProf && sospesiSet.has(String(c.id)))) return false;
         if (qfExtra === 'allegati' && !(c.allegati && c.allegati.length)) return false;
@@ -340,6 +348,7 @@ function AppLayout(props: any) {
         nuove: 0,
         fissate: 0,
         scadenza: 0,
+        dafare: 0,
         avviso: 0,
         allegati: 0,
         quizc: 0,
@@ -349,12 +358,16 @@ function AppLayout(props: any) {
         var t = String(c.tipo || 'nota');
         if (t === 'domanda' || t === 'sondaggio' || t === 'quiz') out.tipi[t]++;
         else out.tipi.nota++;
-        if (seen && !seen.has(String(c.id))) out.nuove++;
+        var nonLettaC = !!(seen && !seen.has(String(c.id)));
+        if (nonLettaC) out.nuove++;
         if (c.pinned) out.fissate++;
+        var inScadenza7gC = false;
         if (c.scadenza) {
           var ts = new Date(c.scadenza).getTime();
           if (!isNaN(ts) && ts >= now && ts - now <= 48 * 60 * 60 * 1000) out.scadenza++;
+          if (!isNaN(ts) && ts >= now && ts - now <= DA_FARE_FINESTRA_MS) inScadenza7gC = true;
         }
+        if (nonLettaC || inScadenza7gC) out.dafare++;
         if ($base.isProf && sospesiSet.has(String(c.id))) out.avviso++;
         if (c.allegati && c.allegati.length) out.allegati++;
         if (c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length)) out.quizc++;
@@ -526,6 +539,31 @@ function AppLayout(props: any) {
                     <span>QCM</span>
                     <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.quiz}</span>
                   </button>
+
+                  {(!$.isProf || $.simulaSt) && (counts.dafare > 0 || qfStato === 'dafare') && (
+                    <button
+                      type="button"
+                      className={'view-toggle-btn' + (qfStato === 'dafare' ? ' active' : '')}
+                      aria-pressed={qfStato === 'dafare'}
+                      aria-label="Filtra card da fare o in scadenza"
+                      title="Mostra card non lette o in scadenza nei prossimi 7 giorni"
+                      onClick={function () {
+                        setQfStato(qfStato === 'dafare' ? 'tutti' : 'dafare');
+                      }}
+                      style={{
+                        padding: '4px 11px',
+                        fontSize: 11.5,
+                        borderRadius: 999,
+                        minHeight: 28,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <span>⏳ Da fare</span>
+                      <span style={{ opacity: 0.72, marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>
+                        {counts.dafare}
+                      </span>
+                    </button>
+                  )}
 
                   <button
                     type="button"

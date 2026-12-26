@@ -37,6 +37,7 @@ function EditAmmModal(props: any) {
         key={String(editAmm.nome) + '-' + String(editAmm.id)}
         id="editamm-input"
         aria-label="Motivazione ammonizione"
+        maxLength={300}
         rows={3}
         defaultValue={editAmm.motivazione}
         onKeyDown={function (e: any) {
@@ -50,6 +51,7 @@ function EditAmmModal(props: any) {
       />
       <div className="sb-modal-footer">
         <button
+          type="button"
           onClick={function () {
             setEditAmm(null);
           }}
@@ -68,6 +70,7 @@ function EditAmmModal(props: any) {
           Annulla
         </button>
         <button
+          type="button"
           onClick={salva}
           style={{
             flex: 2,

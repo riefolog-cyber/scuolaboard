@@ -60,7 +60,7 @@ function ClasseModal(props: any) {
         </div>
       </div>
       <div style={{ marginBottom: 16 }}>
-        <label className="u-label" style={{ display: 'block', marginBottom: 6 }}>
+        <label htmlFor={!isDisabled ? 'classe-select' : undefined} className="u-label" style={{ display: 'block', marginBottom: 6 }}>
           LA MIA CLASSE
         </label>
         {isDisabled ? (
@@ -76,6 +76,7 @@ function ClasseModal(props: any) {
           </div>
         ) : (
           <select
+            id="classe-select"
             aria-label="Scegli la tua classe"
             value={props.classeInput}
             // onChange (non onInput): il <select> non emette l'evento
@@ -104,6 +105,7 @@ function ClasseModal(props: any) {
         )}
       </div>
       <button
+        type="button"
         onClick={function () {
           props.saveClasse();
         }}
@@ -134,6 +136,7 @@ function ClasseModal(props: any) {
                 Stai scegliendo la classe per l'anno {props.annoScolastico}: per cambiarla dopo servirà il docente.
               </div>
               <button
+                type="button"
                 onClick={function () {
                   props.setShowClasseModal(false);
                 }}
@@ -163,6 +166,7 @@ function ClasseModal(props: any) {
                 rientrare più tardi.
               </div>
               <button
+                type="button"
                 onClick={function () {
                   try {
                     props.logout();
@@ -187,6 +191,7 @@ function ClasseModal(props: any) {
             <div style={{ marginTop: 12, fontSize: 12, color: 'var(--sb-text-2)', lineHeight: 1.6, textAlign: 'center' }}>
               Nessuna classe attiva per quest'anno scolastico. Contatta il docente per farla attivare, poi{' '}
               <button
+                type="button"
                 onClick={function () {
                   try {
                     window.location.reload();

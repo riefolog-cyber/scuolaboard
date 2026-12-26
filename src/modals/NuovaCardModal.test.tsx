@@ -79,4 +79,22 @@ describe('NuovaCardModal', () => {
     expect(btn.style.width).toBe('24px');
     expect(btn.style.height).toBe('24px');
   });
+
+  it('mostra riepilogo peso card e allegati pronti quando presenti', () => {
+    baseProps.form.allegati = [
+      { id: 'a1', name: 'dispensa.pdf', type: 'application/pdf', size: 12000, url: 'data:application/pdf;base64,AAA' },
+      { id: 'a2', name: 'esercizi.pdf', type: 'application/pdf', size: 8000, url: 'data:application/pdf;base64,BBB' },
+    ];
+    render(React.createElement(NuovaCardModal, baseProps));
+    expect(screen.getByText(/Peso card:/)).toBeInTheDocument();
+    expect(screen.getByText('📎 2 allegati pronti (salvati separatamente)')).toBeInTheDocument();
+  });
+
+  it('blocca il salvataggio e mostra alert se il peso della card supera ~900 KB', () => {
+    baseProps.form.copertina = 'data:image/jpeg;base64,' + 'A'.repeat(930 * 1024);
+    render(React.createElement(NuovaCardModal, baseProps));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Superato il limite di ~900 KB/);
+    const submitBtn = screen.getByRole('button', { name: /Crea card/ });
+    expect(submitBtn).toBeDisabled();
+  });
 });

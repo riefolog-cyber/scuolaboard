@@ -39,10 +39,12 @@ function RifiutaModal(props: any) {
       >
         {showRifiutaModal && showRifiutaModal.titolo}
       </p>
-      <label className="u-label" style={{ display: 'block', marginBottom: 6 }}>
+      <label htmlFor="rifiuta-mot-input" className="u-label" style={{ display: 'block', marginBottom: 6 }}>
         MOTIVAZIONE (opzionale)
       </label>
       <textarea
+        id="rifiuta-mot-input"
+        maxLength={500}
         value={rifiutaInput}
         aria-label="Motivazione del rifiuto"
         onInput={function (e: any) {
@@ -61,6 +63,7 @@ function RifiutaModal(props: any) {
       />
       <div className="sb-modal-footer" style={{ gap: 10 }}>
         <button
+          type="button"
           onClick={function () {
             setShowRifiutaModal(null);
             setRifiutaInput('');
@@ -71,6 +74,7 @@ function RifiutaModal(props: any) {
           Annulla
         </button>
         <button
+          type="button"
           onClick={function () {
             props.rifiutaConMot(showRifiutaModal.id, rifiutaInput);
           }}

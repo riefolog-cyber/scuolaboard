@@ -73,6 +73,7 @@ function ConfirmDelModal(props: any) {
       </p>
       <div className="sb-modal-footer" style={{ gap: 10 }}>
         <button
+          type="button"
           onClick={function () {
             setConfirmDel(null);
           }}
@@ -82,6 +83,7 @@ function ConfirmDelModal(props: any) {
           Annulla
         </button>
         <button
+          type="button"
           onClick={confirmAction}
           style={{
             flex: 2,
@@ -100,6 +102,7 @@ function ConfirmDelModal(props: any) {
       </div>
       {soloDa && (
         <button
+          type="button"
           onClick={soloDaClasseAction}
           style={{
             marginTop: 10,

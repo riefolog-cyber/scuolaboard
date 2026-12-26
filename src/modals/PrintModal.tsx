@@ -278,6 +278,7 @@ function PrintModal(props: any) {
         }}
       >
         <button
+          type="button"
           onClick={function () {
             props.setShowStampa(false);
           }}
@@ -358,6 +359,7 @@ function PrintModal(props: any) {
           </button>
         )}
         <button
+          type="button"
           onClick={function () {
             window.print();
           }}

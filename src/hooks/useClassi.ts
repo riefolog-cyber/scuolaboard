@@ -171,7 +171,7 @@ function useClassi(deps: ClassiDeps) {
         setStudenti(arr);
       })
       .catch(function (e: any) {
-        console.error('[ScuolaBoard] loadStudenti:', e);
+        console.error('[ScuolaBoard] loadStudenti:', (e && e.code) || 'errore');
         showToast('Errore caricamento studenti', 'err');
       });
   }
@@ -210,7 +210,7 @@ function useClassi(deps: ClassiDeps) {
               });
             })
             .catch(function (e: any) {
-              console.error('[ScuolaBoard] aggiornaClasseStudente:', e);
+              console.error('[ScuolaBoard] aggiornaClasseStudente:', (e && e.code) || 'errore');
               showToast('Errore aggiornamento classe', 'err');
             });
         }
@@ -262,7 +262,7 @@ function useClassi(deps: ClassiDeps) {
         });
       })
       .catch(function (e: any) {
-        console.error('[ScuolaBoard] rimuoviStudente:', e);
+        console.error('[ScuolaBoard] rimuoviStudente:', (e && e.code) || 'errore');
         showToast('Errore rimozione studente', 'err');
       });
   }

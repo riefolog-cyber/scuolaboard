@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 // pannelli si contraddicevano fra loro.
 import { rispostaGiusta, quizTotale } from '../quiz-corretta.ts';
 import { escapeForPrompt } from '../utils/format.ts';
+import { leggiBozzaQuiz, salvaBozzaQuiz, rimuoviBozzaQuiz } from '../utils/quiz-draft.ts';
 
 // Attesa prima di OGNI chiamata AI. La finestra vera la conosce solo
 // `ai-services.ts` (esposta come `SB.attesaAI`, calcolata da `ai-throttle.ts`):
@@ -66,8 +67,20 @@ function useQuiz(deps: QuizDeps) {
   // dichiarato non scadeva e il docente non poteva distinguere chi aveva risposto in
   // 30 secondi da chi in un'ora. Qui il conto gira.
   var [qSecondi, setQSecondi] = useState<any>({});
+  var [qBozzaRipristinata, setQBozzaRipristinata] = useState<Record<string, boolean>>({});
   var quizUnsubRef = useRef<(() => void) | null>(null);
   var quizTimerRef = useRef<any>(null);
+  // Ref live per evitare stale closure dentro setInterval e inviaRisposteQuiz.
+  var qRisposteRef = useRef<any>(qRisposte);
+  qRisposteRef.current = qRisposte;
+  var quizRisposteRef = useRef<any[]>(quizRisposte);
+  quizRisposteRef.current = quizRisposte;
+  var qInviatiRef = useRef<any>(qInviati);
+  qInviatiRef.current = qInviati;
+  var cardsRef = useRef<any[]>(cards);
+  cardsRef.current = cards;
+  var inviaAutoRef = useRef<any>(deps.inviaRisposteQuizAuto);
+  inviaAutoRef.current = deps.inviaRisposteQuizAuto;
 
   // Listener risposte quiz
   useEffect(
@@ -121,20 +134,56 @@ function useQuiz(deps: QuizDeps) {
     if (!quizTimerRef.current || String(quizTimerRef.current.id) !== String(cardId)) return 0;
     return Math.round((Date.now() - quizTimerRef.current.avvio) / 1000);
   }
-  function fermaTimer(cardId: any) {
-    if (quizTimerRef.current && String(quizTimerRef.current.id) === String(cardId)) {
+  function fermaTimer(cardId?: any) {
+    if (quizTimerRef.current && (cardId == null || String(quizTimerRef.current.id) === String(cardId))) {
       clearInterval(quizTimerRef.current.handle);
       quizTimerRef.current = null;
     }
   }
+  function studenteGiaConsegnato(cardId: any): boolean {
+    var cid = String(cardId);
+    if (qInviatiRef.current && qInviatiRef.current[cid] === true) return true;
+    if (!user) return false;
+    var nome = myName(user);
+    return (quizRisposteRef.current || []).some(function (r: any) {
+      return String(r.cardId) === cid && r.studente === nome;
+    });
+  }
+  function pulisciTimerCard(cardId: any) {
+    var cid = String(cardId);
+    fermaTimer(cid);
+    setQSecondi(function (p: any) {
+      if (!p || p[cid] == null) return p;
+      var next = Object.assign({}, p);
+      delete next[cid];
+      return next;
+    });
+  }
 
   useEffect(
     function () {
-      fermaTimer(null as any);
+      fermaTimer();
       setQInviato(false);
       if (!showCard || !showCard.quizDomande || !showCard.quizDomande.length) return;
       if (!user || user.role !== 'studente') return;
       var cardId = String(showCard.id);
+      if (studenteGiaConsegnato(cardId)) {
+        pulisciTimerCard(cardId);
+        rimuoviBozzaQuiz(user.uid, cardId);
+        return;
+      }
+      // Ripristino automatico bozza locale delle risposte quiz in corso.
+      if (!qRisposteRef.current || !qRisposteRef.current[cardId] || !Object.keys(qRisposteRef.current[cardId]).length) {
+        var bozza = leggiBozzaQuiz(user.uid, cardId);
+        if (bozza) {
+          setQRisposte(function (p: any) {
+            return Object.assign({}, p, { [cardId]: bozza });
+          });
+          setQBozzaRipristinata(function (p) {
+            return Object.assign({}, p, { [cardId]: true });
+          });
+        }
+      }
       var secondi = limita(cardId);
       if (!secondi) return;
       quizTimerRef.current = { id: cardId, avvio: Date.now(), handle: null };
@@ -152,7 +201,9 @@ function useQuiz(deps: QuizDeps) {
           // Tempo scaduto: si consegna quello che c'è, con un avviso. Non si blocca lo
           // studente che sta rispondendo: deve poter salvare il lavoro fatto.
           fermaTimer(cardId);
-          if (typeof deps.inviaRisposteQuizAuto === 'function') deps.inviaRisposteQuizAuto(cardId);
+          if (!studenteGiaConsegnato(cardId) && typeof inviaAutoRef.current === 'function') {
+            inviaAutoRef.current(cardId);
+          }
         }
       }, 1000);
       quizTimerRef.current.handle = handle;
@@ -163,18 +214,53 @@ function useQuiz(deps: QuizDeps) {
     [showCard ? String(showCard.id) : null, user ? String(user.uid) : null]
   );
 
+  // Se il listener Firestore restituisce una consegna preesistente (es. dopo reload),
+  // ferma subito il countdown, rimuove qSecondi e pulisce la bozza locale.
+  useEffect(
+    function () {
+      if (!showCard || !user || user.role !== 'studente') return;
+      var cid = String(showCard.id);
+      if (studenteGiaConsegnato(cid)) {
+        pulisciTimerCard(cid);
+        rimuoviBozzaQuiz(user.uid, cid);
+        setQBozzaRipristinata(function (p) {
+          if (!p[cid]) return p;
+          var next = Object.assign({}, p);
+          delete next[cid];
+          return next;
+        });
+      }
+    },
+    [quizRisposte, qInviati, showCard ? String(showCard.id) : null]
+  );
+
+  // Salvataggio automatico locale delle risposte quiz mentre lo studente compila.
+  useEffect(
+    function () {
+      if (!showCard || !user || user.role !== 'studente') return;
+      var cid = String(showCard.id);
+      if (studenteGiaConsegnato(cid)) return;
+      var cur = qRisposte && qRisposte[cid];
+      if (cur !== undefined) {
+        salvaBozzaQuiz(user.uid, cid, cur);
+      }
+    },
+    [qRisposte, showCard ? String(showCard.id) : null, user ? String(user.uid) : null]
+  );
+
   async function inviaRisposteQuiz(cardId: any) {
     // CardDetail chiama $.inviaRisposteQuiz(c.id): l'argomento è l'ID, non
     // l'oggetto card. Risolviamo la card corrente per leggere le domande.
-    var card = cards.find(function (c: any) {
+    var card = (cardsRef.current || []).find(function (c: any) {
       return String(c.id) === String(cardId);
     });
     if (!card) return;
     var nome = myName(user);
     var dom = card.quizDomande || [];
     // Le risposte interattive vivono in qRisposte (mappa per cardId), NON in
-    // quizRisposte (array dal listener quiz_risposte).
-    var risposteUtente = (qRisposte && qRisposte[String(card.id)]) || {};
+    // quizRisposte (array dal listener quiz_risposte). Letto via ref live per
+    // garantire che l'auto-invio del timer non legga una closure vuota.
+    var risposteUtente = (qRisposteRef.current && qRisposteRef.current[String(card.id)]) || {};
     var haAperte = dom.some(function (d: any) {
       return d && d.tipo === 'aperta';
     });
@@ -197,7 +283,7 @@ function useQuiz(deps: QuizDeps) {
       // Le rules consentono allo studente di cambiare solo `risposte` e `tempoUsato`:
       // inviare il documento intero (punteggio, data, aiValutato…) faceva fallire il
       // secondo invio con permission-denied, e lo studente non poteva più consegnare.
-      var giaConsegnato = (quizRisposte || []).some(function (r: any) {
+      var giaConsegnato = (quizRisposteRef.current || []).some(function (r: any) {
         return String(r.cardId) === String(card.id) && r.studente === nome;
       });
       if (giaConsegnato) {
@@ -217,6 +303,14 @@ function useQuiz(deps: QuizDeps) {
       }
       segnaInvii(function (p: any) {
         return Object.assign({}, p, { [String(card.id)]: true });
+      });
+      rimuoviBozzaQuiz(user && user.uid, card.id);
+      setQBozzaRipristinata(function (p) {
+        var cid = String(card.id);
+        if (!p[cid]) return p;
+        var next = Object.assign({}, p);
+        delete next[cid];
+        return next;
       });
       setQInviato(true);
       fermaTimer(card.id);
@@ -374,6 +468,7 @@ async function valutaAperteProfAI(card: any, ris: any[]) {
     setQInviato: setQInviato,
     qInviati: qInviati,
     qSecondi: qSecondi,
+    qBozzaRipristinata: qBozzaRipristinata,
     qLoading: qLoading,
     setQLoading: setQLoading,
     quizRisposte: quizRisposte,

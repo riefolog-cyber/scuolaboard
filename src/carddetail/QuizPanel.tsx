@@ -813,27 +813,43 @@ function QuizPanel({ $, c }: any) {
                         return r !== undefined && r !== null;
                       });
                       return (
-                        <button
-                          type="button"
-                          onClick={function () {
-                            $.inviaRisposteQuiz(c.id);
-                          }}
-                          disabled={!complete}
-                          style={{
-                            width: '100%',
-                            padding: 11,
-                            marginTop: 4,
-                            background: complete ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
-                            border: 'none',
-                            borderRadius: 999,
-                            color: complete ? '#fff' : 'var(--sb-text-3)',
-                            fontSize: 13,
-                            fontWeight: 800,
-                            cursor: complete ? 'pointer' : 'not-allowed',
-                          }}
-                        >
-                          Invia risposte
-                        </button>
+                        <div>
+                          {(Object.keys(risposteUtente).length > 0 || ($.qBozzaRipristinata && $.qBozzaRipristinata[String(c.id)])) && (
+                            <div
+                              style={{
+                                fontSize: 11,
+                                color: 'var(--sb-text-3)',
+                                marginBottom: 6,
+                                marginTop: 2,
+                              }}
+                            >
+                              {$.qBozzaRipristinata && $.qBozzaRipristinata[String(c.id)]
+                                ? '💾 Risposte ripristinate dalla bozza locale (salvataggio automatico attivo)'
+                                : '💾 Risposte salvate automaticamente su questo dispositivo'}
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={function () {
+                              $.inviaRisposteQuiz(c.id);
+                            }}
+                            disabled={!complete}
+                            style={{
+                              width: '100%',
+                              padding: 11,
+                              marginTop: 4,
+                              background: complete ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
+                              border: 'none',
+                              borderRadius: 999,
+                              color: complete ? '#fff' : 'var(--sb-text-3)',
+                              fontSize: 13,
+                              fontWeight: 800,
+                              cursor: complete ? 'pointer' : 'not-allowed',
+                            }}
+                          >
+                            Invia risposte
+                          </button>
+                        </div>
                       );
                     })()}
                 </div>

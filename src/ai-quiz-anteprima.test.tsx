@@ -91,4 +91,15 @@ describe('anteprima del quiz generato dall IA', function () {
     var bottone = screen.getByRole('button', { name: /Aggiungi 1 domanda al quiz/ });
     expect(bottone.hasAttribute('disabled')).toBe(false);
   });
+
+  it('mostra gli errori di rigenerazione o conferma anche nella vista anteprima', function () {
+    mostra(
+      aqgCon({
+        anteprima: [{ tipo: 'aperta', testo: 'Domanda aperta' }],
+        err: 'Troppe richieste AI. Attendi qualche secondo.',
+      })
+    );
+    var alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Troppe richieste AI');
+  });
 });

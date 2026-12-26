@@ -532,6 +532,22 @@ function AiQuizGenModal(props: any) {
                   </div>
                 );
               })}
+              {aqg.err && (
+                <div
+                  role="alert"
+                  style={{
+                    background: 'var(--sb-danger-soft-bg)',
+                    border: '1px solid var(--sb-danger-soft-border)',
+                    borderRadius: 12,
+                    padding: '9px 12px',
+                    color: 'var(--sb-danger-fg)',
+                    fontSize: 12,
+                    marginBottom: 10,
+                  }}
+                >
+                  {aqg.err}
+                </div>
+              )}
               <div
                 style={{
                   display: 'flex',

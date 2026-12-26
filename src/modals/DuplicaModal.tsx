@@ -123,6 +123,7 @@ function DuplicaModal(props: any) {
       </div>
       <div className="sb-modal-footer">
         <button
+          type="button"
           onClick={function () {
             setShowDuplica && setShowDuplica(null);
           }}
@@ -141,6 +142,7 @@ function DuplicaModal(props: any) {
           Annulla
         </button>
         <button
+          type="button"
           disabled={!duplicaClassi.length}
           onClick={function () {
             confermaDuplica && confermaDuplica();

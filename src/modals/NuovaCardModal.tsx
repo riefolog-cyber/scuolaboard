@@ -5,7 +5,8 @@
 import { lazy, Suspense, useEffect } from 'react';
 import filterBtn from './filterBtn.ts';
 import { S as SGlobal } from '../app-utils.tsx';
-import { imgUsageKB } from '../app-provider-helpers.ts';
+import { imgUsageKB, CARD_SIZE_LIMIT, cardJsonSize } from '../app-provider-helpers.ts';
+import { metadati } from '../allegati-card-servizio.ts';
 import { sbSafeUrl } from '../utils/format.ts';
 import AllegatiPanel from './AllegatiPanel.tsx';
 import OpzioniSondaggio from './OpzioniSondaggio.tsx';
@@ -57,6 +58,27 @@ function NuovaCardModal(props: any) {
   var imgKb = Math.round(imgUsageKB(form.copertina, form.immagini, form.copertinaThumb));
   var imgKbColor = imgKb > 750 ? 'var(--sb-danger-fg)' : imgKb > 500 ? 'var(--sb-warn-fg)' : 'var(--sb-text-3)';
   var imgKbWarn = imgKb > 750 ? ' ⚠️ vicino al limite card' : imgKb > 500 ? ' — qualità ridotta' : '';
+  var allegatiLista = Array.isArray(form.allegati) ? form.allegati : [];
+  var docStimato = {
+    tipo: form.tipo,
+    titolo: form.titolo || '',
+    testo: form.testo || '',
+    links: form.links || [],
+    classi: form.classi || [],
+    opzioni: form.opzioni || [],
+    quizDomande: form.quizDomande || [],
+    copertina: form.copertina || null,
+    copertinaThumb: form.copertinaThumb || null,
+    immagini: form.immagini || [],
+    allegati: allegatiLista.map(metadati),
+  };
+  var limiteKB = Math.round(CARD_SIZE_LIMIT / 1024);
+  var pesoBytes = cardJsonSize(docStimato);
+  var pesoKB = Math.round(pesoBytes / 1024);
+  var pesoPct = Math.min(100, Math.round((pesoBytes / CARD_SIZE_LIMIT) * 100));
+  var oltreLimite = pesoBytes > CARD_SIZE_LIMIT;
+  var mostraRiepilogo = imgKb > 0 || allegatiLista.length > 0 || pesoPct >= 50 || !!imgUploading || !!allegatiUploading;
+  var salvaDisabilitato = !form.titolo.trim() || oltreLimite || !!imgUploading || !!allegatiUploading;
   return (
     <div
       className="sb-sheet-backdrop"
@@ -803,21 +825,81 @@ function NuovaCardModal(props: any) {
               <LazyQuizBuilder form={form} setForm={setForm} S={S} setShowAiQuizGen={props.setShowAiQuizGen} />
             </Suspense>
           )}
+          {mostraRiepilogo && (
+            <div
+              style={{
+                marginTop: 6,
+                marginBottom: 8,
+                padding: '10px 12px',
+                borderRadius: 12,
+                background: oltreLimite ? 'var(--sb-danger-soft-bg)' : 'var(--sb-surface)',
+                border: '1px solid ' + (oltreLimite ? 'var(--sb-danger-soft-border)' : 'var(--sb-line)'),
+                fontSize: 11.5,
+                color: 'var(--sb-text-2)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <span style={{ fontWeight: 700, color: oltreLimite ? 'var(--sb-danger-fg)' : 'var(--sb-text-1)' }}>
+                  {'📦 Peso card: ' + pesoKB + ' / ' + limiteKB + ' KB'}
+                </span>
+                <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: oltreLimite ? 'var(--sb-danger-fg)' : pesoPct >= 75 ? 'var(--sb-warn-fg)' : 'var(--sb-text-3)' }}>
+                  {pesoPct + '%'}
+                </span>
+              </div>
+              <div
+                style={{
+                  height: 6,
+                  borderRadius: 999,
+                  background: 'var(--sb-track-bg)',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  style={{
+                    height: '100%',
+                    width: pesoPct + '%',
+                    borderRadius: 999,
+                    background: oltreLimite
+                      ? 'var(--sb-danger-fg)'
+                      : pesoPct >= 75
+                        ? 'var(--sb-warn-fg)'
+                        : 'var(--sb-primary-fg)',
+                    transition: 'width .2s ease',
+                  }}
+                />
+              </div>
+              {oltreLimite && (
+                <div role="alert" style={{ marginTop: 6, color: 'var(--sb-danger-fg)', fontWeight: 700 }}>
+                  ⚠️ Superato il limite di ~900 KB: riduci o rimuovi qualche immagine prima di salvare.
+                </div>
+              )}
+              {isProf && (allegatiLista.length > 0 || allegatiUploading) && (
+                <div style={{ marginTop: 6, color: 'var(--sb-text-3)' }}>
+                  {allegatiUploading
+                    ? '📎 Caricamento allegati in corso…'
+                    : allegatiLista.length === 1
+                      ? '📎 1 allegato pronto (salvato separatamente)'
+                      : '📎 ' + allegatiLista.length + ' allegati pronti (salvati separatamente)'}
+                </div>
+              )}
+            </div>
+          )}
           {
             <button
               type="button"
               onClick={addCard}
+              disabled={salvaDisabilitato}
               style={{
                 width: '100%',
                 padding: 13,
                 marginTop: 4,
-                background: form.titolo.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
-                color: form.titolo.trim() ? '#fff' : 'var(--sb-text-3)',
+                background: !salvaDisabilitato ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
+                color: !salvaDisabilitato ? '#fff' : 'var(--sb-text-3)',
                 border: 'none',
                 borderRadius: 999,
                 fontSize: 14,
                 fontWeight: 800,
-                cursor: form.titolo.trim() ? 'pointer' : 'not-allowed',
+                cursor: !salvaDisabilitato ? 'pointer' : 'not-allowed',
               }}
             >
               {editMode ? '💾 Salva modifiche' : !isProf ? '📤 Invia proposta' : '✅ Crea card'}

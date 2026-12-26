@@ -300,7 +300,9 @@ export function renderLinks(card: any, setShowCard: any) {
 
     // Salva su Firebase se la funzione è disponibile
     if (saveCardToFirebase) {
-      saveCardToFirebase(updatedCard);
+      var resSave = saveCardToFirebase(updatedCard);
+      // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
+      if (resSave && typeof resSave.catch === 'function') resSave.catch(function () {});
       if (setShowCard) {
         // Aggiorna lo stato locale della card aperta
         setShowCard(updatedCard);
@@ -338,6 +340,7 @@ export function renderLinks(card: any, setShowCard: any) {
             </a>
             {links.length > 1 && (
               <button
+                type="button"
                 aria-label="Sposta link su"
                 title="Sposta su"
                 onClick={function (e: any) {
@@ -351,8 +354,8 @@ export function renderLinks(card: any, setShowCard: any) {
                   color: 'var(--sb-text-3)',
                   fontSize: 16,
                   padding: 0,
-                  width: 20,
-                  height: 20,
+                  width: 24,
+                  height: 24,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -363,6 +366,7 @@ export function renderLinks(card: any, setShowCard: any) {
             )}
             {links.length > 1 && (
               <button
+                type="button"
                 aria-label="Sposta link giù"
                 title="Sposta giù"
                 onClick={function (e: any) {
@@ -376,8 +380,8 @@ export function renderLinks(card: any, setShowCard: any) {
                   color: 'var(--sb-text-3)',
                   fontSize: 16,
                   padding: 0,
-                  width: 20,
-                  height: 20,
+                  width: 24,
+                  height: 24,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -396,9 +400,23 @@ export function renderLinks(card: any, setShowCard: any) {
 // ── Componente valutazione AI aperta (riusato da prof e studente) ──
 export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, isProf: boolean) {
   if (!s) return null;
-  var colore = s.voto >= 0.75 ? 'var(--c-success, #4ade80)' : s.voto >= 0.5 ? 'var(--c-warn, #fbbf24)' : 'var(--c-danger, #f87171)';
-  var etichetta = s.voto >= 0.75 ? 'Ottima risposta' : s.voto >= 0.5 ? 'Risposta parziale' : 'Da rivedere';
-  var icona = s.voto >= 0.75 ? '✅' : s.voto >= 0.5 ? '⚠️' : '❌';
+  var haVoto = s.voto != null && isFinite(Number(s.voto));
+  var votoNum = haVoto ? Number(s.voto) : null;
+  var colore = !haVoto
+    ? 'var(--sb-primary-fg)'
+    : votoNum! >= 0.75
+      ? 'var(--c-success, #4ade80)'
+      : votoNum! >= 0.5
+        ? 'var(--c-warn, #fbbf24)'
+        : 'var(--c-danger, #f87171)';
+  var etichetta = !haVoto
+    ? 'Riscontro qualitativo'
+    : votoNum! >= 0.75
+      ? 'Ottima risposta'
+      : votoNum! >= 0.5
+        ? 'Risposta parziale'
+        : 'Da rivedere';
+  var icona = !haVoto ? '📝' : votoNum! >= 0.75 ? '✅' : votoNum! >= 0.5 ? '⚠️' : '❌';
   return (
     <div
       style={{
@@ -439,9 +457,11 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
         <span style={{ fontSize: 22 }}>{icona}</span>
         <div>
           <div style={{ fontWeight: 800, fontSize: 13, color: colore }}>{etichetta}</div>
-          <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
-            {'Punteggio: ' + Math.round(s.voto * 100) + '/100'}
-          </div>
+          {haVoto && (
+            <div style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+              {'Punteggio: ' + Math.round(votoNum! * 100) + '/100'}
+            </div>
+          )}
         </div>
       </div>
       {/* Punti di forza */}

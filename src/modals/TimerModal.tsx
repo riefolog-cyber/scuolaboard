@@ -88,6 +88,7 @@ function TimerModal(props: any) {
       <div className="sb-modal-footer">
         {showCard.scadenza && (
           <button
+            type="button"
             onClick={function () {
               props.setCardTimer(showCard.id, null);
               setShowTimerModal(false);
@@ -108,6 +109,7 @@ function TimerModal(props: any) {
           </button>
         )}
         <button
+          type="button"
           onClick={function () {
             setShowTimerModal(false);
           }}
@@ -117,6 +119,7 @@ function TimerModal(props: any) {
           Annulla
         </button>
         <button
+          type="button"
           disabled={!timerInput}
           onClick={function () {
             if (!timerInput) return;

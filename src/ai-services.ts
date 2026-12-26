@@ -741,7 +741,7 @@ export function useAI(user: any) {
   // 5. Rigenera singola domanda del quiz
   async function aiRigenDomanda(idx: any) {
     setAqg(function (p) {
-      return Object.assign({}, p, { regenIdx: idx });
+      return Object.assign({}, p, { regenIdx: idx, err: '' });
     });
     var prompt =
       'Genera una nuova e diversa domanda di tipo "' +
@@ -763,7 +763,13 @@ export function useAI(user: any) {
           return Object.assign({}, p, { anteprima: a, scartate: normalizzaDomandeIA(a).scartate });
         });
       }
-    } catch (e: any) {}
+    } catch (e: any) {
+      var friendly = getFriendlyAIError(e);
+      setAqg(function (p: any) {
+        return Object.assign({}, p, { err: friendly });
+      });
+      notifyUser(friendly, 'err');
+    }
     setAqg(function (p: any) {
       return Object.assign({}, p, { regenIdx: null });
     });

@@ -184,6 +184,7 @@ function AmmModal(props: any) {
         <textarea
           id="amm-input"
           aria-label="Motivazione"
+          maxLength={300}
           rows={3}
           onInput={function () {
             if (errore) setErrore('');
