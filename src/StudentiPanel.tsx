@@ -251,8 +251,10 @@ function StudentiPanel(props: any) {
                           : '_' + classeEffettiva.replace(/[^a-zA-Z0-9_-]/g, '');
                     var filename =
                       'studenti_' + String($.annoScolastico || 'bacheca').replace(/\//g, '-') + suffissoClasse + '.csv';
-                    if (!scaricaFileTesto('\uFEFF' + csv, filename, 'text/csv;charset=utf-8;') && $.showToast) {
-                      $.showToast('Esportazione non riuscita in questo browser', 'err');
+                    if (!scaricaFileTesto('\uFEFF' + csv, filename, 'text/csv;charset=utf-8;')) {
+                      if ($.showToast) $.showToast('Esportazione non riuscita in questo browser', 'err');
+                    } else if ($.showToast) {
+                      $.showToast('📥 Esportati ' + daEsportare.length + ' studenti in CSV');
                     }
                   }}
                   title={
@@ -263,7 +265,7 @@ function StudentiPanel(props: any) {
                   className="btn btn-ghost"
                   style={{ padding: '9px 16px', fontWeight: 700, borderRadius: 999 }}
                 >
-                  📥 Esporta CSV
+                  {'📥 Esporta CSV' + (candidatiFiltrati.length > 0 ? ' (' + candidatiFiltrati.length + ')' : '')}
                 </button>
               </>
             )}

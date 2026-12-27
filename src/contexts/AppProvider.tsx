@@ -15,9 +15,8 @@ import useTheme from '../hooks/useTheme.ts';
 import useCardDraft from '../hooks/useCardDraft.ts';
 import useCardMedia from '../hooks/useCardMedia.ts';
 import useCardAIActions from '../hooks/useCardAIActions.ts';
+import useUndoDelete from '../hooks/useUndoDelete.ts';
 import { segnaApertura } from '../utils/apertura-card.ts';
-import { aggiungiToast, nuovoIdToast } from '../utils/toast.ts';
-import { creaUndoEliminazioni } from '../undo-eliminazione.ts';
 import useDragDrop from '../hooks/useDragDrop.ts';
 import { useAuth } from '../auth.ts';
 import { segna } from '../diagnostica.ts';
@@ -25,8 +24,8 @@ import { leggiConsensoEntro } from '../consensi-servizio.ts';
 import { useCards } from '../cards.ts';
 import { useAI } from '../ai-services.ts';
 import { useModals } from '../modals.ts';
-import { createAppHandlers, anteprimaTesto } from '../app-handlers.ts';
-import { eliminabileSoloDaClasse, senzaClasse, visibileAClasse } from '../card-classi.ts';
+import { createAppHandlers } from '../app-handlers.ts';
+import { senzaClasse, visibileAClasse } from '../card-classi.ts';
 import { listaCommenti } from '../commenti-classe.ts';
 import {
   fbSave,
@@ -968,148 +967,23 @@ function AppProvider({ children }: any) {
     modals.setConfirmDel({ type: 'quiz_reset', cardId: cardId });
   }
 
-  // ── UNDO DELLE ELIMINAZIONI ──────────────────────────────────────────────
-  // Ogni eliminazione ha la sua voce, indicizzata per id del toast (il
-  // controllore sta in `undo-eliminazione.ts`, senza React e con i timer
-  // iniettabili). Prima lo stato era UNO solo: con due eliminazioni ravvicinate
-  // il pulsante "↩ Annulla" del primo toast annullava la SECONDA card, e la
-  // prima veniva cancellata comunque.
-  var undoEliminazioniRef = useRef<any>(null);
-  if (!undoEliminazioniRef.current) {
-    undoEliminazioniRef.current = creaUndoEliminazioni({
-      // La cascata sugli allegati (Firestore non la fa) vive DENTRO fbDel, che è
-      // l'unico punto di cancellazione delle card: così vale anche per i percorsi
-      // che non passano da qui (es. rifiuto di una proposta).
-      elimina: function (cardId: any) {
-        // fbDel mostra già il toast d'errore; il catch evita unhandled rejection.
-        var p: any = fbDel(cardId);
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      },
-      // Toglie il toast passando dal hook, non con un `setToasts(filter)`
-      // locale: è il hook che tiene il timer di auto-chiusura e lo spegne (un
-      // filtro scritto qui lascerebbe il timer in volo, e il toast resta in
-      // memoria finché non scade).
-      chiudiToast: function (toastId: number) {
-        toastHook.chiudiToast(toastId);
-      },
-      annullata: function (_cardId: any, toastId: number) {
-        setUndoDelete(function (p: any) {
-          return p && p.toastId === toastId ? null : p;
-        });
-        showToast('Eliminazione annullata ✓', 'ok');
-      },
-      eliminata: function (_cardId: any, toastId: number) {
-        setUndoDelete(function (p: any) {
-          return p && p.toastId === toastId ? null : p;
-        });
-      },
-      // Guasto sincrono della cancellazione (db non inizializzato): `fbDel`
-      // non rigetta mai — mostra lui il toast d'errore — quindi una rejection
-      // non arriva qui. Senza questo messaggio l'unica traccia sarebbe il
-      // toast dell'undo che sparisce mentre la card è ancora in bacheca.
-      errore: function (_cardId: any, e: any) {
-        showToast('Non riesco a eliminare la card: ' + ((e && e.message) || 'errore sconosciuto'), 'err');
-      },
-    });
-  }
-  var undoEliminazioni = undoEliminazioniRef.current;
-
-  // I timer dell'undo muoiono con il provider: nessuna cancellazione "spettrale"
-  // di una card che l'utente aveva deciso di tenere (bug B4).
-  useEffect(
-    function () {
-      return function () {
-        undoEliminazioni.ferma();
-      };
-    },
-    [undoEliminazioni]
-  );
-
-  var delCardWithUndo = useCallback(
-    function (id: any) {
-      // cardsHookRef.current, non `cardsHook`: i due possono divergere (il ref
-      // è aggiornato a ogni render). Con la copia chiusa l'array era vuoto e
-      // la cancellazione si fermava in silenzio — nessun toast, nessuna conferma,
-      // nessun errore: il semplice fatto che la card non venga trovata.
-      var card = cardsHookRef.current.cards.find(function (c: any) {
-        return c.id === id;
-      });
-      if (!card) return;
-      setShowCard(null);
-      // Un id unico (contatore, non `Date.now()`) lega toast e undo: è quello
-      // che il pulsante "↩ Annulla" rimanda indietro.
-      var toastId = nuovoIdToast();
-      // `false` = quella card ha già un'eliminazione in sospeso (doppio clic
-      // su "Elimina"): il suo toast è già sullo schermo. Un secondo toast
-      // direbbe "due eliminazioni" e il suo «Annulla», arrivando dopo il primo
-      // timer, risponderebbe «Eliminazione annullata ✓» per una card già
-      // cancellata.
-      if (!undoEliminazioni.avvia(id, toastId)) return;
-      // Il titolo, non solo "Card eliminata": con due eliminazioni ravvicinate
-      // i toast erano identici e l'unico modo per capire quale «Annulla»
-      // premere era la posizione. `anteprimaTesto` taglia al confine di parola,
-      // come per le notifiche dei commenti.
-      var titolo = anteprimaTesto(card.titolo, 60);
-      setUndoDelete({ card: card, toastId: toastId });
-      setToasts(function (p: any[]) {
-        return aggiungiToast(p, {
-          id: toastId,
-          msg: titolo ? 'Card eliminata: ' + titolo : 'Card eliminata',
-          type: 'warn',
-          undo: true,
-        });
-      });
-    },
-    [cardsHook.cards, undoEliminazioni]
-  );
-
-  // Chiude un toast: ci passa la ✕ (che oggi compare solo sui toast senza
-  // undo, perché quelli con undo li chiude il controllore a 5s). Se però
-  // quell'id ha ancora un'eliminazione in sospeso — una chiamata diretta, o
-  // una UI vecchia — chiudere e basta la farebbe partire in silenzio: la si
-  // annulla, così la card resta e il toast «Eliminazione annullata ✓» lo dice.
-  function chiudiToast(toastId: any) {
-    if (undoEliminazioni.annulla(toastId)) return;
-    toastHook.chiudiToast(toastId);
-  }
-
-  function undoDeleteCard(toastId?: any) {
-    // L'id arriva dal toast: è la SUA card. Senza id — vecchia firma — si
-    // annulla l'ultima eliminazione in sospeso.
-    var id = toastId != null ? toastId : undoDelete && undoDelete.toastId;
-    if (id == null) return;
-    undoEliminazioni.annulla(id);
-  }
-
-  // Decide se il gesto "Elimina" deve chiedere quale classe coinvolge: solo se
-  // c'è un filtro classe attivo E la card raggiunge altre classi. Se la card è
-  // già solo della 3A, "solo da 3A" e "da tutte" sono la stessa cosa e il
-  // pulsante sarebbe una scelta falsa (vedi eliminabileSoloDaClasse).
-  //
-  // useCallback con deps [] perché ciò di cui ha bisogno cambia a ogni
-  // interazione (cards, filtro classe): lo legge dal ref live invece di
-  // chiuderlo. Senza questo catturerebbe il filtro del PRIMO render e la
-  // CardItem — che non lo confronta nella memo — chiamerebbe sempre una
-  // chiusura vecchia: eliminare dopo aver spostato il filtro dalla 3A alla 4A
-  // toglierebbe la card dalla 4A, cioè dalla classe sbagliata.
-  var chiediEliminazione = useCallback(
-    function (id: any) {
-      var hook = cardsHookRef.current;
-      var card = hook.cards.find(function (c: any) {
-        return String(c.id) === String(id);
-      });
-      if (!card) return;
-      if (eliminabileSoloDaClasse(card, hook.filterClasse)) {
-        modals.setConfirmDel({ type: 'card', id: id, soloDaClasse: hook.filterClasse });
-        return;
-      }
-      // Nessun filtro classe, o card già di una sola classe: comportamento di
-      // sempre, cioè cancellazione immediata con l'undo di 5s. Non aprire qui
-      // una conferma: cambierebbe il gesto che il prof conosce già.
-      delCardWithUndo(id);
-    },
-    []
-  );
+  // ── UNDO DELLE ELIMINAZIONI (estratto in hooks/useUndoDelete.ts) ─────────
+  var undoHook = useUndoDelete({
+    cardsHookRef: cardsHookRef,
+    cards: cardsHook.cards,
+    undoDelete: undoDelete,
+    setUndoDelete: setUndoDelete,
+    setShowCard: setShowCard,
+    setToasts: setToasts,
+    chiudiToastBase: toastHook.chiudiToast,
+    setConfirmDel: modals.setConfirmDel,
+    showToast: showToast,
+    fbDel: fbDel,
+  });
+  var delCardWithUndo = undoHook.delCardWithUndo;
+  var chiudiToast = undoHook.chiudiToast;
+  var undoDeleteCard = undoHook.undoDeleteCard;
+  var chiediEliminazione = undoHook.chiediEliminazione;
 
   function appCard(id: any) {
     var c = cardsHook.cards.find(function (x: any) {

@@ -233,11 +233,7 @@ describe('Header', () => {
     expect(screen.getByLabelText('Notifiche')).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('clears all notifications after confirm, deleting the user doc', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    // `delete()` di Firestore restituisce una promise: il fake deve fare lo stesso,
-    // altrimenti il `.catch` del componente esplode su `undefined` e il test
-    // passerebbe per il motivo sbagliato (senza cioè esercitare la gestione).
+  it('clears all notifications after inline confirm, deleting the user doc', () => {
     const delMock = vi.fn(() => Promise.resolve());
     const dbc = { collection: () => ({ doc: () => ({ delete: delMock }) }) };
     window.db = dbc as any;
@@ -248,16 +244,13 @@ describe('Header', () => {
       user: { uid: 'u1' },
     });
     fireEvent.click(screen.getByTitle('Pulisci notifiche'));
-    expect(confirmSpy).toHaveBeenCalled();
+    expect(delMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma eliminazione notifiche' }));
     expect(delMock).toHaveBeenCalled();
-    confirmSpy.mockRestore();
   });
 
   it('non lascia una rejection non gestita se Firestore nega la pulizia', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    // Con la sessione scaduta Firestore nega la cancellazione: prima la promise
-    // restava senza gestore e la ✕ sembrava non fare nulla (e vitest usciva con 1).
     const delMock = vi.fn(() =>
       Promise.reject(Object.assign(new Error('permesso negato'), { code: 'permission-denied' }))
     );
@@ -268,15 +261,14 @@ describe('Header', () => {
       user: { uid: 'u1' },
     });
     fireEvent.click(screen.getByTitle('Pulisci notifiche'));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma eliminazione notifiche' }));
     await waitFor(() => expect(warnSpy).toHaveBeenCalled());
     expect(String(warnSpy.mock.calls[0][0])).toContain('pulizia fallita');
     expect(String(warnSpy.mock.calls[0][1])).toBe('permission-denied');
     warnSpy.mockRestore();
-    confirmSpy.mockRestore();
   });
 
-  it('does not delete notifications when confirm is cancelled', () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('does not delete notifications when inline confirm is cancelled', () => {
     const delMock = vi.fn();
     window.db = { collection: () => ({ doc: () => ({ delete: delMock }) }) } as any;
     renderHeader({
@@ -285,8 +277,9 @@ describe('Header', () => {
       user: { uid: 'u1' },
     });
     fireEvent.click(screen.getByTitle('Pulisci notifiche'));
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla eliminazione notifiche' }));
     expect(delMock).not.toHaveBeenCalled();
-    confirmSpy.mockRestore();
+    expect(screen.getByTitle('Pulisci notifiche')).toBeInTheDocument();
   });
 
   it('opens the search panel (prof)', () => {

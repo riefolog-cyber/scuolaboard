@@ -39,4 +39,59 @@ describe('ProfiloModal', () => {
     fireEvent.click(chiudiBtn);
     expect(setShowProfilo).toHaveBeenCalledWith(false);
   });
+
+  it('mostra prossime scadenze ordinate, sondaggi da votare e permette di aprire la card', () => {
+    const setShowProfilo = vi.fn();
+    const openCard = vi.fn();
+    const fra1g = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const fra5g = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
+    const passata = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    render(
+      React.createElement(ProfiloModal, {
+        showProfilo: true,
+        isProf: false,
+        user: { uid: 'u1', nome: 'Luca', photoURL: null },
+        classeCorrente: '3AO',
+        myName: () => 'Luca',
+        preferiti: [],
+        cards: [
+          { id: 'c-late', titolo: 'Verifica lontana', classi: ['3AO'], scadenza: fra5g, commenti: [], likesBy: [] },
+          { id: 'c-past', titolo: 'Scadenza passata', classi: ['3AO'], scadenza: passata, commenti: [], likesBy: [] },
+          { id: 'c-soon', titolo: 'Compito urgente', classi: ['3AO'], scadenza: fra1g, commenti: [], likesBy: [] },
+          { id: 'c-other', titolo: 'Altra classe', classi: ['4AI'], scadenza: fra1g, commenti: [], likesBy: [] },
+          {
+            id: 's-open',
+            tipo: 'sondaggio',
+            titolo: 'Sondaggio gita',
+            classi: ['3AO'],
+            opzioni: [{ testo: 'Sì', voti: [] }],
+            commenti: [],
+            likesBy: [],
+          },
+          {
+            id: 's-done',
+            tipo: 'sondaggio',
+            titolo: 'Sondaggio votato',
+            classi: ['3AO'],
+            opzioni: [{ testo: 'Sì', voti: ['Luca'] }],
+            commenti: [],
+            likesBy: [],
+          },
+        ],
+        quizRisposte: [],
+        setShowProfilo,
+        openCard,
+      })
+    );
+
+    expect(screen.getByText(/1 sondaggio ancora da votare/)).toBeInTheDocument();
+    expect(screen.getByText('📅 Prossime scadenze')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Esporta le tue scadenze/i })).toBeInTheDocument();
+    expect(screen.queryByText('Scadenza passata')).toBeNull();
+    expect(screen.queryByText('Altra classe')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Compito urgente/ }));
+    expect(setShowProfilo).toHaveBeenCalledWith(false);
+    expect(openCard).toHaveBeenCalledWith(expect.objectContaining({ id: 'c-soon' }));
+  });
 });

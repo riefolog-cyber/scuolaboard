@@ -251,11 +251,19 @@ function AppLayout(props: any) {
           $base.setShowCerca(true);
           return;
         }
-        if ((e.key === '/' || e.key === '?') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if ((e.key === '/' || e.key === '?' || e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
           var tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : '';
           var editabile =
             tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
           if (!editabile) {
+            if (e.key === 'n' || e.key === 'N') {
+              if ($base.isProf && !$base.simulaSt && !$base.showModal && !$base.showCard && !$base.showCerca) {
+                e.preventDefault();
+                if (typeof $base.apriNuovaCard === 'function') $base.apriNuovaCard();
+                else if (typeof $base.setShowModal === 'function') $base.setShowModal(true);
+              }
+              return;
+            }
             e.preventDefault();
             if (e.key === '?') {
               setShowScorciatoie(function (v) {
@@ -272,7 +280,7 @@ function AppLayout(props: any) {
         document.removeEventListener('keydown', onShortcut);
       };
     },
-    [$base.user, $base.setShowCerca]
+    [$base.user, $base.setShowCerca, $base.isProf, $base.simulaSt, $base.showModal, $base.showCard, $base.showCerca, $base.apriNuovaCard, $base.setShowModal]
   );
 
   var nonProposteCount = useMemo(

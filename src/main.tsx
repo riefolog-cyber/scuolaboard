@@ -38,6 +38,7 @@ import './firestore-sync.ts';
 
 // ── Render dell'app (AppProvider + AppLayout via import diretti ES) ────────
 import './app-bootstrap.ts';
+import { attaccaListenerSw } from './sw-update.ts';
 
 // ── PWA: registrazione del service worker (solo in produzione) ──
 // In sviluppo il service worker è disattivato per evitare cache stale durante
@@ -45,9 +46,14 @@ import './app-bootstrap.ts';
 // gestisce solo offline e asset statici.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {
-      /* offline non disponibile: non bloccare l'app */
-    });
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then(function (reg) {
+        attaccaListenerSw(reg);
+      })
+      .catch(function () {
+        /* offline non disponibile: non bloccare l'app */
+      });
   });
 }
 

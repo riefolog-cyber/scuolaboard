@@ -1,4 +1,5 @@
 // Header.tsx · ScuolaBoard
+import { useEffect, useState } from 'react';
 import AulaTimer from './AulaTimer.tsx';
 import { urlImmagineSicura } from './utils/format.ts';
 var SB = window.SB || {};
@@ -9,6 +10,27 @@ function Header__({ $ }: any) {
   var prossimoTema = ['chiaro', 'scuro'][Number(isLight === true)];
   var toggleTheme = $.toggleTheme || function () {};
   var safePhotoUrl = urlImmagineSicura($.user && $.user.photoURL);
+  var [confermaPulisciNotif, setConfermaPulisciNotif] = useState(false);
+
+  useEffect(
+    function () {
+      if (!$.showNotifiche) setConfermaPulisciNotif(false);
+    },
+    [$.showNotifiche]
+  );
+
+  useEffect(
+    function () {
+      if (!confermaPulisciNotif) return;
+      var t = setTimeout(function () {
+        setConfermaPulisciNotif(false);
+      }, 5000);
+      return function () {
+        clearTimeout(t);
+      };
+    },
+    [confermaPulisciNotif]
+  );
   function chiudiMenuHeader() {
     if ($.setShowAnnoMenu) $.setShowAnnoMenu(false);
     if ($.setShowNotifiche) $.setShowNotifiche(false);
@@ -472,36 +494,78 @@ function Header__({ $ }: any) {
                     </button>
                   )}
                   {($.notifiche || []).length > 0 && (
-                    <button
-                      type="button"
-                      onClick={function () {
-                        if (confirm('Eliminare tutte le notifiche?')) {
-                          var dbc: any = (window as any).db;
-                          if (dbc)
-                            dbc
-                              .collection('notifiche')
-                              .doc($.user.uid)
-                              .delete()
-                              .catch(function (err: any) {
-                                console.warn('[notifiche] pulizia fallita', err && err.code);
-                              });
-                        }
-                      }}
-                      aria-label="Pulisci notifiche"
-                      title="Pulisci notifiche"
-                      style={{
-                        background: 'var(--sb-danger-soft-bg)',
-                        border: '1px solid var(--sb-danger-soft-border)',
-                        borderRadius: 999,
-                        padding: '3px 9px',
-                        fontSize: 11,
-                        color: 'var(--sb-danger-fg)',
-                        cursor: 'pointer',
-                        fontWeight: 700,
-                      }}
-                    >
-                      ✕
-                    </button>
+                    confermaPulisciNotif ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={function () {
+                            setConfermaPulisciNotif(false);
+                            var dbc: any = (window as any).db;
+                            if (dbc)
+                              dbc
+                                .collection('notifiche')
+                                .doc($.user.uid)
+                                .delete()
+                                .catch(function (err: any) {
+                                  console.warn('[notifiche] pulizia fallita', err && err.code);
+                                });
+                          }}
+                          aria-label="Conferma eliminazione notifiche"
+                          style={{
+                            background: 'var(--sb-danger-soft-bg)',
+                            border: '1px solid var(--sb-danger-soft-border)',
+                            borderRadius: 999,
+                            padding: '3px 9px',
+                            fontSize: 11,
+                            color: 'var(--sb-danger-fg)',
+                            cursor: 'pointer',
+                            fontWeight: 700,
+                          }}
+                        >
+                          Elimina tutte?
+                        </button>
+                        <button
+                          type="button"
+                          onClick={function () {
+                            setConfermaPulisciNotif(false);
+                          }}
+                          aria-label="Annulla eliminazione notifiche"
+                          style={{
+                            background: 'var(--sb-btn-soft-bg)',
+                            border: '1px solid var(--sb-btn-soft-border)',
+                            borderRadius: 999,
+                            padding: '3px 9px',
+                            fontSize: 11,
+                            color: 'var(--sb-text-2)',
+                            cursor: 'pointer',
+                            fontWeight: 700,
+                          }}
+                        >
+                          Annulla
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={function () {
+                          setConfermaPulisciNotif(true);
+                        }}
+                        aria-label="Pulisci notifiche"
+                        title="Pulisci notifiche"
+                        style={{
+                          background: 'var(--sb-danger-soft-bg)',
+                          border: '1px solid var(--sb-danger-soft-border)',
+                          borderRadius: 999,
+                          padding: '3px 9px',
+                          fontSize: 11,
+                          color: 'var(--sb-danger-fg)',
+                          cursor: 'pointer',
+                          fontWeight: 700,
+                        }}
+                      >
+                        ✕
+                      </button>
+                    )
                   )}
                 </div>
               </div>

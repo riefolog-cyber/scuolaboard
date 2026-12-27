@@ -30,6 +30,7 @@ describe('ScorciatoieModal (e ModalShell)', () => {
     expect(screen.getAllByText('K').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('?').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Esc')).toBeTruthy();
+    expect(screen.getByText(/Crea una nuova card/)).toBeInTheDocument();
     expect(screen.getByText(/Suggerimento docente/i)).toBeTruthy();
 
     fireEvent.click(screen.getByText('Chiudi'));
@@ -44,7 +45,7 @@ describe('ScorciatoieModal (e ModalShell)', () => {
     expect(setShowScorciatoie).toHaveBeenCalledTimes(3);
   });
 
-  it('nasconde il suggerimento docente nella vista studente', () => {
+  it('nasconde il suggerimento docente e la scorciatoia N nella vista studente', () => {
     render(
       React.createElement(ScorciatoieModal, {
         showScorciatoie: true,
@@ -53,5 +54,6 @@ describe('ScorciatoieModal (e ModalShell)', () => {
       })
     );
     expect(screen.queryByText(/Suggerimento docente/i)).toBeNull();
+    expect(screen.queryByText(/Crea una nuova card/)).toBeNull();
   });
 });

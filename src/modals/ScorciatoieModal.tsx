@@ -1,9 +1,10 @@
 // ScorciatoieModal.tsx  ·  guida rapida alle scorciatoie da tastiera (aperta con ?)
 import ModalShell from './ModalShell.tsx';
 
-var SCORCIATOIE: Array<{ tasti: string[]; descrizione: string }> = [
+var SCORCIATOIE: Array<{ tasti: string[]; descrizione: string; soloProf?: boolean }> = [
   { tasti: ['Ctrl', 'K'], descrizione: 'Apri ricerca rapida e Command Palette (⌘ + K su Mac)' },
   { tasti: ['/'], descrizione: 'Apri ricerca rapida (fuori dai campi di testo)' },
+  { tasti: ['N'], descrizione: 'Crea una nuova card (fuori dai campi di testo)', soloProf: true },
   { tasti: ['?'], descrizione: 'Apri o chiudi questa guida scorciatoie' },
   { tasti: ['↑', '↓'], descrizione: 'Spostati tra azioni e risultati nella Command Palette' },
   { tasti: ['Invio'], descrizione: 'Apri la card o esegui il comando selezionato' },
@@ -40,7 +41,9 @@ function ScorciatoieModal(props: any) {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: showProfTip ? 14 : 18 }}>
-        {SCORCIATOIE.map(function (voce, idx) {
+        {SCORCIATOIE.filter(function (voce) {
+          return !voce.soloProf || showProfTip;
+        }).map(function (voce, idx) {
           return (
             <div key={idx} className="sb-shortcut-row">
               <span style={{ fontSize: 12.5, color: 'var(--sb-text-2)', lineHeight: 1.4 }}>{voce.descrizione}</span>

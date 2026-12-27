@@ -1415,7 +1415,7 @@ html.projection .scroll-top-btn:focus-visible { opacity: 1; }
 @media (max-width: 600px) {
   .sb-app-canvas {
     padding-top: 196px;
-    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
   }
   .scuola-header {
     padding: 6px 10px !important;
