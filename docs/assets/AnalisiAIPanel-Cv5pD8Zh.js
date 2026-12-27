@@ -1,4 +1,4 @@
-import{H as e,o as t}from"./index-Lsa3_Jgn.js";import{t as n}from"./useCopyFeedback-FZOBruJ5.js";import{r}from"./vendor-react-D1cxrVLG.js";var i=r();function a(e){return e?Array.isArray(e.punti_chiave)?e.punti_chiave:Array.isArray(e.puntiChiave)?e.puntiChiave:[]:[]}function o(e){return e?Array.isArray(e.spunti_dibattito)?e.spunti_dibattito:Array.isArray(e.spunti)?e.spunti:e.spunti?[String(e.spunti)]:[]:[]}function s(e){if(!e||typeof e!=`object`)return``;var t=[];if(e.riepilogo){t.push(`RIEPILOGO
+import{H as e,o as t}from"./index-CcJiq1xr.js";import{t as n}from"./useCopyFeedback-FZOBruJ5.js";import{r}from"./vendor-react-D1cxrVLG.js";var i=r();function a(e){return e?Array.isArray(e.punti_chiave)?e.punti_chiave:Array.isArray(e.puntiChiave)?e.puntiChiave:[]:[]}function o(e){return e?Array.isArray(e.spunti_dibattito)?e.spunti_dibattito:Array.isArray(e.spunti)?e.spunti:e.spunti?[String(e.spunti)]:[]:[]}function s(e){if(!e||typeof e!=`object`)return``;var t=[];if(e.riepilogo){t.push(`RIEPILOGO
 `+e.riepilogo),e.dibattito&&t.push(`DIBATTITO
 `+e.dibattito);var n=a(e);n.length&&t.push(`PUNTI CHIAVE
 - `+n.join(`
