@@ -428,7 +428,7 @@ function Header__({ $ }: any) {
                   fontWeight: 800,
                   minWidth: 16,
                   height: 16,
-                  borderRadius: 999,
+                  borderRadius: 6,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -485,7 +485,7 @@ function Header__({ $ }: any) {
                       style={{
                         background: 'var(--sb-primary-soft-bg)',
                         border: '1px solid var(--sb-primary-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '3px 9px',
                         fontSize: 11,
                         color: 'var(--sb-primary-fg)',
@@ -517,7 +517,7 @@ function Header__({ $ }: any) {
                           style={{
                             background: 'var(--sb-danger-soft-bg)',
                             border: '1px solid var(--sb-danger-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '3px 9px',
                             fontSize: 11,
                             color: 'var(--sb-danger-fg)',
@@ -536,7 +536,7 @@ function Header__({ $ }: any) {
                           style={{
                             background: 'var(--sb-btn-soft-bg)',
                             border: '1px solid var(--sb-btn-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '3px 9px',
                             fontSize: 11,
                             color: 'var(--sb-text-2)',
@@ -558,7 +558,7 @@ function Header__({ $ }: any) {
                         style={{
                           background: 'var(--sb-danger-soft-bg)',
                           border: '1px solid var(--sb-danger-soft-border)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '3px 9px',
                           fontSize: 11,
                           color: 'var(--sb-danger-fg)',

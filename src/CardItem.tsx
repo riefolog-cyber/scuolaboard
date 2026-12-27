@@ -182,7 +182,7 @@ function CardItem__({ $, c, idx }: any) {
                   right: 10,
                   background: 'rgba(15,23,42,.62)',
                   color: '#fff',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   padding: '3px 9px',
                   fontSize: 10.5,
                   fontWeight: 700,
@@ -271,7 +271,7 @@ function CardItem__({ $, c, idx }: any) {
                         border: 'none',
                         background: 'rgba(245,158,11,.34)',
                         color: 'var(--sb-warn-btn-fg)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '1px 7px',
                         fontSize: 10,
                         fontWeight: 800,
@@ -428,7 +428,7 @@ function CardItem__({ $, c, idx }: any) {
                 gap: 4,
                 background: 'var(--sb-primary-soft-bg)',
                 border: '1px solid var(--sb-primary-soft-border)',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '2px 9px',
                 fontSize: 11,
                 color: 'var(--sb-primary-fg)',
@@ -462,12 +462,12 @@ function CardItem__({ $, c, idx }: any) {
                           {pct + '%'}
                         </span>
                       </div>
-                      <div style={{ height: 5, background: 'var(--sb-track-bg)', borderRadius: 999, overflow: 'hidden' }}>
+                      <div style={{ height: 5, background: 'var(--sb-track-bg)', borderRadius: 6, overflow: 'hidden' }}>
                         <div
                           style={{
                             height: 5,
                             background: 'var(--sb-accent-grad)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             width: pct + '%',
                             transition: 'width .3s ease',
                           }}
@@ -493,7 +493,7 @@ function CardItem__({ $, c, idx }: any) {
                   background: 'var(--sb-primary-soft-bg)',
                   border: '1px solid var(--sb-primary-soft-border)',
                   padding: '2px 8px',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   fontWeight: 700,
                 }}
               >

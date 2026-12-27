@@ -316,7 +316,7 @@ function PartecipazionePanel({ $, c }: any) {
                       style={{
                         background: 'var(--sb-surface)',
                         border: '1px solid var(--sb-warn-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '2px 7px',
                         cursor: 'pointer',
                         fontSize: 11,
@@ -337,7 +337,7 @@ function PartecipazionePanel({ $, c }: any) {
                           style={{
                             background: 'var(--sb-danger-soft-bg)',
                             border: '1px solid var(--sb-danger-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '2px 8px',
                             minHeight: 24,
                             cursor: 'pointer',
@@ -357,7 +357,7 @@ function PartecipazionePanel({ $, c }: any) {
                           style={{
                             background: 'var(--sb-surface)',
                             border: '1px solid var(--sb-line)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '2px 8px',
                             minHeight: 24,
                             cursor: 'pointer',
@@ -378,7 +378,7 @@ function PartecipazionePanel({ $, c }: any) {
                         style={{
                           background: 'var(--sb-danger-soft-bg)',
                           border: '1px solid var(--sb-danger-soft-border)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '2px 7px',
                           minHeight: 24,
                           cursor: 'pointer',

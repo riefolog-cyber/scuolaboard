@@ -251,4 +251,40 @@ test.describe('Flussi nuovi (verifica Chrome reale)', () => {
 
     expectNoFatalErrors(consoleErrors);
   });
+
+  test('Filtro rapido Nuove: contatore, attivazione dopo apertura card e reset', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Quiz sulle frazioni').first()).toBeVisible({ timeout: 5000 });
+
+    const btnNuove = page.getByRole('button', { name: 'Filtra solo card nuove' });
+    await expect(btnNuove).toBeVisible();
+    await expect(btnNuove).toHaveAttribute('aria-pressed', 'false');
+    await expect(btnNuove).toContainText('3');
+
+    // Apre e chiude la card: viene marcata come letta e il contatore scende da 3 a 2
+    await page.getByText('Lezione su X').first().click();
+    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden({ timeout: 5000 });
+    await expect(btnNuove).toContainText('2');
+
+    // Attiva il filtro Nuove: la card già letta sparisce, restano le altre
+    await btnNuove.click();
+    await expect(btnNuove).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Lezione su X')).toHaveCount(0);
+    await expect(page.getByText('Quiz sulle frazioni').first()).toBeVisible();
+
+    const btnPulisci = page.getByRole('button', { name: /Pulisci/ });
+    await expect(btnPulisci).toBeVisible();
+
+    // Reset tramite "Pulisci": il filtro si disattiva e la card letta torna visibile
+    await btnPulisci.click();
+    await expect(btnNuove).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('Lezione su X').first()).toBeVisible();
+
+    expectNoFatalErrors(consoleErrors);
+  });
 });

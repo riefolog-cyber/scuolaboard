@@ -569,7 +569,7 @@ function CardDetail__({ $: props$ }: any) {
                 // scura del tema, già usata da CardItem per lo stesso chip.
                 background: tema.chipBg,
                 color: '#fff',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '5px 12px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -787,13 +787,13 @@ function CardDetail__({ $: props$ }: any) {
                       <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{pct + '%'}</span>
                     </div>
                     <div
-                      style={{ height: 8, background: 'var(--sb-track-bg)', borderRadius: 999, overflow: 'hidden' }}
+                      style={{ height: 8, background: 'var(--sb-track-bg)', borderRadius: 6, overflow: 'hidden' }}
                     >
                       <div
                         style={{
                           height: 8,
                           background: hasVoted ? 'var(--sb-accent-grad)' : 'var(--sb-accent-solid)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           width: pct + '%',
                           transition: 'width .3s ease',
                         }}
@@ -809,7 +809,7 @@ function CardDetail__({ $: props$ }: any) {
                           marginTop: 5,
                           background: 'var(--sb-primary-soft-bg)',
                           border: '1px solid var(--sb-primary-soft-border)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '4px 12px',
                           cursor: 'pointer',
                           fontSize: 11.5,
