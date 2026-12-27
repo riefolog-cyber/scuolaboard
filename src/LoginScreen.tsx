@@ -48,58 +48,28 @@ function LoginScreen__({ $ }: any) {
           <span>{labelProssimoTema}</span>
         </button>
       )}
-      {/* Atmosfera radiale coerente con il tema e con l'accento attivo */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '-18%',
-          left: '-10%',
-          width: 520,
-          height: 520,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(var(--c-primary-rgb), .20) 0%, transparent 68%)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          bottom: '-18%',
-          right: '-8%',
-          width: 460,
-          height: 460,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(var(--c-primary-rgb), .14) 0%, transparent 68%)',
-          pointerEvents: 'none',
-        }}
-      />
-
       <div
         className="login-card"
         style={{
           background: 'var(--sb-dialog-bg)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-          border: '1px solid var(--sb-line-strong)',
-          borderRadius: 24,
+          border: '2px solid var(--sb-line-strong)',
+          borderRadius: 10,
           padding: '32px',
           width: '100%',
           maxWidth: 840,
-          boxShadow: 'var(--sb-card-shadow-hover)',
           position: 'relative',
+          overflow: 'hidden',
         }}
       >
         <div
+          aria-hidden="true"
           style={{
             position: 'absolute',
             top: 0,
-            left: 32,
-            right: 32,
-            height: 3,
-            borderRadius: '0 0 999px 999px',
-            background: 'var(--sb-accent-grad)',
+            left: 0,
+            right: 0,
+            height: 6,
+            background: 'linear-gradient(90deg, #1d4ed8 0 25%, #facc15 25% 50%, #dc2626 50% 75%, #059669 75% 100%)',
           }}
         />
 
@@ -119,10 +89,10 @@ function LoginScreen__({ $ }: any) {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                padding: '3px 11px',
-                borderRadius: 999,
+                padding: '3px 10px',
+                borderRadius: 4,
                 background: 'var(--sb-primary-soft-bg)',
-                border: '1px solid var(--sb-primary-soft-border)',
+                border: '1.5px solid var(--sb-primary-soft-border)',
                 color: 'var(--sb-primary-fg)',
                 fontSize: 10.5,
                 fontWeight: 800,
@@ -137,15 +107,15 @@ function LoginScreen__({ $ }: any) {
                 style={{
                   width: 56,
                   height: 56,
-                  borderRadius: 16,
-                  background: 'var(--sb-accent-grad)',
-                  border: '1px solid var(--sb-primary-soft-border)',
+                  borderRadius: 8,
+                  background: 'var(--sb-accent-solid)',
+                  border: '2px solid var(--sb-line-strong)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: 30,
                   flexShrink: 0,
-                  boxShadow: '0 10px 26px var(--sb-accent-glow)',
+                  boxShadow: '4px 4px 0 rgba(0, 0, 0, .45)',
                 }}
               >
                 🎓
@@ -171,6 +141,24 @@ function LoginScreen__({ $ }: any) {
                 <p style={{ margin: '4px 0 0', color: 'var(--sb-text-3)', fontSize: 13.5, fontWeight: 500 }}>
                   Bacheca digitale interattiva con AI
                 </p>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    marginTop: 7,
+                    padding: '2px 9px',
+                    borderRadius: 4,
+                    background: 'var(--sb-privacy-grad)',
+                    border: '1.5px solid var(--sb-privacy-border)',
+                    color: 'var(--sb-privacy-fg)',
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                  }}
+                >
+                  <span aria-hidden="true">🔒</span>
+                  <span>Privacy GDPR · Dati in classe</span>
+                </div>
               </div>
             </div>
 
@@ -188,7 +176,7 @@ function LoginScreen__({ $ }: any) {
                     key={i}
                     className={'sb-login-feat ' + f.cls}
                     style={{
-                      borderRadius: 16,
+                      borderRadius: 6,
                       padding: '12px 13px',
                     }}
                   >
@@ -206,8 +194,8 @@ function LoginScreen__({ $ }: any) {
           <div
             style={{
               background: 'var(--sb-bubble)',
-              border: '1px solid var(--sb-line)',
-              borderRadius: 20,
+              border: '2px solid var(--sb-line-strong)',
+              borderRadius: 8,
               padding: 24,
             }}
           >
@@ -222,8 +210,8 @@ function LoginScreen__({ $ }: any) {
               style={{
                 padding: '13px 20px',
                 background: '#ffffff',
-                border: '1px solid rgba(15, 23, 42, .14)',
-                borderRadius: 999,
+                border: '2px solid #111111',
+                borderRadius: 8,
                 cursor: 'pointer',
                 fontSize: 15,
                 fontWeight: 800,
@@ -233,7 +221,7 @@ function LoginScreen__({ $ }: any) {
                 justifyContent: 'center',
                 gap: 10,
                 width: '100%',
-                boxShadow: '0 8px 22px rgba(15, 23, 42, .16)',
+                boxShadow: '4px 4px 0 #111111',
                 transition: 'transform var(--t-fast), box-shadow var(--t-fast)',
               }}
             >

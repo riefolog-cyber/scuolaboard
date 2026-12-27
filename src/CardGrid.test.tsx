@@ -276,4 +276,14 @@ describe('CardGrid', () => {
     );
     expect(screen.getByRole('button', { name: /Esporta scadenze/i })).toBeInTheDocument();
   });
+
+  it('è memoizzato: non ri-renderizza se cambia solo un riferimento di proprietà non usata', () => {
+    var card = { id: 'm1', titolo: 'Memo Card', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, autore: 'Prof' };
+    var timeAgo = vi.fn(() => '1h fa');
+    var base = make$({ cards: [card], visible: [card], visibleSorted: [card], timeAgo });
+    var { rerender } = render(React.createElement(CardGrid, { $: base }));
+    expect(timeAgo).toHaveBeenCalledTimes(1);
+    rerender(React.createElement(CardGrid, { $: Object.assign({}, base, { showAspetto: true }) }));
+    expect(timeAgo).toHaveBeenCalledTimes(1);
+  });
 });

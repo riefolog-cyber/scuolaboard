@@ -1,8 +1,9 @@
 // BachecaHero.tsx · ScuolaBoard · Bento Command Hero (identità classe, stato LIVE, sigilli e KPI interattive)
+import { memo } from 'react';
 import { etichettaSospesi } from './avvisi-classe.ts';
 import { plurale } from './utils/format.ts';
 
-function BachecaHero({ $, nonProposteCount, counts, qfStato, setQfStato }: any) {
+function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: any) {
   return (
     <div style={{ padding: '12px 18px 0' }}>
       <div style={{ maxWidth: 1500, margin: '0 auto' }}>
@@ -18,27 +19,29 @@ function BachecaHero({ $, nonProposteCount, counts, qfStato, setQfStato }: any) 
                 textTransform: 'uppercase',
               }}
             >
-              {'SCUOLABOARD · ANNO ' + $.annoScolastico}
+              {'SCUOLABOARD // ANNO ' + $.annoScolastico}
             </span>
             <h1 className="sb-hero-title">
               {$.filterClasse && $.filterClasse !== 'tutte' ? 'Classe ' + $.filterClasse : 'Bacheca della classe'}
             </h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span
-                className="pulse"
-                style={{ width: 6, height: 6, background: '#22c55e', borderRadius: '50%', display: 'inline-block' }}
-              />
-              <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: 'var(--sb-live-fg)' }}>
-                LIVE
-              </span>
-              <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
-              <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                {nonProposteCount + ' card'}
-              </span>
-              <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
-              <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
-                {plurale($.totC || 0, 'commento', 'commenti')}
-              </span>
+              <div className="sb-live-pill">
+                <span
+                  className="pulse"
+                  style={{ width: 7, height: 7, background: '#10b981', borderRadius: 1, display: 'inline-block' }}
+                />
+                <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: 'var(--sb-live-fg)' }}>
+                  LIVE
+                </span>
+                <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
+                <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
+                  {nonProposteCount + ' card'}
+                </span>
+                <span style={{ fontSize: 10, color: 'var(--sb-live-sep)' }}>·</span>
+                <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-live-meta)' }}>
+                  {plurale($.totC || 0, 'commento', 'commenti')}
+                </span>
+              </div>
 
               {$.isProf && !$.simulaSt && $.proposte.length > 0 && (
                 <span
@@ -113,8 +116,8 @@ function BachecaHero({ $, nonProposteCount, counts, qfStato, setQfStato }: any) 
                   alignItems: 'center',
                   gap: 6,
                   background: 'var(--sb-guida-grad)',
-                  border: '1px solid var(--sb-guida-border)',
-                  borderRadius: 999,
+                  border: '2px solid var(--sb-guida-border)',
+                  borderRadius: 6,
                   padding: '5px 12px',
                   minHeight: 28,
                   cursor: 'pointer',
@@ -142,8 +145,8 @@ function BachecaHero({ $, nonProposteCount, counts, qfStato, setQfStato }: any) 
                   alignItems: 'center',
                   gap: 6,
                   background: 'var(--sb-privacy-grad)',
-                  border: '1px solid var(--sb-privacy-border)',
-                  borderRadius: 999,
+                  border: '2px solid var(--sb-privacy-border)',
+                  borderRadius: 6,
                   padding: '5px 12px',
                   minHeight: 28,
                   cursor: 'pointer',
@@ -227,5 +230,32 @@ function BachecaHero({ $, nonProposteCount, counts, qfStato, setQfStato }: any) 
     </div>
   );
 }
+
+function bachecaHeroEqual(prev: any, next: any): boolean {
+  if (
+    prev.nonProposteCount !== next.nonProposteCount ||
+    prev.qfStato !== next.qfStato ||
+    prev.counts !== next.counts ||
+    prev.setQfStato !== next.setQfStato
+  ) {
+    return false;
+  }
+  var a = prev.$;
+  var b = next.$;
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.annoScolastico === b.annoScolastico &&
+    a.filterClasse === b.filterClasse &&
+    a.totC === b.totC &&
+    a.isProf === b.isProf &&
+    a.simulaSt === b.simulaSt &&
+    a.proposte === b.proposte &&
+    a.annunciSospesi === b.annunciSospesi &&
+    a.bachecaOverview === b.bachecaOverview
+  );
+}
+
+var BachecaHero = memo(BachecaHeroBase, bachecaHeroEqual);
 
 export default BachecaHero;

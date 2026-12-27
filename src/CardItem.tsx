@@ -1,5 +1,5 @@
 // CardItem.tsx · ScuolaBoard
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { normalizeLinks } from './app-utils.tsx';
 import { avvisoInSospeso, dettaglioMancanti, etichettaAvviso } from './avvisi-classe.ts';
 import { classiDi, etichettaEsclusioni } from './card-classi.ts';
@@ -35,17 +35,33 @@ function CardItem__({ $, c, idx }: any) {
     classeContestoCommenti(contestoPerCommenti),
     mostraTuttiCommenti(contestoPerCommenti)
   ).length;
-  var totV = totaleVoti(c);
+  var totV = useMemo(
+    function () {
+      return totaleVoti(c);
+    },
+    [c]
+  );
   var liked = $.myLikes.current.has(String(c.id));
   var aiD = ($.aiMap && $.aiMap[String(c.id)]) || {};
   var cRes = c.aiAnalisi || (aiD && aiD.analisi);
-  var cardLinks = normalizeLinks(c);
+  var cardLinks = useMemo(
+    function () {
+      return normalizeLinks(c);
+    },
+    [c]
+  );
   var nascosta = c.visibile === false;
   var nuova = !$.seenRef.current.has(String(c.id));
   var avviso = $.isProf && !$.simulaSt && avvisoInSospeso(c, Date.now());
   var mancantiTxt = avviso ? dettaglioMancanti(c) : '';
-  var cc = classiDi(c);
-  var chipEsclusioni = etichettaEsclusioni(c);
+  var classiMeta = useMemo(
+    function () {
+      return { cc: classiDi(c), chipEsclusioni: etichettaEsclusioni(c) };
+    },
+    [c]
+  );
+  var cc = classiMeta.cc;
+  var chipEsclusioni = classiMeta.chipEsclusioni;
   var tema = temaTipo(c.tipo);
   var tipoCol = tema.color;
 
@@ -53,17 +69,27 @@ function CardItem__({ $, c, idx }: any) {
   var copertinaSrc = urlImmagineSicura(c.copertinaThumb || c.copertina);
   var [copertinaLoadedSrc, setCopertinaLoadedSrc] = useState<string | null>(null);
   var copertinaCaricata = copertinaLoadedSrc === copertinaSrc;
-  var statoBadges = badgeStato({ pinned: !!c.pinned, nascosta: nascosta, nuova: nuova, isProf: !!$.isProf });
+  var statoBadges = useMemo(
+    function () {
+      return badgeStato({ pinned: !!c.pinned, nascosta: nascosta, nuova: nuova, isProf: !!$.isProf });
+    },
+    [c.pinned, nascosta, nuova, $.isProf]
+  );
   var cardWrapStyle = {
     background: nascosta ? 'var(--sb-bubble)' : undefined,
-    border: '1px solid var(--sb-line)',
-    borderRadius: 22,
+    border: '2px solid var(--sb-line-strong)',
+    borderRadius: 8,
     overflow: 'hidden',
     opacity: nascosta ? 0.52 : 1,
     '--card-accent': nascosta ? 'var(--sb-line)' : tipoCol,
     animationDelay: Math.min(idx || 0, 12) * 22 + 'ms',
   } as any;
-  var scadenzaStato = statoScadenza(c.scadenza);
+  var scadenzaStato = useMemo(
+    function () {
+      return statoScadenza(c.scadenza);
+    },
+    [c.scadenza]
+  );
   var scadenzaCol = scadenzaStato !== 'none' && scadenzaStato !== 'ok' ? coloreScadenza(scadenzaStato, $.isLight) : null;
 
   return (
@@ -71,7 +97,7 @@ function CardItem__({ $, c, idx }: any) {
       id={'card-' + c.id}
       key={c.id}
       className={
-        'card-wrap fadein ' +
+        'card-wrap ' +
         (CARD_TIPO_CLASS[c.tipo] || 'card-tipo-nota') +
         ($.bulkMode && $.isProf ? ' bulk-card' : '') +
         ($.bulkMode && $.isProf && $.bulkSelected.indexOf(String(c.id)) >= 0 ? ' bulk-selected' : '') +
@@ -483,12 +509,12 @@ function CardItem__({ $, c, idx }: any) {
         </div>
       </div>
 
-      {/* Barra azioni separata da una linea sottile */}
+      {/* Barra azioni separata da una linea tratteggiata editoriale */}
       <div
         style={{
           padding: '9px 16px 11px',
           background: 'var(--sb-bubble)',
-          borderTop: '1px solid var(--sb-line)',
+          borderTop: '2px solid var(--sb-line)',
           display: 'flex',
           alignItems: 'center',
           gap: 7,
@@ -570,7 +596,7 @@ function CardItem__({ $, c, idx }: any) {
                         width: 6,
                         height: 6,
                         borderRadius: '50%',
-                        background: 'var(--c-primary, #6366f1)',
+                        background: 'var(--c-primary, #38bdf8)',
                         display: 'inline-block',
                         flexShrink: 0,
                       }}

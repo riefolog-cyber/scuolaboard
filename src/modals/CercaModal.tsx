@@ -7,6 +7,15 @@ import { useState, useEffect, useMemo, createElement } from 'react';
 import { norm, hilite } from '../utils/search.ts';
 import { classiDi, etichettaClassi, visibileAClasse } from '../card-classi.ts';
 import { commentiVisibili } from '../commenti-classe.ts';
+import { scaricaScadenzeIcs } from '../utils/ical.ts';
+
+var FILTRI_TIPO_PALETTE: Array<{ k: 'nota' | 'domanda' | 'sondaggio' | 'quiz' | 'scadenza'; label: string }> = [
+  { k: 'nota', label: '#nota' },
+  { k: 'domanda', label: '#domanda' },
+  { k: 'sondaggio', label: '#sondaggio' },
+  { k: 'quiz', label: '#quiz' },
+  { k: 'scadenza', label: '#scadenza' },
+];
 
 interface AzioneRapida {
   id: string;
@@ -31,6 +40,7 @@ function CercaModalInner(props: any) {
   var isStudentView = !props.isProf || !!props.simulaSt;
   var stClasse = props.simulaSt ? props.previewClasse : props.classeCorrente;
   var [q, setQ] = useState('');
+  var [filtroTipo, setFiltroTipo] = useState<'' | 'nota' | 'domanda' | 'sondaggio' | 'quiz' | 'scadenza'>('');
   // Ricerca debounced: si batte Firestore/memoria solo dopo una pausa di
   // digitazione (300ms), non a ogni tasto. Il campo input resta istantaneo.
   // `debounceMs` è configurabile per i test (0 = immediato).
@@ -187,18 +197,63 @@ function CercaModalInner(props: any) {
     [tuttiAnni, annoScelto, annoCorrente, mergedAll, cards, isStudentView, stClasse]
   );
 
-  var rawTerms = String(debouncedQ || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  var parsedQuery = useMemo(
+    function () {
+      var tokens = String(debouncedQ || '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      var tagAttivo: '' | 'nota' | 'domanda' | 'sondaggio' | 'quiz' | 'scadenza' = filtroTipo;
+      var parole: string[] = [];
+      tokens.forEach(function (tok) {
+        var low = tok.toLowerCase();
+        if (
+          low === '#nota' ||
+          low === '#domanda' ||
+          low === '#sondaggio' ||
+          low === '#quiz' ||
+          low === '#scadenza'
+        ) {
+          tagAttivo = low.slice(1) as 'nota' | 'domanda' | 'sondaggio' | 'quiz' | 'scadenza';
+        } else {
+          parole.push(tok);
+        }
+      });
+      return { tag: tagAttivo, parole: parole, testo: parole.join(' ') };
+    },
+    [debouncedQ, filtroTipo]
+  );
+
+  var rawTerms = parsedQuery.parole;
+
+  var cardsConScadenza = useMemo(
+    function () {
+      return base.filter(function (c: any) {
+        return c && c.scadenza && !isNaN(new Date(c.scadenza).getTime());
+      });
+    },
+    [base]
+  );
 
   var results = useMemo(
     function () {
-      var query = norm(debouncedQ).trim();
-      if (!query) return [];
-      var terms = query.split(/\s+/);
+      var query = norm(parsedQuery.testo).trim();
+      var tag = parsedQuery.tag;
+      if (!query && !tag) return [];
+      var terms = query ? query.split(/\s+/) : [];
       return base
         .filter(function (c: any) {
+          if (tag === 'scadenza') {
+            if (!c || !c.scadenza || isNaN(new Date(c.scadenza).getTime())) return false;
+          } else if (tag) {
+            var tipoCard = String((c && c.tipo) || 'nota');
+            if (tag === 'quiz') {
+              if (tipoCard !== 'quiz' && !(c && c.quizDomande && c.quizDomande.length)) return false;
+            } else if (tipoCard !== tag) {
+              return false;
+            }
+          }
+          if (!terms.length) return true;
           var hay = norm(c.titolo + ' ' + (c.testo || ''));
           commentiCercabili(c).forEach(function (cm: any) {
             hay += ' ' + norm(cm.testo || '');
@@ -218,7 +273,7 @@ function CercaModalInner(props: any) {
           return (a.ordine || 0) - (b.ordine || 0);
         });
     },
-    [base, debouncedQ]
+    [base, parsedQuery]
   );
 
   // ── Azioni rapide della Command Palette (esposte solo se i relativi handler esistono) ──
@@ -273,6 +328,53 @@ function CercaModalInner(props: any) {
           });
         });
       }
+      if (typeof props.setBachecaVista === 'function') {
+        [
+          { k: 'timeline', icona: '⏱', titolo: 'Passa a vista Timeline', sub: 'Scadenze e ordine cronologico' },
+          { k: 'elenco', icona: '☰', titolo: 'Passa a vista Elenco', sub: 'Lista compatta delle card' },
+          { k: 'griglia', icona: '▦', titolo: 'Passa a vista Griglia', sub: 'Vista classica a schede' },
+        ].forEach(function (bv) {
+          if (props.bachecaVista === bv.k && (!props.view || props.view === 'bacheca')) return;
+          list.push({
+            id: 'cmd-vista-' + bv.k,
+            icona: bv.icona,
+            titolo: bv.titolo,
+            sottotitolo: bv.sub,
+            chiavi: 'vista bacheca ' + bv.k + ' layout',
+            esegui: function () {
+              setShowCerca(false);
+              if (props.setView && props.view && props.view !== 'bacheca') props.setView('bacheca');
+              if (props.setViewStudenti && props.viewStudenti) props.setViewStudenti(false);
+              props.setBachecaVista(bv.k);
+            },
+          });
+        });
+      }
+      if (cardsConScadenza.length > 0) {
+        list.push({
+          id: 'cmd-ics',
+          icona: '📅',
+          titolo: 'Esporta scadenze calendario (.ics)',
+          sottotitolo:
+            cardsConScadenza.length + (cardsConScadenza.length === 1 ? ' scadenza' : ' scadenze') + ' in formato iCalendar',
+          chiavi: 'esporta scadenze calendario ics ical download',
+          esegui: function () {
+            setShowCerca(false);
+            var baseUrl =
+              typeof window !== 'undefined' ? window.location.origin + window.location.pathname : '';
+            var ok = scaricaScadenzeIcs(cardsConScadenza, 'scuolaboard_scadenze.ics', {
+              calName: 'ScuolaBoard ' + (annoCorrente || ''),
+              baseUrl: baseUrl,
+            });
+            if (props.showToast) {
+              props.showToast(
+                ok ? 'Calendario .ics esportato ✓' : 'Esportazione .ics non riuscita in questo browser',
+                ok ? 'ok' : 'err'
+              );
+            }
+          },
+        });
+      }
       if (props.setShowStampa) {
         list.push({
           id: 'cmd-stampa',
@@ -283,6 +385,32 @@ function CercaModalInner(props: any) {
           esegui: function () {
             setShowCerca(false);
             props.setShowStampa(true);
+          },
+        });
+      }
+      if (!isStudentView && props.setShowStampa) {
+        list.push({
+          id: 'cmd-backup-json',
+          icona: '💾',
+          titolo: 'Backup o importa anno (.json)',
+          sottotitolo: 'Esporta o ripristina card GDPR-safe dal pannello stampa',
+          chiavi: 'backup json importa esporta ripristina archivio',
+          esegui: function () {
+            setShowCerca(false);
+            props.setShowStampa(true);
+          },
+        });
+      }
+      if ((props.nonLette || 0) > 0 && typeof props.segnaTutteLette === 'function') {
+        list.push({
+          id: 'cmd-notif-lette',
+          icona: '✓',
+          titolo: 'Segna tutte le notifiche lette',
+          sottotitolo: props.nonLette + (props.nonLette === 1 ? ' notifica non letta' : ' notifiche non lette'),
+          chiavi: 'notifiche lette segna tutte pulisci campana',
+          esegui: function () {
+            setShowCerca(false);
+            props.segnaTutteLette();
           },
         });
       }
@@ -319,7 +447,7 @@ function CercaModalInner(props: any) {
           id: 'cmd-tema',
           icona: props.isLight ? '🌙' : '☀️',
           titolo: props.isLight ? 'Passa al tema scuro' : 'Passa al tema chiaro',
-          sottotitolo: props.isLight ? 'Ossidiana & Cobalto' : 'Carta Tecnica & Indaco',
+          sottotitolo: props.isLight ? 'Atelier Ossidiana & Blu Elettrico' : 'Manifesto Bauhaus & Blu Klein',
           chiavi: 'tema scuro chiaro dark light colore aspetto',
           esegui: function () {
             setShowCerca(false);
@@ -370,6 +498,13 @@ function CercaModalInner(props: any) {
       props.setViewStudenti,
       props.setShowStampa,
       props.setShowWordCloud,
+      props.setBachecaVista,
+      props.bachecaVista,
+      props.nonLette,
+      props.segnaTutteLette,
+      props.showToast,
+      cardsConScadenza,
+      annoCorrente,
       props.setAulaMode,
       props.aulaMode,
       props.toggleTheme,
@@ -382,8 +517,8 @@ function CercaModalInner(props: any) {
   // Filtra le azioni rapide quando l'utente digita una query.
   var azioniFiltrate = useMemo(
     function () {
-      var query = norm(debouncedQ).trim();
-      if (!query) return azioniRapide;
+      var query = norm(parsedQuery.testo).trim();
+      if (!query) return parsedQuery.tag ? [] : azioniRapide;
       var terms = query.split(/\s+/);
       return azioniRapide.filter(function (a) {
         var hay = norm(a.titolo + ' ' + a.sottotitolo + ' ' + a.chiavi);
@@ -392,7 +527,7 @@ function CercaModalInner(props: any) {
         });
       });
     },
-    [azioniRapide, debouncedQ]
+    [azioniRapide, parsedQuery]
   );
 
   // Reset dell'indice attivo quando cambiano i risultati.
@@ -429,7 +564,7 @@ function CercaModalInner(props: any) {
     return found || candidates[0] || '';
   }
 
-  var qn = norm(debouncedQ).trim();
+  var qn = norm(parsedQuery.testo).trim();
   var normTerms = qn ? qn.split(/\s+/) : [];
 
   // Elementi navigabili con ↑ / ↓ / Enter: prima le card trovate, poi le azioni rapide.
@@ -761,6 +896,33 @@ function CercaModalInner(props: any) {
               </button>
             )}
           </div>
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 8 }}>
+            {FILTRI_TIPO_PALETTE.map(function (f) {
+              var attivo = parsedQuery.tag === f.k;
+              return (
+                <button
+                  key={f.k}
+                  type="button"
+                  aria-pressed={attivo}
+                  onClick={function () {
+                    setFiltroTipo(filtroTipo === f.k ? '' : f.k);
+                  }}
+                  style={{
+                    background: attivo ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                    border: '1px solid ' + (attivo ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
+                    color: attivo ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
+                    borderRadius: 999,
+                    padding: '2px 9px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
           <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginTop: 8, lineHeight: 1.5 }}>
             {isStudentView
               ? 'Cerca tra le card visibili alla tua classe.'
@@ -797,11 +959,11 @@ function CercaModalInner(props: any) {
               </div>
             </div>
           )}
-          {debouncedQ.trim() && results.length === 0 && azioniFiltrate.length === 0 && !(needsAll && allYears === null) && (
+          {(debouncedQ.trim() || parsedQuery.tag) && results.length === 0 && azioniFiltrate.length === 0 && !(needsAll && allYears === null) && (
             <div style={{ padding: '34px 20px', textAlign: 'center' }}>
               <div style={{ fontSize: 30, marginBottom: 8, opacity: 0.6 }}>🕳️</div>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--sb-text-2)' }}>
-                Nessuna card trovata per «{debouncedQ.trim()}»
+                Nessuna card trovata per «{(debouncedQ.trim() || '#' + parsedQuery.tag)}»
               </div>
               <div style={{ fontSize: 11, color: 'var(--sb-text-3)', marginTop: 4 }}>
                 Prova con parole diverse o controlla un altro anno scolastico.
@@ -855,7 +1017,7 @@ function CercaModalInner(props: any) {
                   <span
                     className="badge-chip"
                     style={{
-                      background: props.badgeBg ? props.badgeBg(c.tipo) : 'var(--c-primary, #6366f1)',
+                      background: props.badgeBg ? props.badgeBg(c.tipo) : 'var(--c-primary, #38bdf8)',
                       color: '#fff',
                       padding: '2px 8px',
                       fontSize: 10,

@@ -1,5 +1,5 @@
 // FilterBar.tsx · ScuolaBoard
-import { useContext, useEffect, useState } from 'react';
+import { memo, useContext, useEffect, useMemo, useState } from 'react';
 import FormContext from './contexts/FormContext.tsx';
 import filterBtn from './modals/filterBtn.ts';
 import { citaClasse } from './card-classi.ts';
@@ -7,6 +7,12 @@ import { citaClasse } from './card-classi.ts';
 function FilterBar__({ $: props$ }: any) {
   var $ = Object.assign({}, props$, useContext(FormContext));
   var [confermaRimuovi, setConfermaRimuovi] = useState<string | null>(null);
+  var defaultClassiSet = useMemo(
+    function () {
+      return new Set($.CLASSI_DEFAULT || []);
+    },
+    [$.CLASSI_DEFAULT]
+  );
 
   useEffect(
     function () {
@@ -136,7 +142,7 @@ function FilterBar__({ $: props$ }: any) {
             </span>
             {$.CLASSI_LIST.map(function (cl: any) {
               var sel = $.filterClasse === cl;
-              var isCustom = $.CLASSI_DEFAULT.indexOf(cl) < 0;
+              var isCustom = !defaultClassiSet.has(cl);
               var cc = isCustom ? $.classeColor(cl, $.classiCustom) : '#4f46e5';
             return (
               <span
@@ -208,7 +214,7 @@ function FilterBar__({ $: props$ }: any) {
                       style={{
                         width: 68,
                         padding: '1px 7px',
-                        border: '1px solid var(--c-primary, #6366f1)',
+                        border: '1px solid var(--c-primary, #38bdf8)',
                         borderRadius: 999,
                         fontSize: 11,
                         background: 'var(--sb-input-bg)',
@@ -404,7 +410,7 @@ function FilterBar__({ $: props$ }: any) {
                 style={{
                   width: 92,
                   padding: '2px 9px',
-                  border: '1px solid var(--c-primary, #6366f1)',
+                  border: '1px solid var(--c-primary, #38bdf8)',
                   borderRadius: 999,
                   fontSize: 11,
                   background: 'var(--sb-input-bg)',
@@ -484,4 +490,6 @@ function FilterBar__({ $: props$ }: any) {
   );
 }
 
-export default FilterBar__;
+var FilterBar = memo(FilterBar__);
+
+export default FilterBar;

@@ -1,6 +1,6 @@
 // ProposalsPanel.test.tsx — Tests for ProposalsPanel component
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 beforeEach(() => {
@@ -137,5 +137,52 @@ describe('ProposalsPanel', () => {
     const btn = screen.getByRole('button', { name: /Approfondimento/ });
     btn.click();
     expect(called).toEqual(prop);
+  });
+
+  it('prof: filtra proposte per classe e approva tutte con conferma inline a 2 step', () => {
+    var appCards = vi.fn();
+    var appCard = vi.fn();
+    var proposte = [
+      { id: 'p1', titolo: 'Idea 3AO', autore: 'Anna', classi: ['3AO'], proposta: true },
+      { id: 'p2', titolo: 'Idea 3AI', autore: 'Marco', classi: ['3AI'], proposta: true },
+      { id: 'p3', titolo: 'Altra 3AO', autore: 'Luca', classi: ['3AO'], proposta: true },
+    ];
+    var $ = make$({
+      isProf: true,
+      proposte,
+      appCards,
+      appCard,
+    });
+    render(React.createElement(ProposalsPanel, { $ }));
+
+    // Filtro per classe
+    fireEvent.click(screen.getByRole('button', { name: '3AO (2)' }));
+    expect(screen.getByText('Idea 3AO')).toBeTruthy();
+    expect(screen.getByText('Altra 3AO')).toBeTruthy();
+    expect(screen.queryByText('Idea 3AI')).toBeNull();
+
+    // Conferma inline a 2 step su proposte filtrate
+    fireEvent.click(screen.getByRole('button', { name: 'Approva tutte le 2 proposte' }));
+    expect(appCards).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma approvazione di 2 proposte' }));
+    expect(appCards).toHaveBeenCalledWith(['p1', 'p3']);
+  });
+
+  it('prof: approva tutte usa il fallback appCard se appCards non è presente', () => {
+    var appCard = vi.fn();
+    var $ = make$({
+      isProf: true,
+      proposte: [
+        { id: 'p1', titolo: 'Proposta 1', autore: 'A', classi: ['3AO'], proposta: true },
+        { id: 'p2', titolo: 'Proposta 2', autore: 'B', classi: ['3AO'], proposta: true },
+      ],
+      appCard,
+    });
+    render(React.createElement(ProposalsPanel, { $ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Approva tutte le 2 proposte' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma approvazione di 2 proposte' }));
+    expect(appCard).toHaveBeenCalledTimes(2);
+    expect(appCard).toHaveBeenNthCalledWith(1, 'p1');
+    expect(appCard).toHaveBeenNthCalledWith(2, 'p2');
   });
 });

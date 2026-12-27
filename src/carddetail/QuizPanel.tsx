@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import BadgeAi from '../BadgeAi.tsx';
 import { sanitizeCsvCell } from '../utils/format.ts';
 import { scaricaFileTesto } from '../utils/backup-anno.ts';
+import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 // Unico criterio di "risposta giusta" per punteggio, pannello prof e pannello studente.
 import { rispostaGiusta, testoRisposta, quizTotale } from '../quiz-corretta.ts';
 
@@ -64,6 +65,64 @@ export function calcolaAccuratezzaDomande(
 // l'unità di contenuto che lo studente consuma è il quiz stesso.
 // Le card create prima di questa marcatura non hanno il campo `ai` e restano senza
 // badge: non sono state generate dall'IA e dichiararlo sarebbe falso.
+// Costruisce un riepilogo testuale GDPR-safe (senza nomi studente) pronto per il ripasso in classe.
+export function buildRiepilogoRipassoQuiz(
+  titolo: string,
+  accuratezza: Array<{ indice: number; testo: string; corrette: number; totale: number; pct: number }>,
+  sogliaPct = 50
+): string {
+  var conRisposte = (accuratezza || []).filter(function (item) {
+    return item && item.totale > 0;
+  });
+  var nome = String(titolo || 'Quiz').trim() || 'Quiz';
+  if (!conRisposte.length) {
+    return 'Riepilogo ripasso — ' + nome + '\nNessuna risposta chiusa registrata.';
+  }
+  var critiche = conRisposte
+    .filter(function (item) {
+      return item.pct < sogliaPct;
+    })
+    .slice()
+    .sort(function (a, b) {
+      return a.pct - b.pct || a.indice - b.indice;
+    });
+  if (!critiche.length) {
+    var media = Math.round(
+      conRisposte.reduce(function (acc, item) {
+        return acc + item.pct;
+      }, 0) / conRisposte.length
+    );
+    return (
+      'Riepilogo ripasso — ' +
+      nome +
+      '\nNessuna domanda sotto il ' +
+      sogliaPct +
+      '% (media domande chiuse: ' +
+      media +
+      '%).'
+    );
+  }
+  var lines = [
+    'Riepilogo ripasso — ' + nome,
+    'Domande sotto il ' + sogliaPct + '% di risposte corrette (dati aggregati, senza nomi):',
+  ];
+  critiche.forEach(function (item) {
+    lines.push(
+      '- D' +
+        (item.indice + 1) +
+        ' (' +
+        item.pct +
+        '%, ' +
+        item.corrette +
+        '/' +
+        item.totale +
+        '): ' +
+        String(item.testo || '').trim()
+    );
+  });
+  return lines.join('\n');
+}
+
 function haDomandeAi(domande: any[]): boolean {
   return (domande || []).some(function (d: any) {
     return d && d.ai === true;
@@ -71,6 +130,7 @@ function haDomandeAi(domande: any[]): boolean {
 }
 
 function QuizPanel({ $, c }: any) {
+  var copyRipasso = useCopyFeedback();
   // Tratta come quiz ogni card che ha domande salvate (c.quizDomande non vuote),
   // anche se tipo non è esattamente 'quiz': card create/modificate tempo fa
   // possono avere quizDomande orfane con tipo diverso (bug fixato in
@@ -250,7 +310,11 @@ function QuizPanel({ $, c }: any) {
                       Nessuno ha ancora risposto
                     </div>
                   )}
-                  {accuratezza.length > 0 && (
+                  {accuratezza.length > 0 && (function () {
+                    var critiche = accuratezza.filter(function (item) {
+                      return item.totale > 0 && item.pct < 50;
+                    });
+                    return (
                     <div
                       style={{
                         borderRadius: 14,
@@ -262,76 +326,159 @@ function QuizPanel({ $, c }: any) {
                     >
                       <div
                         style={{
-                          fontSize: 10.5,
-                          fontWeight: 800,
-                          color: 'var(--sb-text-3)',
-                          letterSpacing: 0.9,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          flexWrap: 'wrap',
                           marginBottom: 8,
                         }}
                       >
-                        📈 ANDAMENTO PER DOMANDA
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                              color: 'var(--sb-text-3)',
+                              letterSpacing: 0.9,
+                            }}
+                          >
+                            📈 ANDAMENTO PER DOMANDA
+                          </span>
+                          {critiche.length > 0 && (
+                            <span
+                              style={{
+                                fontSize: 10,
+                                fontWeight: 800,
+                                color: 'var(--sb-danger-fg)',
+                                background: 'var(--sb-danger-soft-bg)',
+                                border: '1px solid var(--sb-danger-soft-border)',
+                                borderRadius: 999,
+                                padding: '2px 8px',
+                              }}
+                            >
+                              {'⚠️ ' + critiche.length + ' da ripassare (<50%)'}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Copia riepilogo ripasso quiz"
+                          title="Copia riepilogo aggregato senza nomi studente"
+                          onClick={function (e: any) {
+                            e.stopPropagation();
+                            var testo = buildRiepilogoRipassoQuiz(c.titolo || 'Quiz', accuratezza);
+                            if (copyRipasso.copia(testo)) {
+                              if ($.showToast) $.showToast('Riepilogo ripasso copiato ✓', 'ok');
+                            } else if ($.showToast) {
+                              $.showToast('Appunti non disponibili in questo browser', 'warn');
+                            }
+                          }}
+                          style={{
+                            background: 'var(--sb-btn-soft-bg)',
+                            border: '1px solid var(--sb-btn-soft-border)',
+                            color: 'var(--sb-text-2)',
+                            borderRadius: 999,
+                            padding: '3px 10px',
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {copyRipasso.copiato ? '✓ Copiato' : '📋 Copia ripasso'}
+                        </button>
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         {accuratezza.map(function (item) {
+                          var isCritica = item.totale > 0 && item.pct < 50;
                           var barCol =
                             item.pct >= 75
                               ? 'var(--c-success, #4ade80)'
                               : item.pct >= 50
-                                ? 'var(--c-warn, #fbbf24)'
+                                ? 'var(--c-warn, #facc15)'
                                 : 'var(--c-danger, #f87171)';
                           return (
-                            <div key={item.indice} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  fontWeight: 800,
-                                  color: 'var(--sb-text-2)',
-                                  width: 28,
-                                  flexShrink: 0,
-                                  fontVariantNumeric: 'tabular-nums',
-                                }}
-                              >
-                                {'D' + (item.indice + 1)}
-                              </span>
-                              <div
-                                style={{
-                                  flex: 1,
-                                  height: 7,
-                                  borderRadius: 999,
-                                  background: 'var(--sb-track-bg)',
-                                  overflow: 'hidden',
-                                }}
-                                title={item.testo}
-                              >
+                            <div key={item.indice}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <span
+                                  style={{
+                                    fontSize: 11,
+                                    fontWeight: 800,
+                                    color: isCritica ? 'var(--sb-danger-fg)' : 'var(--sb-text-2)',
+                                    width: 28,
+                                    flexShrink: 0,
+                                    fontVariantNumeric: 'tabular-nums',
+                                  }}
+                                >
+                                  {'D' + (item.indice + 1)}
+                                </span>
                                 <div
                                   style={{
-                                    height: '100%',
-                                    width: item.pct + '%',
+                                    flex: 1,
+                                    height: 7,
                                     borderRadius: 999,
-                                    background: barCol,
-                                    transition: 'width .3s ease',
+                                    background: 'var(--sb-track-bg)',
+                                    overflow: 'hidden',
                                   }}
-                                />
+                                  title={item.testo}
+                                >
+                                  <div
+                                    style={{
+                                      height: '100%',
+                                      width: item.pct + '%',
+                                      borderRadius: 999,
+                                      background: barCol,
+                                      transition: 'width .3s ease',
+                                    }}
+                                  />
+                                </div>
+                                <span
+                                  style={{
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    color: isCritica ? 'var(--sb-danger-fg)' : 'var(--sb-text-2)',
+                                    width: 66,
+                                    textAlign: 'right',
+                                    flexShrink: 0,
+                                    fontVariantNumeric: 'tabular-nums',
+                                  }}
+                                >
+                                  {item.pct + '% (' + item.corrette + '/' + item.totale + ')'}
+                                </span>
                               </div>
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  color: 'var(--sb-text-2)',
-                                  width: 66,
-                                  textAlign: 'right',
-                                  flexShrink: 0,
-                                  fontVariantNumeric: 'tabular-nums',
-                                }}
-                              >
-                                {item.pct + '% (' + item.corrette + '/' + item.totale + ')'}
-                              </span>
+                              {isCritica && (
+                                <div
+                                  style={{
+                                    marginLeft: 36,
+                                    marginTop: 2,
+                                    fontSize: 10.5,
+                                    color: 'var(--sb-danger-fg)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    minWidth: 0,
+                                  }}
+                                >
+                                  <span style={{ fontWeight: 800, flexShrink: 0 }}>Da ripassare:</span>
+                                  <span
+                                    style={{
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                      whiteSpace: 'nowrap',
+                                      color: 'var(--sb-text-2)',
+                                    }}
+                                  >
+                                    {item.testo}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           );
                         })}
                       </div>
                     </div>
-                  )}
+                    );
+                  })()}
                   {risProf
                     .slice()
                     .sort(function (a: any, b: any) {

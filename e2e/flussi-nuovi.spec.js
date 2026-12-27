@@ -1,0 +1,116 @@
+// e2e/flussi-nuovi.spec.js — Verifica E2E dei nuovi flussi principali:
+// Modelli rapidi, Command Palette (#quiz + vista Timeline), Backup/Importa JSON,
+// riepilogo ripasso Quiz GDPR-safe e header mobile compatto su tema chiaro/scuro.
+import { test, expect } from '@playwright/test';
+
+const HARNESS = '/scuolaboard/e2e/harness.html';
+
+function collectConsoleErrors(page) {
+  const consoleErrors = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => consoleErrors.push('PAGEERROR: ' + err.message));
+  return consoleErrors;
+}
+
+function expectNoFatalErrors(consoleErrors) {
+  const fatal = consoleErrors.filter((e) => !e.includes('Download the React DevTools') && !e.includes('favicon'));
+  expect(fatal, 'Errori console fatali: ' + JSON.stringify(fatal)).toEqual([]);
+}
+
+test.describe('Flussi nuovi (verifica Chrome reale)', () => {
+  test('Modelli rapidi in NuovaCardModal compilano titolo e testo', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+
+    await page.locator('.fab-btn').click();
+    await expect(page.getByText(/Modelli rapidi/i).first()).toBeVisible({ timeout: 5000 });
+
+    const modal = page.getByRole('dialog').filter({ hasText: /MODELLI RAPIDI/i }).first();
+    await modal.getByRole('button', { name: /Verifica/i }).first().click();
+
+    await expect(modal.getByLabel('Titolo della card')).toHaveValue(/Quiz di verifica:/);
+    await expect(modal.getByLabel('Testo della card')).not.toHaveValue('');
+
+    await modal.getByRole('button', { name: 'Chiudi modale' }).click();
+    expectNoFatalErrors(consoleErrors);
+  });
+
+  test('Command Palette Ctrl+K: filtro #quiz e passaggio a vista Timeline', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Cerca nelle card' });
+    await expect(dialog).toBeVisible({ timeout: 5000 });
+
+    await dialog.getByRole('button', { name: '#quiz' }).click();
+    await expect(dialog.getByRole('button', { name: /Quiz sulle frazioni/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Lezione su X/ })).toHaveCount(0);
+
+    // Deseleziona #quiz e passa alla vista Timeline
+    await dialog.getByRole('button', { name: '#quiz' }).click();
+    await dialog.getByRole('button', { name: /Passa a vista Timeline/ }).click();
+    await expect(dialog).not.toBeVisible({ timeout: 5000 });
+    await expect(page.locator('button[title="Timeline"]')).toHaveAttribute('aria-pressed', 'true');
+
+    expectNoFatalErrors(consoleErrors);
+  });
+
+  test('PrintModal espone Backup/Importa JSON e QuizPanel espone Copia ripasso', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Quiz sulle frazioni').first()).toBeVisible({ timeout: 10000 });
+
+    // Verifica PrintModal
+    await page.getByRole('button', { name: 'Stampa bacheca' }).click();
+    const printDialog = page.getByRole('dialog').filter({ hasText: /Backup/i }).first();
+    await expect(printDialog).toBeVisible({ timeout: 5000 });
+    await expect(printDialog.getByRole('button', { name: /Importa backup bacheca da JSON/i })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Verifica QuizPanel
+    await page.getByText('Quiz sulle frazioni').first().click();
+    await expect(page.getByText(/ANDAMENTO PER DOMANDA/)).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('button', { name: 'Copia riepilogo ripasso quiz' })).toBeVisible();
+
+    expectNoFatalErrors(consoleErrors);
+  });
+
+  test('Mobile 390x844: nessun overflow orizzontale, header compatto e toggle tema', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    await page.goto(HARNESS + '?css=1', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('.sb-header-shell');
+      const rect = header ? header.getBoundingClientRect() : null;
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        headerHeight: rect ? Math.round(rect.height) : 0,
+      };
+    });
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+    expect(metrics.headerHeight).toBeGreaterThan(0);
+    expect(metrics.headerHeight).toBeLessThanOrEqual(155);
+
+    // Toggle tema chiaro <-> scuro (indipendente dal tema iniziale del browser)
+    const initialTheme = await page.locator('html').getAttribute('data-theme');
+    const toggleBtn = page.getByRole('button', { name: /Passa a tema (chiaro|scuro)/i });
+    await toggleBtn.click();
+    const expectedAfter = initialTheme === 'light' ? 'dark' : 'light';
+    await expect(page.locator('html')).toHaveAttribute('data-theme', expectedAfter);
+    await toggleBtn.click();
+
+    expectNoFatalErrors(consoleErrors);
+  });
+});

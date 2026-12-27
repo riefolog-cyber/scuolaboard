@@ -36,7 +36,7 @@ function AIOverlay__({ $ }: any) {
             width: 42,
             height: 42,
             border: '3px solid var(--sb-primary-soft-bg)',
-            borderTop: '3px solid var(--c-primary, #6366f1)',
+            borderTop: '3px solid var(--c-primary, #38bdf8)',
             borderRight: '3px solid var(--sb-primary-fg)',
             borderRadius: '50%',
             animation: 'spin .9s linear infinite',

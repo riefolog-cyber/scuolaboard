@@ -621,4 +621,37 @@ function CardGrid__({ $ }: any) {
   );
 }
 
-export default CardGrid__;
+function cardGridEqual(prev: any, next: any): boolean {
+  var a = prev.$;
+  var b = next.$;
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.cards === b.cards &&
+    a.cardsLoaded === b.cardsLoaded &&
+    a.visibleSorted === b.visibleSorted &&
+    a.filterClasse === b.filterClasse &&
+    a.bachecaVista === b.bachecaVista &&
+    a.bachecaRaggruppa === b.bachecaRaggruppa &&
+    a.quickFilterActive === b.quickFilterActive &&
+    a.isLight === b.isLight &&
+    a.isProf === b.isProf &&
+    a.simulaSt === b.simulaSt &&
+    a.bulkMode === b.bulkMode &&
+    a.bulkSelected === b.bulkSelected &&
+    a.likeHoverCard === b.likeHoverCard &&
+    a.likeAnimCard === b.likeAnimCard &&
+    a.preferiti === b.preferiti &&
+    a.segnaleAnnunci === b.segnaleAnnunci &&
+    a.aiMap === b.aiMap &&
+    a.sommarioResult === b.sommarioResult &&
+    a.annoScolastico === b.annoScolastico &&
+    a.classeCorrente === b.classeCorrente &&
+    a.previewClasse === b.previewClasse &&
+    a.classiCustom === b.classiCustom
+  );
+}
+
+var CardGrid = memo(CardGrid__, cardGridEqual);
+
+export default CardGrid;

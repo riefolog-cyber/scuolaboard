@@ -22,10 +22,13 @@ import { ordinaBacheca, type OrdineBacheca } from './utils/ordina-bacheca.ts';
 import FocusTrap from './modals/focusTrap.tsx';
 import Modals from './Modals.tsx';
 
-// Tavolozza accenti «Nordic Studio»: ogni voce ha un colore solido AA (≥4.5:1 con testo bianco).
+// Tavolozza accenti: ogni voce ha un colore solido AA (≥4.5:1 con testo bianco).
+// 'bauhaus' è il default e lascia i token «Neo-Brutalist Bauhaus Atelier» nativi di styles.css.
 var ACCENTI_TEMA: Record<string, { rgb: string; solid: string; grad: string }> = {
+  bauhaus: { rgb: '56, 189, 248', solid: '#1d4ed8', grad: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)' },
+  terracotta: { rgb: '234, 88, 12', solid: '#c2410c', grad: 'linear-gradient(125deg, #c2410c 0%, #ea580c 52%, #d97706 100%)' },
+  oceano: { rgb: '37, 99, 235', solid: '#2563eb', grad: 'linear-gradient(125deg, #2563eb 0%, #0ea5e9 52%, #10b981 100%)' },
   indaco: { rgb: '99, 102, 241', solid: '#4f46e5', grad: 'linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%)' },
-  cobalto: { rgb: '59, 130, 246', solid: '#1d4ed8', grad: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' },
   smeraldo: { rgb: '20, 184, 166', solid: '#0f766e', grad: 'linear-gradient(135deg, #0d9488 0%, #115e59 100%)' },
   ametista: { rgb: '124, 58, 237', solid: '#6d28d9', grad: 'linear-gradient(135deg, #7c3aed 0%, #2563eb 52%, #06b6d4 100%)' },
   rubino: { rgb: '244, 63, 94', solid: '#be123c', grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)' },
@@ -121,10 +124,10 @@ function AppLayout(props: any) {
   });
   var [accento, setAccento] = useState(function () {
     try {
-      var v = typeof window !== 'undefined' ? window.localStorage.getItem('sb_accento') : null;
-      return v && v in ACCENTI_TEMA ? v : 'ametista';
+      var v = typeof window !== 'undefined' ? window.localStorage.getItem('sb_accento_v3') : null;
+      return v && v in ACCENTI_TEMA ? v : 'bauhaus';
     } catch (e) {
-      return 'ametista';
+      return 'bauhaus';
     }
   });
   var [qfTipo, setQfTipo] = useState('tutti');
@@ -193,7 +196,7 @@ function AppLayout(props: any) {
   useEffect(
     function () {
       try {
-        if (typeof window !== 'undefined') window.localStorage.setItem('sb_accento', accento || 'ametista');
+        if (typeof window !== 'undefined') window.localStorage.setItem('sb_accento_v3', accento || 'bauhaus');
       } catch (e) {}
     },
     [accento]
@@ -204,7 +207,7 @@ function AppLayout(props: any) {
         if (typeof document === 'undefined') return;
         document.documentElement.classList.toggle('projection', !!proiezione);
         document.documentElement.classList.toggle('high-contrast', !!altoContrasto);
-        if (accento && accento !== 'ametista' && ACCENTI_TEMA[accento]) {
+        if (accento && accento !== 'bauhaus' && ACCENTI_TEMA[accento]) {
           var pal = ACCENTI_TEMA[accento];
           document.documentElement.style.setProperty('--c-primary-rgb', pal.rgb);
           document.documentElement.style.setProperty('--sb-accent-solid', pal.solid);
@@ -308,6 +311,8 @@ function AppLayout(props: any) {
   var quickFiltered = useMemo(
     function () {
       var cards = ($base.visibleSorted || []) as any[];
+      // Fast-path zero-allocazione quando nessun filtro rapido è attivo.
+      if (qfTipo === 'tutti' && qfStato === 'tutti' && qfExtra === 'tutti') return cards;
       var seen = $base.seenRef && $base.seenRef.current;
       var now = Date.now();
       return cards.filter(function (c) {
@@ -387,6 +392,7 @@ function AppLayout(props: any) {
 
   var sortedFiltered = useMemo(
     function () {
+      if (bachecaOrdine === 'priorita') return quickFiltered;
       return ordinaBacheca(quickFiltered, bachecaOrdine);
     },
     [quickFiltered, bachecaOrdine]
@@ -440,7 +446,7 @@ function AppLayout(props: any) {
   if (!$.user) return <LoginScreen $={$} />;
 
   var aula = !!(proiezione && altoContrasto);
-  var aspettoAttivo = bachecaRaggruppa || proiezione || altoContrasto || accento !== 'ametista';
+  var aspettoAttivo = bachecaRaggruppa || proiezione || altoContrasto || accento !== 'bauhaus';
 
   return (
     <div
@@ -668,8 +674,8 @@ function AppLayout(props: any) {
                       style={{
                         height: 28,
                         padding: '0 10px',
-                        borderRadius: 999,
-                        border: '1px solid var(--sb-line)',
+                        borderRadius: 6,
+                        border: '1.5px solid var(--sb-line-strong)',
                         background: 'var(--sb-btn-soft-bg)',
                         color: 'var(--sb-text-2)',
                         fontSize: 11.5,
@@ -802,7 +808,29 @@ function AppLayout(props: any) {
                               Alto contrasto
                             </button>
                           </div>
-                          <div className="sb-popover-title">COLORE ACCENTO</div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                            <div className="sb-popover-title" style={{ marginBottom: 0 }}>COLORE ACCENTO</div>
+                            {accento !== 'bauhaus' && (
+                              <button
+                                type="button"
+                                aria-label="Ripristina accento predefinito"
+                                onClick={function () {
+                                  setAccento('bauhaus');
+                                }}
+                                style={{
+                                  background: 'transparent',
+                                  border: 'none',
+                                  color: 'var(--sb-primary-fg)',
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  padding: '2px 4px',
+                                }}
+                              >
+                                ↺ Ripristina
+                              </button>
+                            )}
+                          </div>
                           <div className="accent-picker" aria-label="Colore accento">
                             {Object.keys(ACCENTI_TEMA).map(function (k) {
                               return (

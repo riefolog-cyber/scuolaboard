@@ -51,7 +51,7 @@ function ScadenzaDetail({ scadenza, id, isProf, simulaSt, setCardTimer, isLight 
         fontSize: 11,
         // --c-danger/--c-warn sono già theme-aware (chiari nello scuro, scuri
         // nel chiaro): il colore fisso di prima era invisibile in un tema solo.
-        color: expired ? 'var(--c-danger, #f87171)' : 'var(--c-warn, #fbbf24)',
+        color: expired ? 'var(--c-danger, #f87171)' : 'var(--c-warn, #facc15)',
         fontWeight: 700,
         marginBottom: 12,
       }}

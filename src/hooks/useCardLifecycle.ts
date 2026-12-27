@@ -44,6 +44,7 @@ export interface UseCardLifecycleResult {
   delCard: (_id: any) => void;
   togliDaClasse: (_id: any, _classe: string) => void;
   appCard: (_id: any) => void;
+  appCards: (_ids: any[]) => void;
   rifiutaConMot: (_id: any, _mot: any) => void;
   importaBackupCards: (_items: BackupImportCard[]) => Promise<{ importate: number; errori: number }>;
 }
@@ -167,6 +168,29 @@ export function useCardLifecycle(deps: UseCardLifecycleDeps): UseCardLifecycleRe
     }
   }
 
+  function appCards(ids: any[]) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    var approvateCount = 0;
+    ids.forEach(function (id: any) {
+      var c = cards.find(function (x: any) {
+        return x.id === id && x.proposta === true;
+      });
+      if (!c) return;
+      approvateCount++;
+      var approvata = conAnnuncioInCoda(Object.assign({}, c, { proposta: false, visibile: true }));
+      fbSave(approvata)
+        .then(function () {
+          notifyProposalAuthor(db, c, 'Proposta approvata: ' + c.titolo);
+          // eseguiAnnuncio non rigetta (gestisce gli esiti interni): il catch marca la catena come gestita.
+          eseguiAnnuncio(approvata).then(mostraEsitoAnnuncio).catch(function () {});
+        })
+        .catch(function () {});
+    });
+    if (approvateCount > 0) {
+      showToast(approvateCount === 1 ? 'Proposta approvata ✓' : approvateCount + ' proposte approvate ✓', 'ok');
+    }
+  }
+
   function rifiutaConMot(id: any, mot: any) {
     var c = cards.find(function (x: any) {
       return x.id === id;
@@ -220,6 +244,7 @@ export function useCardLifecycle(deps: UseCardLifecycleDeps): UseCardLifecycleRe
     delCard: delCard,
     togliDaClasse: togliDaClasse,
     appCard: appCard,
+    appCards: appCards,
     rifiutaConMot: rifiutaConMot,
     importaBackupCards: importaBackupCards,
   };

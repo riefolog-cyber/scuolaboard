@@ -591,6 +591,7 @@ function AppProvider({ children }: any) {
   var delCard = lifecycleHook.delCard;
   var togliDaClasse = lifecycleHook.togliDaClasse;
   var appCard = lifecycleHook.appCard;
+  var appCards = lifecycleHook.appCards;
   var rifiutaConMot = lifecycleHook.rifiutaConMot;
   var importaBackupCards = lifecycleHook.importaBackupCards;
 
@@ -1691,6 +1692,7 @@ var cardsValue = useMemo(
         togliDaClasse: togliDaClasse,
         undoDeleteCard: undoDeleteCard,
         appCard: appCard,
+        appCards: appCards,
         rifiutaConMot: rifiutaConMot,
         valutaAperteProfAI: function (card: any, ris: any) {
           if (!isProf || simulaSt) return;

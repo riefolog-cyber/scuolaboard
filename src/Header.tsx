@@ -55,13 +55,15 @@ function Header__({ $ }: any) {
         {/* 1. Identità: Brand + Ruolo + Anno */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <span
+            className="sb-brand-icon"
             aria-hidden="true"
             style={{
               width: 32,
               height: 32,
-              borderRadius: 11,
-              background: 'var(--sb-accent-grad)',
-              boxShadow: '0 4px 14px var(--sb-accent-glow)',
+              borderRadius: 6,
+              background: 'var(--sb-accent-solid)',
+              border: '2px solid var(--sb-line-strong)',
+              boxShadow: '2px 2px 0 rgba(0, 0, 0, .35)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -189,6 +191,7 @@ function Header__({ $ }: any) {
       >
         <button
           type="button"
+          className="sb-header-anno"
           aria-haspopup="menu"
           aria-expanded={!!$.showAnnoMenu}
           aria-label={'Anno scolastico ' + $.annoScolastico}
@@ -201,8 +204,8 @@ function Header__({ $ }: any) {
           }}
           style={{
             background: 'transparent',
-            border: '1px solid var(--sb-line)',
-            borderRadius: 999,
+            border: '1.5px solid var(--sb-line-strong)',
+            borderRadius: 6,
             padding: '3px 11px',
             cursor: 'pointer',
             fontSize: 11.5,
@@ -307,9 +310,9 @@ function Header__({ $ }: any) {
             display: 'inline-flex',
             gap: 2,
             background: 'var(--sb-btn-soft-bg)',
-            borderRadius: 999,
+            borderRadius: 6,
             padding: 3,
-            border: '1px solid var(--sb-line)',
+            border: '1.5px solid var(--sb-line-strong)',
             marginLeft: 'auto',
           }}
         >
@@ -334,7 +337,7 @@ function Header__({ $ }: any) {
                 }}
                 style={{
                   padding: '5px 11px',
-                  borderRadius: 999,
+                  borderRadius: 4,
                   border: 'none',
                   background: $.view === t.k ? 'var(--sb-primary-solid)' : 'transparent',
                   color: $.view === t.k ? '#fff' : 'var(--sb-text-3)',
@@ -373,9 +376,9 @@ function Header__({ $ }: any) {
           gap: 5,
           height: 32,
           padding: '0 11px',
-          borderRadius: 999,
+          borderRadius: 6,
           background: 'var(--sb-btn-soft-bg)',
-          border: '1px solid var(--sb-btn-soft-border)',
+          border: '1.5px solid var(--sb-line-strong)',
           color: 'var(--sb-text-2)',
           cursor: 'pointer',
           fontSize: 12,
@@ -655,7 +658,7 @@ function Header__({ $ }: any) {
                             width: 7,
                             height: 7,
                             borderRadius: '50%',
-                            background: 'var(--c-primary, #6366f1)',
+                            background: 'var(--c-primary, #38bdf8)',
                             flexShrink: 0,
                             marginTop: 6,
                           }}
@@ -731,6 +734,7 @@ function Header__({ $ }: any) {
       {$.isProf && (
         <button
           type="button"
+          className="sb-header-preview"
           onClick={function () {
             chiudiMenuHeader();
             $.setPreviewSt(function (v: any) {
@@ -739,8 +743,8 @@ function Header__({ $ }: any) {
           }}
           style={{
             background: $.simulaSt ? 'var(--sb-warn-soft-bg)' : 'var(--sb-btn-soft-bg)',
-            border: '1px solid ' + ($.simulaSt ? 'var(--sb-warn-soft-border)' : 'var(--sb-btn-soft-border)'),
-            borderRadius: 999,
+            border: '1.5px solid ' + ($.simulaSt ? 'var(--sb-warn-soft-border)' : 'var(--sb-line-strong)'),
+            borderRadius: 6,
             height: 32,
             padding: '0 11px',
             cursor: 'pointer',
@@ -757,14 +761,15 @@ function Header__({ $ }: any) {
       {!$.isProf && !$.simulaSt && (
         <button
           type="button"
+          className="sb-header-preview"
           onClick={function () {
             chiudiMenuHeader();
             $.setShowProfilo(true);
           }}
           style={{
             background: 'var(--sb-primary-soft-bg)',
-            border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 999,
+            border: '1.5px solid var(--sb-primary-soft-border)',
+            borderRadius: 6,
             height: 32,
             padding: '0 11px',
             cursor: 'pointer',
@@ -781,8 +786,8 @@ function Header__({ $ }: any) {
       <button
         type="button"
         onClick={$.logout}
-        className="btn btn-ghost btn-sm"
-        style={{ height: 32, minHeight: 32, borderRadius: 999 }}
+        className="btn btn-ghost btn-sm sb-header-logout"
+        style={{ height: 32, minHeight: 32, borderRadius: 6 }}
       >
         Esci
       </button>

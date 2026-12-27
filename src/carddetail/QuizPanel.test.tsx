@@ -2,7 +2,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import React from 'react';
-import QuizPanel, { buildQuizRisultatiCsv, calcolaAccuratezzaDomande } from './QuizPanel.tsx';
+import QuizPanel, {
+  buildQuizRisultatiCsv,
+  buildRiepilogoRipassoQuiz,
+  calcolaAccuratezzaDomande,
+} from './QuizPanel.tsx';
 
 afterEach(cleanup);
 
@@ -87,5 +91,51 @@ describe('QuizPanel — export CSV risultati e andamento domande', () => {
     expect(screen.getByRole('button', { name: 'Esporta risultati quiz in CSV' })).toBeTruthy();
     expect(screen.getByText(/ANDAMENTO PER DOMANDA/)).toBeTruthy();
     expect(screen.getByText('100% (1/1)')).toBeTruthy();
+  });
+
+  it('buildRiepilogoRipassoQuiz ordina per difficoltà crescente ed esclude nomi studente', () => {
+    var testo = buildRiepilogoRipassoQuiz('Quiz Fisica', [
+      { indice: 0, testo: 'Domanda facile', corrette: 5, totale: 6, pct: 83 },
+      { indice: 1, testo: 'Domanda media-bassa', corrette: 2, totale: 6, pct: 33 },
+      { indice: 2, testo: 'Domanda molto critica', corrette: 1, totale: 6, pct: 17 },
+      { indice: 3, testo: 'Senza risposte', corrette: 0, totale: 0, pct: 0 },
+    ]);
+    expect(testo).toContain('Quiz Fisica');
+    expect(testo).toContain('senza nomi');
+    expect(testo.indexOf('D3 (17%')).toBeLessThan(testo.indexOf('D2 (33%'));
+    expect(testo).not.toContain('Domanda facile');
+    expect(testo).not.toContain('Senza risposte');
+
+    var okTesto = buildRiepilogoRipassoQuiz('Quiz OK', [
+      { indice: 0, testo: 'Tutto bene', corrette: 4, totale: 4, pct: 100 },
+    ]);
+    expect(okTesto).toContain('Nessuna domanda sotto il 50%');
+    expect(okTesto).toContain('media domande chiuse: 100%');
+  });
+
+  it('mostra badge da ripassare e pulsante Copia ripasso sulle domande < 50%', () => {
+    var card = {
+      id: 'q2',
+      titolo: 'Quiz Algebra',
+      quizDomande: [{ tipo: 'verofalso', testo: 'Equazione di secondo grado', opzioni: ['Vero', 'Falso'], corretta: 0 }],
+    };
+    render(
+      React.createElement(QuizPanel, {
+        $: {
+          isProf: true,
+          simulaSt: false,
+          timeAgo: () => 'ora',
+          confirmResetRisposte: vi.fn(),
+          quizRisposte: [
+            { cardId: 'q2', studente: 'Luca', risposte: { 0: 1 }, punteggio: { score: 0, totale: 1, pct: 0 } },
+          ],
+        },
+        c: card,
+      })
+    );
+    expect(screen.getByText(/1 da ripassare \(<50%\)/)).toBeTruthy();
+    expect(screen.getByText('Da ripassare:')).toBeTruthy();
+    expect(screen.getAllByText('Equazione di secondo grado').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole('button', { name: 'Copia riepilogo ripasso quiz' })).toBeTruthy();
   });
 });

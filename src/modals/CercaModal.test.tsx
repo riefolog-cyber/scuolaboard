@@ -419,4 +419,59 @@ describe('CercaModal', () => {
     view.rerender(React.createElement(CercaModal, Object.assign({}, props, { showCerca: false })));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  it('command palette: filtra per tipo via #quiz e via click chip', () => {
+    renderModal();
+    const input = screen.getByLabelText('Cerca card');
+    fireEvent.input(input, { target: { value: '#quiz' } });
+    expect(screen.getByRole('button', { name: /Quiz algebra/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Roma antica/ })).toBeNull();
+
+    fireEvent.input(input, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: '#domanda' }));
+    expect(screen.getByRole('button', { name: /Perché il cielo è blu/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Quiz algebra/ })).toBeNull();
+  });
+
+  it('command palette: espone e lancia #scadenza, vista Timeline, backup JSON e notifiche lette', () => {
+    const setBachecaVista = vi.fn();
+    const setShowStampa = vi.fn();
+    const segnaTutteLette = vi.fn();
+    const cardsConScad = cards.concat([
+      {
+        id: 'sc1',
+        tipo: 'nota',
+        titolo: 'Verifica scritta',
+        testo: 'Portare foglio protocollo',
+        classi: ['3AO'],
+        commenti: [],
+        ordine: 5,
+        annoScolastico: '2026/2027',
+        scadenza: '2026-12-30T10:00:00.000Z',
+      },
+    ]);
+    renderModal({
+      cards: cardsConScad,
+      allCards: cardsConScad,
+      bachecaVista: 'griglia',
+      setBachecaVista,
+      setShowStampa,
+      nonLette: 3,
+      segnaTutteLette,
+    });
+    expect(screen.getByRole('button', { name: /Esporta scadenze calendario \(\.ics\)/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Passa a vista Timeline/ }));
+    expect(setBachecaVista).toHaveBeenCalledWith('timeline');
+
+    fireEvent.click(screen.getByRole('button', { name: /Backup o importa anno \(\.json\)/ }));
+    expect(setShowStampa).toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Segna tutte le notifiche lette/ }));
+    expect(segnaTutteLette).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: '#scadenza' }));
+    expect(screen.getByRole('button', { name: /Verifica scritta/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Roma antica/ })).toBeNull();
+  });
 });

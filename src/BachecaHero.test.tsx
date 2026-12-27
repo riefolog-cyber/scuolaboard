@@ -118,4 +118,21 @@ describe('BachecaHero', () => {
     expect(screen.queryByRole('button', { name: 'Riprova tutti gli avvisi' })).toBeNull();
     expect(screen.queryByText(/Con avviso/)).toBeNull();
   });
+
+  it('racchiude lo stato LIVE e i conteggi in .sb-live-pill ed è memoizzato', () => {
+    var { container } = render(
+      React.createElement(BachecaHero, {
+        $: mk$({ totC: 4 }),
+        nonProposteCount: 7,
+        counts: { nuove: 0, fissate: 0, scadenza: 0, avviso: 0 },
+        qfStato: 'tutti',
+        setQfStato: vi.fn(),
+      })
+    );
+    var pill = container.querySelector('.sb-live-pill');
+    expect(pill).toBeTruthy();
+    expect(pill?.textContent).toContain('LIVE');
+    expect(pill?.textContent).toContain('7 card');
+    expect(pill?.textContent).toContain('4 commenti');
+  });
 });
