@@ -567,7 +567,7 @@ function AppLayout(props: any) {
                       style={{
                         padding: '4px 11px',
                         fontSize: 11.5,
-                        borderRadius: 999,
+                        borderRadius: 6,
                         minHeight: 28,
                         whiteSpace: 'nowrap',
                       }}
@@ -575,6 +575,31 @@ function AppLayout(props: any) {
                       <span>⏳ Da fare</span>
                       <span style={{ opacity: 0.72, marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>
                         {counts.dafare}
+                      </span>
+                    </button>
+                  )}
+
+                  {(counts.nuove > 0 || qfStato === 'nuove') && (
+                    <button
+                      type="button"
+                      className={'view-toggle-btn' + (qfStato === 'nuove' ? ' active' : '')}
+                      aria-pressed={qfStato === 'nuove'}
+                      aria-label="Filtra solo card nuove"
+                      title="Mostra solo le card non ancora lette"
+                      onClick={function () {
+                        setQfStato(qfStato === 'nuove' ? 'tutti' : 'nuove');
+                      }}
+                      style={{
+                        padding: '4px 11px',
+                        fontSize: 11.5,
+                        borderRadius: 6,
+                        minHeight: 28,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <span>✨ Nuove</span>
+                      <span style={{ opacity: 0.72, marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>
+                        {counts.nuove}
                       </span>
                     </button>
                   )}
@@ -589,7 +614,7 @@ function AppLayout(props: any) {
                       });
                     }}
                     title="Mostra o nascondi filtri per contenuti"
-                    style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 999, minHeight: 28 }}
+                    style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 6, minHeight: 28 }}
                   >
                     Filtri {showFiltriToolbar ? '▴' : '▾'}
                   </button>
@@ -598,7 +623,7 @@ function AppLayout(props: any) {
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
-                      style={{ padding: '3px 10px', minHeight: 28, borderRadius: 999 }}
+                      style={{ padding: '3px 10px', minHeight: 28, borderRadius: 6 }}
                       onClick={function () {
                         setQfTipo('tutti');
                         setQfStato('tutti');
@@ -620,7 +645,7 @@ function AppLayout(props: any) {
                       style={{
                         padding: '4px 10px',
                         fontSize: 11.5,
-                        borderRadius: 999,
+                        borderRadius: 6,
                         minHeight: 28,
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -639,7 +664,7 @@ function AppLayout(props: any) {
                       className="btn btn-ghost btn-sm"
                       aria-label="Segna tutte le card visibili come lette"
                       title="Segna tutte le card visibili come lette"
-                      style={{ padding: '3px 10px', minHeight: 28, borderRadius: 999 }}
+                      style={{ padding: '3px 10px', minHeight: 28, borderRadius: 6 }}
                       onClick={function () {
                         var seen = $.seenRef && $.seenRef.current;
                         var n = 0;

@@ -39,7 +39,7 @@ function DomandeLiberePanel({ $, c }: any) {
             marginBottom: 14,
             background: 'var(--sb-bubble)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 16,
+            borderRadius: 10,
             padding: 13,
           }}
         >
@@ -53,7 +53,7 @@ function DomandeLiberePanel({ $, c }: any) {
                 style={{
                   background: 'var(--sb-surface)',
                   border: '1px solid var(--sb-line)',
-                  borderRadius: 12,
+                  borderRadius: 8,
                   padding: '9px 12px',
                   marginBottom: 6,
                 }}
@@ -77,7 +77,7 @@ function DomandeLiberePanel({ $, c }: any) {
             marginBottom: 14,
             background: 'var(--sb-bubble)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 16,
+            borderRadius: 10,
             padding: 13,
           }}
         >
@@ -102,7 +102,7 @@ function DomandeLiberePanel({ $, c }: any) {
               padding: '9px 11px',
               background: 'var(--sb-input-bg)',
               border: '1px solid var(--sb-input-border)',
-              borderRadius: 12,
+              borderRadius: 8,
               fontSize: 12.5,
               color: 'var(--sb-text-1)',
               resize: 'vertical',
@@ -116,11 +116,13 @@ function DomandeLiberePanel({ $, c }: any) {
                 $.runCardQ(c);
               }}
               disabled={$.cardQLoad || !$.cardQ.trim()}
+              aria-busy={!!$.cardQLoad}
+              aria-label={$.cardQLoad ? "Invio domanda all'AI in corso…" : undefined}
               style={{
                 padding: '7px 16px',
                 background: 'var(--sb-accent-grad)',
                 border: 'none',
-                borderRadius: 999,
+                borderRadius: 6,
                 color: '#fff',
                 fontSize: 12,
                 fontWeight: 700,
@@ -141,7 +143,7 @@ function DomandeLiberePanel({ $, c }: any) {
                 $.setCardQ('');
               }}
               className="btn btn-ghost btn-sm"
-              style={{ borderRadius: 999 }}
+              style={{ borderRadius: 6 }}
             >
               Chiudi
             </button>
@@ -177,7 +179,7 @@ function DomandeLiberePanel({ $, c }: any) {
                       style={{
                         background: 'var(--sb-danger-soft-bg)',
                         border: '1px solid var(--sb-danger-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '3px 10px',
                         cursor: 'pointer',
                         fontSize: 11,
@@ -195,7 +197,7 @@ function DomandeLiberePanel({ $, c }: any) {
                       style={{
                         background: 'var(--sb-btn-soft-bg)',
                         border: '1px solid var(--sb-btn-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '3px 9px',
                         cursor: 'pointer',
                         fontSize: 11,
@@ -216,7 +218,7 @@ function DomandeLiberePanel({ $, c }: any) {
                     style={{
                       background: 'var(--sb-danger-soft-bg)',
                       border: '1px solid var(--sb-danger-soft-border)',
-                      borderRadius: 999,
+                      borderRadius: 6,
                       padding: '3px 10px',
                       cursor: 'pointer',
                       fontSize: 11,
@@ -236,7 +238,7 @@ function DomandeLiberePanel({ $, c }: any) {
                     style={{
                       background: 'var(--sb-surface)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 14,
+                      borderRadius: 8,
                       padding: '9px 12px',
                       marginBottom: 6,
                     }}
@@ -256,7 +258,7 @@ function DomandeLiberePanel({ $, c }: any) {
                           style={{
                             background: 'var(--sb-success-soft-bg)',
                             border: '1px solid var(--sb-success-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '3px 10px',
                             cursor: 'pointer',
                             fontSize: 11,
@@ -276,7 +278,7 @@ function DomandeLiberePanel({ $, c }: any) {
                           style={{
                             background: 'var(--sb-primary-soft-bg)',
                             border: '1px solid var(--sb-primary-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '3px 10px',
                             cursor: 'pointer',
                             fontSize: 11,

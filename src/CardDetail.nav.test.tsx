@@ -1,10 +1,20 @@
 // CardDetail.nav.test.tsx — Test regressione navigazione ← / → tra card in CardDetail
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import React from 'react';
 import CardDetail from './CardDetail.tsx';
 
-afterEach(cleanup);
+var origScrollTo: any;
+
+beforeEach(() => {
+  origScrollTo = window.scrollTo;
+  window.scrollTo = vi.fn() as any;
+});
+
+afterEach(() => {
+  cleanup();
+  window.scrollTo = origScrollTo;
+});
 
 function makeCard(id: string, titolo: string) {
   return {
@@ -67,10 +77,13 @@ function make$(over: any = {}) {
 }
 
 describe('CardDetail · navigazione rapida ← / →', () => {
-  it('naviga con pulsanti Precedente/Successiva e mostra indice corrente', () => {
+  it('naviga con pulsanti Precedente/Successiva e mostra indice corrente', async () => {
     var openCard = vi.fn();
     var $ = make$({ openCard });
     render(React.createElement(CardDetail, { $: $ }));
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(screen.getByText('2/3')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Card precedente' }));
@@ -80,10 +93,13 @@ describe('CardDetail · navigazione rapida ← / →', () => {
     expect(openCard).toHaveBeenCalledWith(expect.objectContaining({ id: 'c3' }));
   });
 
-  it('naviga con frecce ArrowLeft/ArrowRight ma le ignora dentro una textarea', () => {
+  it('naviga con frecce ArrowLeft/ArrowRight ma le ignora dentro una textarea', async () => {
     var openCard = vi.fn();
     var $ = make$({ openCard });
     render(React.createElement(CardDetail, { $: $ }));
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect(openCard).toHaveBeenCalledWith(expect.objectContaining({ id: 'c3' }));
@@ -96,7 +112,7 @@ describe('CardDetail · navigazione rapida ← / →', () => {
     document.body.removeChild(ta);
   });
 
-  it('mantiene stabile la sequenza 1/3 → 2/3 → 3/3 → 2/3 → 1/3 anche se markAperto riordina visibleSorted', () => {
+  it('mantiene stabile la sequenza 1/3 → 2/3 → 3/3 → 2/3 → 1/3 anche se markAperto riordina visibleSorted', async () => {
     var c1 = makeCard('c1', 'Prima card');
     var c2 = makeCard('c2', 'Seconda card');
     var c3 = makeCard('c3', 'Terza card');
@@ -109,26 +125,41 @@ describe('CardDetail · navigazione rapida ← / →', () => {
     }
 
     var { rerender } = render(React.createElement(CardDetail, { $: makeWithBump(c1) }));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(screen.getByText('1/3')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c2' }));
     rerender(React.createElement(CardDetail, { $: makeWithBump(c2) }));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(screen.getByText('2/3')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c3' }));
     rerender(React.createElement(CardDetail, { $: makeWithBump(c3) }));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(screen.getByText('3/3')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'ArrowLeft' });
     expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c2' }));
     rerender(React.createElement(CardDetail, { $: makeWithBump(c2) }));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(screen.getByText('2/3')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'ArrowLeft' });
     expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c1' }));
     rerender(React.createElement(CardDetail, { $: makeWithBump(c1) }));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(screen.getByText('1/3')).toBeInTheDocument();
   });
 });

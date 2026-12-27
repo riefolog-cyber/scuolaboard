@@ -127,4 +127,11 @@ describe('DomandeLiberePanel', () => {
     expect($.eliminaDomandeAI).toHaveBeenCalledWith('c1');
     confirmSpy.mockRestore();
   });
+
+  it('espone aria-busy e aria-label descrittivo durante invio domanda AI', () => {
+    renderPanel({ cardQ: 'Domanda', cardQLoad: true });
+    var btn = screen.getByRole('button', { name: "Invio domanda all'AI in corso…" });
+    expect(btn.getAttribute('aria-busy')).toBe('true');
+    expect(btn.hasAttribute('disabled')).toBe(true);
+  });
 });

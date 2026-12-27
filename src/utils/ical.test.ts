@@ -54,4 +54,23 @@ describe('ical (RFC 5545)', () => {
     expect(ics).not.toContain('Giulia Bianchi');
     expect(ics).not.toContain('Luca Verdi');
   });
+
+  it('rifiuta baseUrl con CRLF o caratteri di controllo per prevenire header injection RFC 5545', () => {
+    const ics = buildIcsCalendar(
+      [
+        {
+          id: 'c2',
+          titolo: 'Consegna relazione',
+          classi: ['3AO'],
+          scadenza: '2026-12-21T10:00:00.000Z',
+        },
+      ],
+      { baseUrl: 'https://scuolaboard.example.edu/\r\nBEGIN:VALARM\r\nTRIGGER:-PT0M\r\nEND:VALARM' }
+    );
+
+    const righe = ics.split('\r\n');
+    expect(righe.filter((l) => l.startsWith('BEGIN:VALARM'))).toEqual([]);
+    expect(righe.filter((l) => l.startsWith('TRIGGER:'))).toEqual([]);
+    expect(righe.filter((l) => l.startsWith('URL:'))).toEqual([]);
+  });
 });

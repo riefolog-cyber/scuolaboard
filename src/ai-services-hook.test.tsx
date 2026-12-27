@@ -6,7 +6,7 @@
 // viene mockato con valori strettamente crescenti (ogni lettura +10s) così
 // le chiamate successive dello stesso test non vengono bloccate.
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { render, waitFor, act } from '@testing-library/react';
 import React from 'react';
 
 const USER = { role: 'prof' };
@@ -110,25 +110,33 @@ afterEach(() => {
 describe('useAI — flussi di analisi', () => {
   it('runAI (tutte le card) → aiResult con riepilogo', async () => {
     mockJson({ riepilogo: 'Riepilogo OK', dibattito: 'Dibattito', punti_chiave: ['p1'] });
-    apiRef.runAI([mkCard('c1'), mkCard('c2')]);
+    await act(async () => {
+      apiRef.runAI([mkCard('c1'), mkCard('c2')]);
+    });
     await waitFor(() => expect(apiRef.aiResult && apiRef.aiResult.riepilogo).toBe('Riepilogo OK'));
     expect(apiRef.aiRunning).toBe(false);
   });
 
   it('runAI: nessuna card → errore e toast', async () => {
-    apiRef.runAI([]);
+    act(() => {
+      apiRef.runAI([]);
+    });
     await waitFor(() => expect(apiRef.aiErr).toContain('Nessuna card trovata'));
     expect(window.SB.showToast).toHaveBeenCalledWith('Nessuna card trovata per l\'analisi.', 'warn');
   });
 
   it('runAI: errore server → messaggio amichevole (503)', async () => {
     mockErr(503, { error: 'Servizio momentaneamente non disponibile' });
-    apiRef.runAI([mkCard('c1')]);
+    await act(async () => {
+      apiRef.runAI([mkCard('c1')]);
+    });
     await waitFor(() => expect(apiRef.aiErr).toContain('non disponibile'));
   });
 
   it('runAI: suddivisa per classe → un risultato per classe', async () => {
-    apiRef.setAiTarget('suddivisa');
+    act(() => {
+      apiRef.setAiTarget('suddivisa');
+    });
     await waitFor(() => expect(apiRef.aiTarget).toBe('suddivisa'));
     window.fetch = vi
       .fn()
@@ -144,17 +152,23 @@ describe('useAI — flussi di analisi', () => {
         clone: () => ({ json: async () => ({}) }),
         json: async () => ({ success: true, data: { content: JSON.stringify({ riepilogo: '1B' }) } }),
       });
-    apiRef.runAI([mkCard('c1', { classi: ['1A'] }), mkCard('c2', { classi: ['1B'] })]);
+    await act(async () => {
+      apiRef.runAI([mkCard('c1', { classi: ['1A'] }), mkCard('c2', { classi: ['1B'] })]);
+    });
     await waitFor(() => expect(apiRef.aiResult && apiRef.aiResult['1A']).toBeTruthy());
     expect(apiRef.aiResult['1B'].riepilogo).toBe('1B');
   });
 
   it('runAI: suddivisa con sole card per TUTTE → una sezione per classe dell\'istituto', async () => {
-    apiRef.setAiTarget('suddivisa');
+    act(() => {
+      apiRef.setAiTarget('suddivisa');
+    });
     await waitFor(() => expect(apiRef.aiTarget).toBe('suddivisa'));
     mockJson({ riepilogo: 'ok' });
     // L'universo non può venire dalle sole card: nessuna nomina le classi.
-    apiRef.runAI([mkCard('c1', { classi: ['TUTTE'] })], ['1A', '1B']);
+    await act(async () => {
+      apiRef.runAI([mkCard('c1', { classi: ['TUTTE'] })], ['1A', '1B']);
+    });
     await waitFor(() => expect(apiRef.aiResult && apiRef.aiResult['1A']).toBeTruthy());
     expect(Object.keys(apiRef.aiResult).sort()).toEqual(['1A', '1B']);
     expect(apiRef.aiResult['1B'].riepilogo).toBe('ok');
@@ -165,7 +179,9 @@ describe('useAI — flussi di analisi', () => {
   // le prime due. Il pannello mostra le sezioni riuscite accanto all'errore,
   // che dichiara esplicitamente l'analisi parziale.
   it('runAI: suddivisa interrotta a metà → le classi già analizzate restano', async () => {
-    apiRef.setAiTarget('suddivisa');
+    act(() => {
+      apiRef.setAiTarget('suddivisa');
+    });
     await waitFor(() => expect(apiRef.aiTarget).toBe('suddivisa'));
     window.fetch = vi
       .fn()
@@ -181,7 +197,9 @@ describe('useAI — flussi di analisi', () => {
         clone: () => ({ json: async () => ({ error: 'Servizio momentaneamente non disponibile' }) }),
         json: async () => ({ error: 'Servizio momentaneamente non disponibile' }),
       });
-    apiRef.runAI([mkCard('c1', { classi: ['1A'] }), mkCard('c2', { classi: ['1B'] })], ['1A', '1B']);
+    await act(async () => {
+      apiRef.runAI([mkCard('c1', { classi: ['1A'] }), mkCard('c2', { classi: ['1B'] })], ['1A', '1B']);
+    });
     await waitFor(() => expect(apiRef.aiErr).toContain('non disponibile'));
     expect(apiRef.aiErr).toContain('parziale');
     expect(apiRef.aiResult['1A'].riepilogo).toBe('1A');
@@ -195,7 +213,9 @@ describe('useAI — card AI e domande libere', () => {
     mockJson({ sintesi: 'S', dinamica: 'D', spunto: 'P', domande_stimolo: ['q1'] });
     const refresh = vi.fn();
     const card = mkCard('c1', { commenti: [{ id: 'cm1', autore: 'Luca', testo: 'ciao' }] });
-    apiRef.runCardAI(card, [card], refresh);
+    await act(async () => {
+      apiRef.runCardAI(card, [card], refresh);
+    });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     expect(dbUpdateMock).toHaveBeenCalled();
     expect(dbSetMock).toHaveBeenCalled(); // _aiSave su ai_results
@@ -204,18 +224,24 @@ describe('useAI — card AI e domande libere', () => {
   it('runCardAI: errore → cardAiErr impostato', async () => {
     mockErr(500, { error: 'boom' });
     const card = mkCard('c1');
-    apiRef.runCardAI(card, [card], null);
+    await act(async () => {
+      apiRef.runCardAI(card, [card], null);
+    });
     await waitFor(() => expect(apiRef.cardAiErr).toBeTruthy());
     expect(apiRef.cardAiErr).toContain('boom');
   });
 
   it('runCardQ: aggiunge la domanda alla lista dell aiMap', async () => {
     mockText('risposta chiara');
-    apiRef.setCardQ('Che cos\'è X?');
+    act(() => {
+      apiRef.setCardQ('Che cos\'è X?');
+    });
     // setCardQ non aggiorna apiRef in modo sincrono: serve un re-render
     await waitFor(() => expect(apiRef.cardQ).toBe('Che cos\'è X?'));
     const showCard = mkCard('c1');
-    apiRef.runCardQ(showCard);
+    await act(async () => {
+      apiRef.runCardQ(showCard);
+    });
     await waitFor(() => expect(apiRef.aiMap['c1'] && apiRef.aiMap['c1'].domande).toHaveLength(1));
     expect(apiRef.aiMap['c1'].domande[0].q).toBe('Che cos\'è X?');
     expect(apiRef.aiMap['c1'].domande[0].risposta).toBe('risposta chiara');
@@ -225,35 +251,51 @@ describe('useAI — card AI e domande libere', () => {
 describe('useAI — quiz generato', () => {
   it('aiGenerateQuiz: anteprima con le domande', async () => {
     mockJson({ domande: [{ testo: 'q1' }, { testo: 'q2' }] });
-    apiRef.setAqg((p: any) => ({ ...p, testo: 'testo lezione', numDom: 2, tipo: 'multipla' }));
+    act(() => {
+      apiRef.setAqg((p: any) => ({ ...p, testo: 'testo lezione', numDom: 2, tipo: 'multipla' }));
+    });
     await waitFor(() => expect(apiRef.aqg.testo).toBe('testo lezione'));
-    apiRef.aiGenerateQuiz();
+    await act(async () => {
+      apiRef.aiGenerateQuiz();
+    });
     await waitFor(() => expect(apiRef.aqg.anteprima).toHaveLength(2));
     expect(apiRef.aqg.anteprima[0].testo).toBe('q1');
   });
 
   it('aiGenerateQuiz: risposta senza domande → errore', async () => {
     mockJson({ domande: [] });
-    apiRef.setAqg((p: any) => ({ ...p, testo: 'testo', numDom: 2, tipo: 'multipla' }));
+    act(() => {
+      apiRef.setAqg((p: any) => ({ ...p, testo: 'testo', numDom: 2, tipo: 'multipla' }));
+    });
     await waitFor(() => expect(apiRef.aqg.testo).toBe('testo'));
-    apiRef.aiGenerateQuiz();
+    await act(async () => {
+      apiRef.aiGenerateQuiz();
+    });
     await waitFor(() => expect(apiRef.aqg.err).toContain('non ha generato'));
   });
 
   it('aiRigenDomanda: sostituisce la domanda e resetta regenIdx', async () => {
     mockJson({ domande: [{ testo: 'nuova' }] });
-    apiRef.setAqg((p: any) => ({ ...p, testo: 'testo', tipo: 'multipla', anteprima: [{ testo: 'vecchia' }] }));
+    act(() => {
+      apiRef.setAqg((p: any) => ({ ...p, testo: 'testo', tipo: 'multipla', anteprima: [{ testo: 'vecchia' }] }));
+    });
     await waitFor(() => expect(apiRef.aqg.anteprima).toHaveLength(1));
-    apiRef.aiRigenDomanda(0);
+    await act(async () => {
+      apiRef.aiRigenDomanda(0);
+    });
     await waitFor(() => expect(apiRef.aqg.anteprima[0].testo).toBe('nuova'));
     expect(apiRef.aqg.regenIdx).toBeNull();
   });
 
   it('aiConfirmaQuiz: importa le domande nel form e resetta lo stato', async () => {
-    apiRef.setAqg((p: any) => ({ ...p, anteprima: [{ testo: 'q1' }] }));
+    act(() => {
+      apiRef.setAqg((p: any) => ({ ...p, anteprima: [{ testo: 'q1' }] }));
+    });
     await waitFor(() => expect(apiRef.aqg.anteprima).toHaveLength(1));
     const setForm = vi.fn();
-    apiRef.aiConfirmaQuiz(setForm);
+    act(() => {
+      apiRef.aiConfirmaQuiz(setForm);
+    });
     const updater = setForm.mock.calls[0][0];
     const next = updater({ quizDomande: [] });
     expect(next.tipo).toBe('quiz');
@@ -268,10 +310,14 @@ describe('useAI — quiz generato', () => {
   // mano, e il badge esisteva solo dove era stato incollato (AIPanel). Il test congela
   // il punto in cui il marchio viene messo: se qualcuno lo sposta nella UI, si rompe.
   it('aiConfirmaQuiz: le domande importate vengono marcate come generate dall IA', async () => {
-    apiRef.setAqg((p: any) => ({ ...p, anteprima: [{ testo: 'q1' }, { testo: 'q2' }] }));
+    act(() => {
+      apiRef.setAqg((p: any) => ({ ...p, anteprima: [{ testo: 'q1' }, { testo: 'q2' }] }));
+    });
     await waitFor(() => expect(apiRef.aqg.anteprima).toHaveLength(2));
     const setForm = vi.fn();
-    apiRef.aiConfirmaQuiz(setForm);
+    act(() => {
+      apiRef.aiConfirmaQuiz(setForm);
+    });
     const next = setForm.mock.calls[0][0]({ quizDomande: [] });
     expect(next.quizDomande.map((d: any) => d.ai)).toEqual([true, true]);
     // Le domande scritte a mano che erano già nel quiz restano SENZA marchio:
@@ -293,9 +339,13 @@ describe('useAI — quiz generato', () => {
         { testo: 'rotta', opzioni: ['a'] },
       ],
     });
-    apiRef.setAqg((p: any) => ({ ...p, testo: 'testo', numDom: 2, tipo: 'multipla' }));
+    act(() => {
+      apiRef.setAqg((p: any) => ({ ...p, testo: 'testo', numDom: 2, tipo: 'multipla' }));
+    });
     await waitFor(() => expect(apiRef.aqg.testo).toBe('testo'));
-    apiRef.aiGenerateQuiz();
+    await act(async () => {
+      apiRef.aiGenerateQuiz();
+    });
     await waitFor(() => expect(apiRef.aqg.anteprima).toHaveLength(2));
     // L'anteprima mostra TUTTO quello che l'IA ha scritto (anche ciò che non si
     // potrà importare): scartare qui significherebbe decidere al posto del docente.
@@ -305,17 +355,21 @@ describe('useAI — quiz generato', () => {
   });
 
   it('aiConfirmaQuiz: importa solo le domande utilizzabili e azzera gli scarti', async () => {
-    apiRef.setAqg((p: any) => ({
-      ...p,
-      anteprima: [
-        { testo: 'buona', opzioni: ['a', 'b'], corretta: '0' },
-        { testo: 'rotta', opzioni: ['a'] },
-      ],
-      scartate: [{ indice: 2, motivo: 'ha una sola opzione: serve almeno 2 per una multipla' }],
-    }));
+    act(() => {
+      apiRef.setAqg((p: any) => ({
+        ...p,
+        anteprima: [
+          { testo: 'buona', opzioni: ['a', 'b'], corretta: '0' },
+          { testo: 'rotta', opzioni: ['a'] },
+        ],
+        scartate: [{ indice: 2, motivo: 'ha una sola opzione: serve almeno 2 per una multipla' }],
+      }));
+    });
     await waitFor(() => expect(apiRef.aqg.anteprima).toHaveLength(2));
     const setForm = vi.fn();
-    apiRef.aiConfirmaQuiz(setForm);
+    act(() => {
+      apiRef.aiConfirmaQuiz(setForm);
+    });
     const next = setForm.mock.calls[0][0]({ quizDomande: [] });
     expect(next.quizDomande).toHaveLength(1);
     // Lo stato si azzera: la generazione successiva non eredita gli scarti di
@@ -326,19 +380,23 @@ describe('useAI — quiz generato', () => {
 
 describe('useAI — sommario e sondaggio', () => {
   it('riassuntiCommentiRun: meno di 2 commenti → messaggio senza chiamata AI', async () => {
-    apiRef.riassuntiCommentiRun({ id: 'c1', commenti: [{ id: 'cm1' }] });
+    act(() => {
+      apiRef.riassuntiCommentiRun({ id: 'c1', commenti: [{ id: 'cm1' }] });
+    });
     await waitFor(() => expect(apiRef.sommarioResult['c1']).toContain('Commenti insufficienti'));
     expect(window.fetch).not.toHaveBeenCalled();
   });
 
   it('riassuntiCommentiRun: 2+ commenti → riassunto (pseudonimizzato) e PERSISTITO con nCommenti', async () => {
     mockText('riassunto della discussione');
-    apiRef.riassuntiCommentiRun({
-      id: 'c1',
-      commenti: [
-        { id: 'cm1', autore: 'Luca', testo: 'a' },
-        { id: 'cm2', autore: 'Anna', testo: 'b' },
-      ],
+    await act(async () => {
+      apiRef.riassuntiCommentiRun({
+        id: 'c1',
+        commenti: [
+          { id: 'cm1', autore: 'Luca', testo: 'a' },
+          { id: 'cm2', autore: 'Anna', testo: 'b' },
+        ],
+      });
     });
     await waitFor(() => expect(apiRef.sommarioResult['c1']).toContain('riassunto'));
     // Persistenza in ai_results/{c1}.sommario con merge (stesso doc di analisi)
@@ -352,16 +410,20 @@ describe('useAI — sommario e sondaggio', () => {
 
   it('riassuntiCommentiRun: cache valida (stesso nCommenti) → NESSUNA chiamata AI', async () => {
     // Cache persistita già caricata in aiMap (es. reload: aiLoad la rilegge)
-    apiRef.setAiMap({ c1: { sommario: { testo: 'riassunto già fatto', nCommenti: 2 } } });
+    act(() => {
+      apiRef.setAiMap({ c1: { sommario: { testo: 'riassunto già fatto', nCommenti: 2 } } });
+    });
     await waitFor(() => expect(apiRef.aiMap['c1']).toBeTruthy());
     window.fetch = vi.fn(); // se venisse chiamata, fallirebbe il test
 
-    apiRef.riassuntiCommentiRun({
-      id: 'c1',
-      commenti: [
-        { id: 'cm1', autore: 'Luca', testo: 'a' },
-        { id: 'cm2', autore: 'Anna', testo: 'b' },
-      ],
+    act(() => {
+      apiRef.riassuntiCommentiRun({
+        id: 'c1',
+        commenti: [
+          { id: 'cm1', autore: 'Luca', testo: 'a' },
+          { id: 'cm2', autore: 'Anna', testo: 'b' },
+        ],
+      });
     });
     await waitFor(() => expect(apiRef.sommarioResult['c1']).toContain('riassunto già fatto'));
     expect(window.fetch).not.toHaveBeenCalled(); // nessun costo AI
@@ -369,29 +431,37 @@ describe('useAI — sommario e sondaggio', () => {
   });
 
   it('riassuntiCommentiRun: cache con nCommenti diverso → ricontatta l AI (discussione cambiata)', async () => {
-    apiRef.setAiMap({ c1: { sommario: { testo: 'vecchio', nCommenti: 1 } } });
+    act(() => {
+      apiRef.setAiMap({ c1: { sommario: { testo: 'vecchio', nCommenti: 1 } } });
+    });
     await waitFor(() => expect(apiRef.aiMap['c1']).toBeTruthy());
     mockText('riassunto aggiornato');
 
-    apiRef.riassuntiCommentiRun({
-      id: 'c1',
-      commenti: [
-        { id: 'cm1', autore: 'Luca', testo: 'a' },
-        { id: 'cm2', autore: 'Anna', testo: 'b' },
-      ],
+    await act(async () => {
+      apiRef.riassuntiCommentiRun({
+        id: 'c1',
+        commenti: [
+          { id: 'cm1', autore: 'Luca', testo: 'a' },
+          { id: 'cm2', autore: 'Anna', testo: 'b' },
+        ],
+      });
     });
     await waitFor(() => expect(apiRef.sommarioResult['c1']).toContain('riassunto aggiornato'));
     expect(window.fetch).toHaveBeenCalled(); // 2 commenti ≠ cache(1) → rigenera
   });
 
   it('aiAnalisiSondaggio: nessun voto → messaggio', async () => {
-    apiRef.aiAnalisiSondaggio({ id: 'c1', opzioni: [{ voti: [] }] });
+    act(() => {
+      apiRef.aiAnalisiSondaggio({ id: 'c1', opzioni: [{ voti: [] }] });
+    });
     await waitFor(() => expect(apiRef.sondaggioAiResult['c1']).toContain('Nessun voto'));
   });
 
   it('aiAnalisiSondaggio: con voti → analisi', async () => {
     mockText('analisi sondaggio');
-    apiRef.aiAnalisiSondaggio({ id: 'c1', titolo: 'S', opzioni: [{ testo: 'A', voti: ['x', 'y'] }] });
+    await act(async () => {
+      apiRef.aiAnalisiSondaggio({ id: 'c1', titolo: 'S', opzioni: [{ testo: 'A', voti: ['x', 'y'] }] });
+    });
     await waitFor(() => expect(apiRef.sondaggioAiResult['c1']).toContain('analisi'));
   });
 });
@@ -404,12 +474,14 @@ describe('useAI — sommario e sondaggio', () => {
 describe('useAI — PII strutturate (choke point chiamaAI)', () => {
   it('il prompt inviato contiene segnaposto, non email/CF; la risposta torna con i valori veri', async () => {
     mockText('Il riassunto cita [EMAIL_1] e [CF_1]');
-    apiRef.riassuntiCommentiRun({
-      id: 'c1',
-      commenti: [
-        { id: 'cm1', autore: 'Luca', testo: 'scrivetemi a mario.rossi@example.it' },
-        { id: 'cm2', autore: 'Anna', testo: 'il mio CF è RSSMRA85H12F205Y' },
-      ],
+    await act(async () => {
+      apiRef.riassuntiCommentiRun({
+        id: 'c1',
+        commenti: [
+          { id: 'cm1', autore: 'Luca', testo: 'scrivetemi a mario.rossi@example.it' },
+          { id: 'cm2', autore: 'Anna', testo: 'il mio CF è RSSMRA85H12F205Y' },
+        ],
+      });
     });
     await waitFor(() => expect(apiRef.sommarioResult['c1']).toContain('mario.rossi@example.it'));
     // Al docente i valori veri tornano, al modello no.

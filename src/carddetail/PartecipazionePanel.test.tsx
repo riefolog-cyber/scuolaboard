@@ -117,4 +117,17 @@ describe('PartecipazionePanel — export CSV partecipazione', () => {
     rerender(React.createElement(PartecipazionePanel, mkProps({ isProf: true, simulaSt: false })));
     expect(screen.queryByRole('button', { name: 'Esporta partecipazione in CSV' })).toBeNull();
   });
+
+  it('usa token theme-aware --sb-success-fg e --sb-warn-fg sui contatori Commenti e Votanti', () => {
+    render(
+      React.createElement(
+        PartecipazionePanel,
+        mkProps({ isProf: true, simulaSt: false }, { commenti: [{ id: 'c1', autore: 'A', testo: 'x' }], opzioni: [{ testo: 'Sì', voti: ['A'] }] })
+      )
+    );
+    const commentiVal = screen.getByText('Commenti').previousSibling as HTMLElement;
+    const votantiVal = screen.getByText('Votanti').previousSibling as HTMLElement;
+    expect(commentiVal.style.color).toBe('var(--sb-success-fg)');
+    expect(votantiVal.style.color).toBe('var(--sb-warn-fg)');
+  });
 });

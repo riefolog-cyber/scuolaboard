@@ -16,6 +16,22 @@ function estraiLinkSicuri(c: any): Array<{ label: string; url: string }> {
   return out;
 }
 
+function formatMarkdownLink(label: string, url: string): string {
+  var cleanLabel = String(label || '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/\[/g, '\\[')
+    .replace(/\]/g, '\\]')
+    .trim();
+  var cleanUrl = String(url || '')
+    .replace(/[\r\n]+/g, '')
+    .trim()
+    .replace(/ /g, '%20')
+    .replace(/\(/g, '%28')
+    .replace(/\)/g, '%29');
+  return '- [' + (cleanLabel || cleanUrl) + '](' + cleanUrl + ')';
+}
+
 export function buildBackupMarkdown(cards: any[], opts?: { anno?: string; ambito?: string }): string {
   var list = Array.isArray(cards) ? cards : [];
   var anno = (opts && opts.anno) || '';
@@ -49,7 +65,7 @@ export function buildBackupMarkdown(cards: any[], opts?: { anno?: string; ambito
       blocchi.push(
         links
           .map(function (l) {
-            return '- [' + l.label + '](' + l.url + ')';
+            return formatMarkdownLink(l.label, l.url);
           })
           .join('\n')
       );

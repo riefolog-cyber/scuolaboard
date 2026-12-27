@@ -401,4 +401,46 @@ describe('AppLayout', () => {
     expect(screen.getByText('Card in scadenza breve')).toBeTruthy();
     expect(screen.queryByText('Card lontana')).toBeNull();
   });
+
+  it('mostra filtro rapido "✨ Nuove" con contatore e filtra solo le card non ancora lette', () => {
+    var sampleCards = [
+      { id: 'c1', titolo: 'Card già vista', tipo: 'nota', classi: ['3AO'], data: '2026-10-01' },
+      { id: 'c2', titolo: 'Card nuova 1', tipo: 'nota', classi: ['3AO'], data: '2026-10-02' },
+      { id: 'c3', titolo: 'Card nuova 2', tipo: 'quiz', classi: ['3AO'], data: '2026-10-03' },
+    ];
+    var seen = { current: new Set(['c1']) };
+    var ProfWrap = wrap(
+      {
+        user: { uid: 'p1', nome: 'Prof', cognome: 'Test', photoURL: null, classe: null, classiPerAnno: {} },
+        isProf: true,
+        authLoad: false,
+      },
+      {
+        cards: sampleCards,
+        visibleSorted: sampleCards,
+        seenRef: seen,
+        myLikes: { current: new Set() },
+        timeAgo: () => '',
+        fmt: (d: any) => String(d || ''),
+        CLASSI_DEFAULT: ['3AO'],
+        classeColor: () => '#4f46e5',
+      },
+      {}
+    );
+    render(React.createElement(AppLayout), { wrapper: ProfWrap });
+    var btn = screen.getByRole('button', { name: 'Filtra solo card nuove' });
+    expect(btn.textContent).toContain('✨ Nuove');
+    expect(btn.textContent).toContain('2');
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText('Card già vista')).toBeNull();
+    expect(screen.getByText('Card nuova 1')).toBeTruthy();
+    expect(screen.getByText('Card nuova 2')).toBeTruthy();
+
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('Card già vista')).toBeTruthy();
+  });
 });

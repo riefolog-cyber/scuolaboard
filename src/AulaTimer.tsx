@@ -245,7 +245,7 @@ function AulaTimer() {
               style={{
                 background: 'var(--sb-btn-soft-bg)',
                 border: '1px solid var(--sb-btn-soft-border)',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '3px 9px',
                 minHeight: 24,
                 fontSize: 11,
@@ -299,7 +299,7 @@ function AulaTimer() {
           <div
             style={{
               height: 6,
-              borderRadius: 999,
+              borderRadius: 6,
               background: 'var(--sb-track-bg)',
               overflow: 'hidden',
               marginBottom: 12,
@@ -309,7 +309,7 @@ function AulaTimer() {
               style={{
                 height: '100%',
                 width: pct + '%',
-                borderRadius: 999,
+                borderRadius: 6,
                 background: finito
                   ? 'var(--c-danger, #f87171)'
                   : quasiFinito
@@ -334,7 +334,7 @@ function AulaTimer() {
                     flex: 1,
                     padding: '5px 6px',
                     minHeight: 26,
-                    borderRadius: 999,
+                    borderRadius: 6,
                     border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
                     background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                     color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -353,7 +353,7 @@ function AulaTimer() {
               title="Aggiungi 1 minuto"
               style={{
                 padding: '5px 9px',
-                borderRadius: 999,
+                borderRadius: 6,
                 border: '1px solid var(--sb-line)',
                 background: 'var(--sb-btn-soft-bg)',
                 color: 'var(--sb-text-2)',
@@ -459,7 +459,7 @@ function AulaTimer() {
               style={{
                 width: 'min(560px, 86vw)',
                 height: 12,
-                borderRadius: 999,
+                borderRadius: 6,
                 background: 'var(--sb-track-bg)',
                 overflow: 'hidden',
               }}
@@ -468,7 +468,7 @@ function AulaTimer() {
                 style={{
                   height: '100%',
                   width: pct + '%',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   background: finito
                     ? 'var(--c-danger, #f87171)'
                     : quasiFinito

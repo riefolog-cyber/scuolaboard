@@ -94,7 +94,7 @@ function ProposalsPanel__({ $ }: any) {
       padding: '12px 16px',
       background: bg,
       border: '1px solid ' + border,
-      borderRadius: 16,
+      borderRadius: 10,
       boxShadow: 'var(--sb-card-shadow)',
     };
   };
@@ -124,7 +124,7 @@ function ProposalsPanel__({ $ }: any) {
                         style={{
                           background: 'var(--sb-surface)',
                           border: '1px solid var(--sb-line)',
-                          borderRadius: 12,
+                          borderRadius: 8,
                           padding: '10px 13px',
                           display: 'flex',
                           alignItems: 'center',
@@ -138,7 +138,7 @@ function ProposalsPanel__({ $ }: any) {
                           style={{
                             background: 'var(--sb-primary-soft-bg)',
                             color: 'var(--sb-primary-fg)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '3px 10px',
                             fontSize: 11,
                             fontWeight: 800,
@@ -179,7 +179,7 @@ function ProposalsPanel__({ $ }: any) {
                         style={{
                           background: 'var(--sb-surface)',
                           border: '1px solid var(--sb-danger-soft-border)',
-                          borderRadius: 12,
+                          borderRadius: 8,
                           padding: '10px 13px',
                         }}
                       >
@@ -213,7 +213,7 @@ function ProposalsPanel__({ $ }: any) {
                               background: 'var(--sb-danger-soft-bg)',
                               color: 'var(--sb-danger-fg)',
                               border: '1px solid var(--sb-danger-soft-border)',
-                              borderRadius: 999,
+                              borderRadius: 6,
                               padding: '5px 12px',
                               cursor: 'pointer',
                               fontSize: 11.5,
@@ -231,7 +231,7 @@ function ProposalsPanel__({ $ }: any) {
                               fontStyle: 'italic',
                               background: 'var(--sb-bubble)',
                               border: '1px solid var(--sb-line)',
-                              borderRadius: 12,
+                              borderRadius: 8,
                               padding: '7px 10px',
                               lineHeight: 1.5,
                             }}
@@ -276,7 +276,7 @@ function ProposalsPanel__({ $ }: any) {
                   style={{
                     background: 'var(--sb-surface)',
                     border: '1px solid var(--sb-warn-soft-border)',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     padding: '1px 7px',
                     fontSize: 10.5,
                     fontVariantNumeric: 'tabular-nums',
@@ -309,7 +309,7 @@ function ProposalsPanel__({ $ }: any) {
                           background: 'var(--sb-success-soft-bg)',
                           color: 'var(--sb-success-fg)',
                           border: '1px solid var(--sb-success-soft-border)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '4px 11px',
                           cursor: 'pointer',
                           fontSize: 11,
@@ -328,7 +328,7 @@ function ProposalsPanel__({ $ }: any) {
                           background: 'var(--sb-btn-soft-bg)',
                           color: 'var(--sb-text-2)',
                           border: '1px solid var(--sb-btn-soft-border)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '4px 10px',
                           cursor: 'pointer',
                           fontSize: 11,
@@ -349,7 +349,7 @@ function ProposalsPanel__({ $ }: any) {
                         background: 'var(--sb-success-soft-bg)',
                         color: 'var(--sb-success-fg)',
                         border: '1px solid var(--sb-success-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '4px 11px',
                         cursor: 'pointer',
                         fontSize: 11,
@@ -375,7 +375,7 @@ function ProposalsPanel__({ $ }: any) {
                     background: filtroClasseProp === 'tutte' ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface)',
                     color: filtroClasseProp === 'tutte' ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                     border: '1px solid ' + (filtroClasseProp === 'tutte' ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
-                    borderRadius: 999,
+                    borderRadius: 6,
                     padding: '3px 10px',
                     fontSize: 11,
                     fontWeight: 700,
@@ -399,7 +399,7 @@ function ProposalsPanel__({ $ }: any) {
                         background: active ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface)',
                         color: active ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
                         border: '1px solid ' + (active ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '3px 10px',
                         fontSize: 11,
                         fontWeight: 700,
@@ -421,7 +421,7 @@ function ProposalsPanel__({ $ }: any) {
                     style={{
                       background: 'var(--sb-surface)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 12,
+                      borderRadius: 8,
                       padding: '10px 13px',
                       display: 'flex',
                       alignItems: 'center',
@@ -455,7 +455,7 @@ function ProposalsPanel__({ $ }: any) {
                           marginRight: 8,
                           background: 'var(--sb-warn-soft-bg)',
                           padding: '2px 9px',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           border: '1px solid var(--sb-warn-soft-border)',
                         }}
                       >
@@ -474,7 +474,7 @@ function ProposalsPanel__({ $ }: any) {
                         background: 'var(--sb-success-soft-bg)',
                         color: 'var(--sb-success-fg)',
                         border: '1px solid var(--sb-success-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '6px 13px',
                         cursor: 'pointer',
                         fontSize: 13,
@@ -494,7 +494,7 @@ function ProposalsPanel__({ $ }: any) {
                         background: 'var(--sb-danger-soft-bg)',
                         color: 'var(--sb-danger-fg)',
                         border: '1px solid var(--sb-danger-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '6px 12px',
                         cursor: 'pointer',
                         fontSize: 13,
@@ -538,7 +538,7 @@ function ProposalsPanel__({ $ }: any) {
                     style={{
                       background: 'var(--sb-surface)',
                       border: '1px solid var(--sb-warn-soft-border)',
-                      borderRadius: 999,
+                      borderRadius: 6,
                       padding: '6px 14px',
                       cursor: 'pointer',
                       fontSize: 12,
@@ -567,7 +567,7 @@ function ProposalsPanel__({ $ }: any) {
               maxWidth: 1500,
               background: 'var(--sb-primary-soft-bg)',
               border: '1px solid var(--sb-primary-soft-border)',
-              borderRadius: 16,
+              borderRadius: 10,
               padding: '13px 16px',
               display: 'flex',
               alignItems: 'center',
@@ -598,7 +598,7 @@ function ProposalsPanel__({ $ }: any) {
                 $.setNewCardsBanner([]);
               }}
               className="btn btn-ghost btn-sm"
-              style={{ borderRadius: 999 }}
+              style={{ borderRadius: 6 }}
             >
               ✓ Visto
             </button>

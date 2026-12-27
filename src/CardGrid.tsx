@@ -69,7 +69,7 @@ var ListRow = memo(
         width: '100%',
         border: '1px solid var(--sb-line)',
         borderLeft: '4px solid ' + (nascosta ? 'var(--sb-line-strong)' : tema.color),
-        borderRadius: 16,
+        borderRadius: 10,
         padding: '13px 16px',
         background: 'var(--sb-surface)',
         display: 'flex',
@@ -103,7 +103,7 @@ var ListRow = memo(
           style={{
             width: 42,
             height: 42,
-            borderRadius: 12,
+            borderRadius: 8,
             background: tema.soft,
             border: '1px solid ' + tema.border,
             display: 'flex',
@@ -388,7 +388,7 @@ function CardGrid__({ $ }: any) {
               <div
                 key={i}
                 style={{
-                  borderRadius: 18,
+                  borderRadius: 10,
                   overflow: 'hidden',
                   border: '1px solid var(--sb-line)',
                   background: 'var(--sb-surface)',
@@ -397,15 +397,15 @@ function CardGrid__({ $ }: any) {
                 }}
               >
                 <div style={{ padding: '16px 16px 10px' }}>
-                  <div className="skeleton" style={{ height: 20, width: 82, borderRadius: 999, marginBottom: 12 }} />
+                  <div className="skeleton" style={{ height: 20, width: 82, borderRadius: 6, marginBottom: 12 }} />
                   <div className="skeleton" style={{ height: 17, width: '82%', marginBottom: 8 }} />
                   <div className="skeleton" style={{ height: 12, width: '94%', marginBottom: 5 }} />
                   <div className="skeleton" style={{ height: 12, width: '58%' }} />
                 </div>
                 <div style={{ padding: '10px 16px 12px', borderTop: '1px solid var(--sb-line)', display: 'flex', gap: 8 }}>
-                  <div className="skeleton" style={{ height: 26, width: 48, borderRadius: 999 }} />
-                  <div className="skeleton" style={{ height: 26, width: 88, borderRadius: 999 }} />
-                  <div className="skeleton" style={{ height: 26, width: 30, borderRadius: 999 }} />
+                  <div className="skeleton" style={{ height: 26, width: 48, borderRadius: 6 }} />
+                  <div className="skeleton" style={{ height: 26, width: 88, borderRadius: 6 }} />
+                  <div className="skeleton" style={{ height: 26, width: 30, borderRadius: 6 }} />
                 </div>
               </div>
             );
@@ -421,7 +421,7 @@ function CardGrid__({ $ }: any) {
     return (
       <div
         className="empty-state surface-card"
-        style={{ padding: '52px 24px 58px', gap: 12, borderRadius: 20, borderStyle: 'dashed' }}
+        style={{ padding: '52px 24px 58px', gap: 12, borderRadius: 10, borderStyle: 'dashed' }}
       >
         <div
           aria-hidden="true"
@@ -587,7 +587,7 @@ function CardGrid__({ $ }: any) {
           flexWrap: 'wrap',
           marginTop: 18,
           padding: '10px 14px',
-          borderRadius: 16,
+          borderRadius: 10,
           background: 'var(--sb-surface)',
           border: '1px solid var(--sb-line)',
         }}
@@ -598,7 +598,7 @@ function CardGrid__({ $ }: any) {
         <button
           type="button"
           className="btn btn-primary btn-sm"
-          style={{ borderRadius: 999, minHeight: 30 }}
+          style={{ borderRadius: 6, minHeight: 30 }}
           onClick={function () {
             setLimiteCard(function (n) {
               return n + CARD_PAGE_SIZE;
@@ -610,7 +610,7 @@ function CardGrid__({ $ }: any) {
         <button
           type="button"
           className="btn btn-ghost btn-sm"
-          style={{ borderRadius: 999, minHeight: 30 }}
+          style={{ borderRadius: 6, minHeight: 30 }}
           onClick={function () {
             setLimiteCard($.visibleSorted.length);
           }}

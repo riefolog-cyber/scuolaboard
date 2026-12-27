@@ -42,7 +42,7 @@ function FilterBar__({ $: props$ }: any) {
           margin: '0 auto',
           background: 'transparent',
           border: 'none',
-          borderRadius: 18,
+          borderRadius: 8,
           boxShadow: 'none',
           display: 'flex',
           flexWrap: 'wrap',
@@ -52,53 +52,68 @@ function FilterBar__({ $: props$ }: any) {
         }}
       >
         <div
-          role="button"
-          tabIndex={0}
-          aria-expanded={!!$.filtroBarOpen}
-          aria-label="Filtra bacheca per classe"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
-            padding: '3px 10px',
-            borderRadius: 999,
+            gap: 4,
+            padding: '2px 6px 2px 10px',
+            borderRadius: 6,
             background: 'var(--sb-bubble)',
             border: '1px solid var(--sb-line)',
-            cursor: 'pointer',
-            minHeight: 26,
+            minHeight: 28,
           }}
-          onClick={function () {
-            $.setFiltroBarOpen(function (v: any) {
-              return !v;
-            });
-          }}
-          onKeyDown={function (e: any) {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
+        >
+          <button
+            type="button"
+            aria-expanded={!!$.filtroBarOpen}
+            aria-label="Filtra bacheca per classe"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '2px 4px',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              minHeight: 24,
+              color: 'inherit',
+            }}
+            onClick={function () {
               $.setFiltroBarOpen(function (v: any) {
                 return !v;
               });
-            }
-          }}
-        >
-          <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.6 }}>
-            {$.filterClasse === 'tutte' ? '🏫 FILTRA PER CLASSE' : '🏫 CLASSE: ' + $.filterClasse}
-          </span>
-          {$.filterClasse !== 'tutte' && (
-            <span
-              style={{
-                background: 'var(--sb-accent-solid)',
-                color: '#fff',
-                borderRadius: 999,
-                padding: '1px 8px',
-                fontSize: 10,
-                fontWeight: 800,
-                lineHeight: '16px',
-              }}
-            >
-              {$.filterClasse}
+            }}
+            onKeyDown={function (e: any) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                $.setFiltroBarOpen(function (v: any) {
+                  return !v;
+                });
+              }
+            }}
+          >
+            <span style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--sb-text-3)', letterSpacing: 0.6 }}>
+              {$.filterClasse === 'tutte' ? '🏫 FILTRA PER CLASSE' : '🏫 CLASSE: ' + $.filterClasse}
             </span>
-          )}
+            {$.filterClasse !== 'tutte' && (
+              <span
+                style={{
+                  background: 'var(--sb-accent-solid)',
+                  color: '#fff',
+                  borderRadius: 6,
+                  padding: '1px 8px',
+                  fontSize: 10,
+                  fontWeight: 800,
+                  lineHeight: '16px',
+                }}
+              >
+                {$.filterClasse}
+              </span>
+            )}
+            <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
+              {$.filtroBarOpen ? '▴' : '▾'}
+            </span>
+          </button>
           {$.filterClasse !== 'tutte' && (
             <button
               type="button"
@@ -123,9 +138,6 @@ function FilterBar__({ $: props$ }: any) {
               ×
             </button>
           )}
-          <span style={{ fontSize: 11, color: 'var(--sb-text-3)' }}>
-            {$.filtroBarOpen ? '▴' : '▾'}
-          </span>
         </div>
         {$.filtroBarOpen && (
           <div

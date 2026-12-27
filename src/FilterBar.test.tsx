@@ -290,11 +290,14 @@ describe('FilterBar', () => {
       React.createElement(FilterBar, { $: make$({ setFiltroBarOpen: toggle, filterClasse: '2A' }) })
     );
     var headerToggle = screen.getByRole('button', { name: 'Filtra bacheca per classe' });
+    expect(headerToggle.tagName).toBe('BUTTON');
     expect(headerToggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.keyDown(headerToggle, { key: 'Enter' });
     fireEvent.keyDown(headerToggle, { key: ' ' });
     expect(toggle).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole('button', { name: 'Mostra tutte le classi' })).toBeTruthy();
+    var resetBtn = screen.getByRole('button', { name: 'Mostra tutte le classi' });
+    expect(resetBtn).toBeTruthy();
+    expect(headerToggle.contains(resetBtn)).toBe(false);
 
     view.rerender(
       React.createElement(FilterBar, { $: make$({ filtroBarOpen: true, filterClasse: '2A' }) })

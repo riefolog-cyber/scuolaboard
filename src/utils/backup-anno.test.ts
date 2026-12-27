@@ -59,6 +59,25 @@ describe('buildBackupMarkdown', () => {
     expect(md).toContain('- Lunedì');
     expect(md).toContain('- Mercoledì');
   });
+
+  it('esegue escaping di parentesi, spazi e newline nei link Markdown', () => {
+    var md = buildBackupMarkdown([
+      {
+        id: 'c3',
+        titolo: 'Risorsa',
+        tipo: 'nota',
+        classi: ['3A'],
+        links: [
+          {
+            label: '[a] (b)\n# Iniettato',
+            url: 'https://example.org/file (1).pdf\r\nEXTRA',
+          },
+        ],
+      },
+    ]);
+    expect(md).toContain('- [\\[a\\] (b) # Iniettato](https://example.org/file%20%281%29.pdfEXTRA)');
+    expect(md).not.toContain('\n# Iniettato');
+  });
 });
 
 describe('buildBackupJson', () => {

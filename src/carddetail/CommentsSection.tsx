@@ -47,7 +47,7 @@ function CommentsSection({ $, c }: any) {
           style={{
             background: bubbleBg,
             border: '1px solid ' + bubbleBorder,
-            borderRadius: 14,
+            borderRadius: 8,
             padding: '10px 14px',
           }}
         >
@@ -73,7 +73,7 @@ function CommentsSection({ $, c }: any) {
                     background: 'var(--sb-warn-soft-bg)',
                     border: '1px solid var(--sb-warn-soft-border)',
                     color: 'var(--sb-warn-fg)',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     padding: '1px 7px',
                   }}
                 >
@@ -208,7 +208,7 @@ function CommentsSection({ $, c }: any) {
                   padding: '12px 14px',
                   background: 'var(--sb-input-bg)',
                   border: '1.5px solid var(--sb-primary-soft-border)',
-                  borderRadius: 12,
+                  borderRadius: 8,
                   fontSize: 14,
                   lineHeight: 1.6,
                   color: 'var(--sb-text-1)',
@@ -232,7 +232,7 @@ function CommentsSection({ $, c }: any) {
                     background:
                       $.editingCm.testo && $.editingCm.testo.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     color: $.editingCm.testo && $.editingCm.testo.trim() ? '#fff' : 'var(--sb-text-3)',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -251,7 +251,7 @@ function CommentsSection({ $, c }: any) {
                     padding: '7px 12px',
                     background: 'var(--sb-btn-soft-bg)',
                     border: '1px solid var(--sb-btn-soft-border)',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     color: 'var(--sb-text-2)',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -279,7 +279,7 @@ function CommentsSection({ $, c }: any) {
               style={{
                 marginTop: 6,
                 background: 'rgba(var(--c-primary-rgb),.07)',
-                borderRadius: 14,
+                borderRadius: 8,
                 padding: 10,
                 border: '1px solid rgba(var(--c-primary-rgb),.18)',
               }}
@@ -321,7 +321,7 @@ function CommentsSection({ $, c }: any) {
                   padding: '12px 14px',
                   background: 'var(--sb-input-bg)',
                   border: '1.5px solid var(--sb-primary-soft-border)',
-                  borderRadius: 12,
+                  borderRadius: 8,
                   fontSize: 14,
                   lineHeight: 1.6,
                   color: 'var(--sb-text-1)',
@@ -345,7 +345,7 @@ function CommentsSection({ $, c }: any) {
                     background:
                       $.replyTesto && $.replyTesto.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                     border: 'none',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     color: $.replyTesto && $.replyTesto.trim() ? '#fff' : 'var(--sb-text-3)',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -365,7 +365,7 @@ function CommentsSection({ $, c }: any) {
                     padding: '7px 12px',
                     background: 'var(--sb-btn-soft-bg)',
                     border: '1px solid var(--sb-btn-soft-border)',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     color: 'var(--sb-text-2)',
                     fontSize: 11.5,
                     fontWeight: 700,
@@ -428,7 +428,7 @@ function CommentsSection({ $, c }: any) {
             style={{
               background: 'var(--sb-success-soft-bg)',
               border: '1px solid var(--sb-success-soft-border)',
-              borderRadius: 20,
+              borderRadius: 10,
               padding: '3px 9px',
               cursor: 'pointer',
               fontSize: 11,
@@ -493,7 +493,7 @@ function CommentsSection({ $, c }: any) {
             padding: '14px 16px',
             background: 'var(--sb-input-bg)',
             border: '1.5px solid var(--sb-primary-soft-border)',
-            borderRadius: 14,
+            borderRadius: 8,
             fontSize: 15,
             lineHeight: 1.6,
             color: 'var(--sb-text-1)',
@@ -516,7 +516,7 @@ function CommentsSection({ $, c }: any) {
             background:
               $.nc.testo && $.nc.testo.trim() ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
             border: 'none',
-            borderRadius: 14,
+            borderRadius: 8,
             color: $.nc.testo && $.nc.testo.trim() ? '#fff' : 'var(--sb-text-3)',
             fontSize: 14,
             fontWeight: 800,

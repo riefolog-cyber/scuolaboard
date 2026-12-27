@@ -140,7 +140,7 @@ function PartecipazionePanel({ $, c }: any) {
       style={{
         background: 'var(--sb-surface)',
         border: '1px solid var(--sb-line)',
-        borderRadius: 16,
+        borderRadius: 10,
         padding: '12px 14px',
         marginBottom: 12,
       }}
@@ -172,7 +172,7 @@ function PartecipazionePanel({ $, c }: any) {
             style={{
               background: 'var(--sb-bubble)',
               border: '1px solid var(--sb-line)',
-              borderRadius: 999,
+              borderRadius: 6,
               padding: '3px 10px',
               minHeight: 24,
               fontSize: 11,
@@ -193,7 +193,7 @@ function PartecipazionePanel({ $, c }: any) {
             textAlign: 'center',
             background: 'var(--sb-bubble)',
             border: '1px solid var(--sb-line)',
-            borderRadius: 14,
+            borderRadius: 8,
             padding: '10px 8px',
           }}
         >
@@ -209,12 +209,12 @@ function PartecipazionePanel({ $, c }: any) {
             textAlign: 'center',
             background: 'var(--sb-bubble)',
             border: '1px solid var(--sb-line)',
-            borderRadius: 14,
+            borderRadius: 8,
             padding: '10px 8px',
           }}
         >
           <div
-            style={{ fontSize: 18, fontWeight: 800, color: 'var(--c-success, #4ade80)', fontVariantNumeric: 'tabular-nums' }}
+            style={{ fontSize: 18, fontWeight: 800, color: 'var(--sb-success-fg)', fontVariantNumeric: 'tabular-nums' }}
           >
             {commentiV.length}
           </div>
@@ -228,12 +228,12 @@ function PartecipazionePanel({ $, c }: any) {
               textAlign: 'center',
               background: 'var(--sb-bubble)',
               border: '1px solid var(--sb-line)',
-              borderRadius: 14,
+              borderRadius: 8,
               padding: '10px 8px',
             }}
           >
             <div
-              style={{ fontSize: 18, fontWeight: 800, color: 'var(--c-warn, #facc15)', fontVariantNumeric: 'tabular-nums' }}
+              style={{ fontSize: 18, fontWeight: 800, color: 'var(--sb-warn-fg)', fontVariantNumeric: 'tabular-nums' }}
             >
               {votanti.length}
             </div>
@@ -247,7 +247,7 @@ function PartecipazionePanel({ $, c }: any) {
             textAlign: 'center',
             background: 'var(--sb-bubble)',
             border: '1px solid var(--sb-line)',
-            borderRadius: 14,
+            borderRadius: 8,
             padding: '10px 8px',
           }}
         >

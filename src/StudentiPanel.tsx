@@ -169,7 +169,7 @@ function StudentiPanel(props: any) {
               style={{
                 width: 42,
                 height: 42,
-                borderRadius: 12,
+                borderRadius: 8,
                 background: 'var(--sb-accent-grad)',
                 boxShadow: '0 6px 18px var(--sb-accent-glow)',
                 display: 'flex',
@@ -287,7 +287,7 @@ function StudentiPanel(props: any) {
         {studenti.length === 0 && (
           <div
             className="empty-state surface-card"
-            style={{ padding: '48px 24px', borderRadius: 18, borderStyle: 'dashed' }}
+            style={{ padding: '48px 24px', borderRadius: 10, borderStyle: 'dashed' }}
           >
             <div className="empty-state-icon" style={{ fontSize: 52 }}>
               👥
@@ -350,7 +350,7 @@ function StudentiPanel(props: any) {
                 var stileCard = {
                   background: k.attivo ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface)',
                   border: '1px solid ' + (k.attivo ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
-                  borderRadius: 14,
+                  borderRadius: 8,
                   padding: '12px 16px',
                   boxShadow: 'var(--sb-card-shadow)',
                   textAlign: 'left' as const,
@@ -432,7 +432,7 @@ function StudentiPanel(props: any) {
                         }}
                         style={{
                           padding: '5px 12px',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           fontSize: 12,
                           fontWeight: 700,
                           cursor: 'pointer',
@@ -470,7 +470,7 @@ function StudentiPanel(props: any) {
                 marginBottom: 12,
                 background: 'var(--sb-surface)',
                 border: '1px solid var(--sb-line)',
-                borderRadius: 14,
+                borderRadius: 8,
                 padding: '6px 12px',
                 boxShadow: 'var(--sb-card-shadow)',
               }}
@@ -504,7 +504,7 @@ function StudentiPanel(props: any) {
                     background: 'var(--sb-btn-soft-bg)',
                     border: '1px solid var(--sb-btn-soft-border)',
                     color: 'var(--sb-text-2)',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     width: 26,
                     height: 26,
                     cursor: 'pointer',
@@ -531,7 +531,7 @@ function StudentiPanel(props: any) {
                   marginBottom: 14,
                   background: 'var(--sb-surface)',
                   border: '1px solid var(--sb-primary-soft-border)',
-                  borderRadius: 16,
+                  borderRadius: 10,
                   padding: '10px 14px',
                   boxShadow: 'var(--sb-card-shadow)',
                 }}
@@ -559,7 +559,7 @@ function StudentiPanel(props: any) {
                         alignItems: 'center',
                         gap: 6,
                         padding: '3px 12px',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         background: 'var(--sb-primary-soft-bg)',
                         border: '1px solid var(--sb-primary-soft-border)',
                         color: 'var(--sb-primary-fg)',
@@ -611,7 +611,7 @@ function StudentiPanel(props: any) {
                 style={{
                   background: 'var(--sb-surface)',
                   border: '1px solid var(--sb-line)',
-                  borderRadius: 16,
+                  borderRadius: 10,
                   padding: '28px 20px',
                   textAlign: 'center',
                 }}
@@ -643,7 +643,7 @@ function StudentiPanel(props: any) {
                     style={{
                       background: 'var(--sb-surface)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 16,
+                      borderRadius: 10,
                       padding: '16px 18px',
                       marginBottom: 14,
                       boxShadow: 'var(--sb-card-shadow)',
@@ -666,7 +666,7 @@ function StudentiPanel(props: any) {
                             '1px solid ' +
                             (isSenza ? 'var(--sb-danger-soft-border)' : 'var(--sb-primary-soft-border)'),
                           color: isSenza ? 'var(--sb-danger-fg)' : 'var(--sb-primary-fg)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '4px 13px',
                           fontSize: 12.5,
                           fontWeight: 800,
@@ -691,7 +691,7 @@ function StudentiPanel(props: any) {
                               alignItems: 'center',
                               gap: 12,
                               padding: '8px 10px',
-                              borderRadius: 12,
+                              borderRadius: 8,
                               background: isEstrattoCorrente ? 'var(--sb-primary-soft-bg)' : 'var(--sb-bubble)',
                               border:
                                 '1px solid ' +
@@ -704,7 +704,7 @@ function StudentiPanel(props: any) {
                               style={{
                                 width: 28,
                                 height: 28,
-                                borderRadius: 999,
+                                borderRadius: 6,
                                 background: 'var(--sb-primary-soft-bg)',
                                 border: '1px solid var(--sb-primary-soft-border)',
                                 display: 'flex',
@@ -742,7 +742,7 @@ function StudentiPanel(props: any) {
                                 style={{
                                   background: 'var(--sb-input-bg)',
                                   border: '1px solid var(--sb-input-border)',
-                                  borderRadius: 999,
+                                  borderRadius: 6,
                                   padding: '5px 12px',
                                   fontSize: 11.5,
                                   fontWeight: 600,
@@ -777,7 +777,7 @@ function StudentiPanel(props: any) {
                     flexWrap: 'wrap',
                     marginTop: 6,
                     padding: '10px 14px',
-                    borderRadius: 16,
+                    borderRadius: 10,
                     background: 'var(--sb-surface)',
                     border: '1px solid var(--sb-line)',
                   }}
@@ -788,7 +788,7 @@ function StudentiPanel(props: any) {
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
-                    style={{ borderRadius: 999, minHeight: 30 }}
+                    style={{ borderRadius: 6, minHeight: 30 }}
                     onClick={function () {
                       setLimiteStudenti(function (n) {
                         return n + STUDENTI_PAGE_SIZE;
@@ -800,7 +800,7 @@ function StudentiPanel(props: any) {
                   <button
                     type="button"
                     className="btn btn-ghost btn-sm"
-                    style={{ borderRadius: 999, minHeight: 30 }}
+                    style={{ borderRadius: 6, minHeight: 30 }}
                     onClick={function () {
                       setLimiteStudenti(candidatiFiltrati.length);
                     }}

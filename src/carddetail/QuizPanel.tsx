@@ -205,7 +205,7 @@ function QuizPanel({ $, c }: any) {
                         style={{
                           background: 'var(--sb-danger-soft-bg)',
                           border: '1px solid var(--sb-danger-soft-border)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '4px 11px',
                           cursor: 'pointer',
                           fontSize: 11,
@@ -243,7 +243,7 @@ function QuizPanel({ $, c }: any) {
                           style={{
                             background: 'var(--sb-info-soft-bg)',
                             border: '1px solid var(--sb-info-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '4px 11px',
                             cursor: 'pointer',
                             fontSize: 11,
@@ -271,7 +271,7 @@ function QuizPanel({ $, c }: any) {
                               ? 'var(--sb-btn-soft-bg)'
                               : 'var(--sb-accent-grad)',
                           border: tutteValutate ? '1px solid var(--sb-success-soft-border)' : 'none',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           cursor: $.qLoading || (tutteValutate && !errorCount) ? 'not-allowed' : 'pointer',
                           color: tutteValutate ? 'var(--sb-success-fg)' : $.qLoading ? 'var(--sb-text-3)' : '#fff',
                           fontWeight: 700,
@@ -317,7 +317,7 @@ function QuizPanel({ $, c }: any) {
                     return (
                     <div
                       style={{
-                        borderRadius: 14,
+                        borderRadius: 8,
                         background: 'var(--sb-surface)',
                         border: '1px solid var(--sb-line)',
                         padding: '11px 13px',
@@ -353,7 +353,7 @@ function QuizPanel({ $, c }: any) {
                                 color: 'var(--sb-danger-fg)',
                                 background: 'var(--sb-danger-soft-bg)',
                                 border: '1px solid var(--sb-danger-soft-border)',
-                                borderRadius: 999,
+                                borderRadius: 6,
                                 padding: '2px 8px',
                               }}
                             >
@@ -378,7 +378,7 @@ function QuizPanel({ $, c }: any) {
                             background: 'var(--sb-btn-soft-bg)',
                             border: '1px solid var(--sb-btn-soft-border)',
                             color: 'var(--sb-text-2)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '3px 10px',
                             fontSize: 10.5,
                             fontWeight: 700,
@@ -416,7 +416,7 @@ function QuizPanel({ $, c }: any) {
                                   style={{
                                     flex: 1,
                                     height: 7,
-                                    borderRadius: 999,
+                                    borderRadius: 6,
                                     background: 'var(--sb-track-bg)',
                                     overflow: 'hidden',
                                   }}
@@ -426,7 +426,7 @@ function QuizPanel({ $, c }: any) {
                                     style={{
                                       height: '100%',
                                       width: item.pct + '%',
-                                      borderRadius: 999,
+                                      borderRadius: 6,
                                       background: barCol,
                                       transition: 'width .3s ease',
                                     }}
@@ -495,7 +495,7 @@ function QuizPanel({ $, c }: any) {
                         <div
                           key={ri}
                           style={{
-                            borderRadius: 12,
+                            borderRadius: 8,
                             background: 'var(--sb-surface)',
                             border: '1px solid var(--sb-line)',
                             padding: '12px 14px',
@@ -551,7 +551,7 @@ function QuizPanel({ $, c }: any) {
                                     style={{
                                       background: corretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-danger-soft-bg)',
                                       border: '1px solid ' + (corretta ? 'var(--sb-success-soft-border)' : 'var(--sb-danger-soft-border)'),
-                                      borderRadius: 999,
+                                      borderRadius: 6,
                                       padding: '3px 9px',
                                       fontSize: 11,
                                       color: corretta ? 'var(--sb-success-fg)' : 'var(--sb-danger-fg)',
@@ -593,7 +593,7 @@ function QuizPanel({ $, c }: any) {
                                     style={{
                                       background: 'var(--sb-surface-2)',
                                       border: '1px solid var(--sb-line)',
-                                      borderRadius: 12,
+                                      borderRadius: 8,
                                       padding: '8px 10px',
                                       marginBottom: 6,
                                     }}
@@ -690,7 +690,7 @@ function QuizPanel({ $, c }: any) {
                                       background: isCorretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-surface)',
                                       border:
                                         '1px solid ' + (isCorretta ? 'var(--sb-success-soft-border)' : 'var(--sb-line)'),
-                                      borderRadius: 999,
+                                      borderRadius: 6,
                                       padding: '2px 8px',
                                       fontSize: 11,
                                       color: isCorretta ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
@@ -834,7 +834,7 @@ function QuizPanel({ $, c }: any) {
                             style={{
                               background: corretta ? 'var(--sb-success-soft-bg)' : 'var(--sb-danger-soft-bg)',
                               border: '1px solid ' + (corretta ? 'var(--sb-success-soft-border)' : 'var(--sb-danger-soft-border)'),
-                              borderRadius: 12,
+                              borderRadius: 8,
                               padding: '8px 12px',
                               marginBottom: 6,
                               display: 'flex',
@@ -902,7 +902,7 @@ function QuizPanel({ $, c }: any) {
                                 textAlign: 'left',
                                 padding: '8px 12px',
                                 marginBottom: 5,
-                                borderRadius: 12,
+                                borderRadius: 8,
                                 border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
                                 background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface-2)',
                                 color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -935,7 +935,7 @@ function QuizPanel({ $, c }: any) {
                               width: '100%',
                               background: 'var(--sb-input-bg)',
                               border: '1px solid var(--sb-input-border)',
-                              borderRadius: 12,
+                              borderRadius: 8,
                               padding: '8px 10px',
                               color: 'var(--sb-text-1)',
                               fontSize: 13,
@@ -983,7 +983,7 @@ function QuizPanel({ $, c }: any) {
                               marginTop: 4,
                               background: complete ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                               border: 'none',
-                              borderRadius: 999,
+                              borderRadius: 6,
                               color: complete ? '#fff' : 'var(--sb-text-3)',
                               fontSize: 13,
                               fontWeight: 800,

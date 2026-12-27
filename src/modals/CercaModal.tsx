@@ -689,7 +689,7 @@ function CercaModalInner(props: any) {
                   background: 'var(--sb-primary-soft-bg)',
                   color: 'var(--sb-primary-fg)',
                   border: '1px solid var(--sb-primary-soft-border)',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   padding: '2px 8px',
                   letterSpacing: 0.8,
                 }}
@@ -713,7 +713,7 @@ function CercaModalInner(props: any) {
                 cursor: 'pointer',
                 padding: '2px 6px',
                 lineHeight: 1,
-                borderRadius: 999,
+                borderRadius: 6,
               }}
             >
               ✕
@@ -736,7 +736,7 @@ function CercaModalInner(props: any) {
                   style={{
                     background: !tuttiAnni ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                     border: '1px solid ' + (!tuttiAnni ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
-                    borderRadius: 999,
+                    borderRadius: 6,
                     padding: '4px 12px',
                     fontSize: 11,
                     fontWeight: 700,
@@ -758,7 +758,7 @@ function CercaModalInner(props: any) {
                       left: 0,
                       background: 'var(--sb-menu-bg)',
                       border: '1px solid var(--sb-menu-border)',
-                      borderRadius: 14,
+                      borderRadius: 8,
                       padding: '8px 6px',
                       zIndex: 600,
                       minWidth: 190,
@@ -835,7 +835,7 @@ function CercaModalInner(props: any) {
                 style={{
                   background: tuttiAnni ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                   border: '1px solid ' + (tuttiAnni ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
-                  borderRadius: 999,
+                  borderRadius: 6,
                   padding: '4px 12px',
                   fontSize: 11,
                   fontWeight: 700,
@@ -854,7 +854,7 @@ function CercaModalInner(props: any) {
               gap: 8,
               background: 'var(--sb-input-bg)',
               border: '1px solid var(--sb-input-border)',
-              borderRadius: 14,
+              borderRadius: 8,
               padding: '4px 12px',
             }}
           >
@@ -911,7 +911,7 @@ function CercaModalInner(props: any) {
                     background: attivo ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                     border: '1px solid ' + (attivo ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
                     color: attivo ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     padding: '2px 9px',
                     fontSize: 11,
                     fontWeight: 700,
@@ -1008,7 +1008,7 @@ function CercaModalInner(props: any) {
                   padding: '10px 12px',
                   background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-surface)',
                   border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
-                  borderRadius: 12,
+                  borderRadius: 8,
                   cursor: 'pointer',
                   transition: 'background .15s, border-color .15s',
                 }}

@@ -44,8 +44,16 @@ export function buildIcsCalendar(cards: any[], opts?: { calName?: string; baseUr
   if (!valide.length) return '';
 
   var calName = (opts && opts.calName) || 'ScuolaBoard — Scadenze';
-  var baseUrlRaw = opts && opts.baseUrl ? String(opts.baseUrl).trim() : '';
-  var baseUrlSicuro = baseUrlRaw && /^https?:\/\//i.test(baseUrlRaw) && sbSafeUrl(baseUrlRaw) ? baseUrlRaw : '';
+  var baseUrlOrig = opts && opts.baseUrl ? String(opts.baseUrl).trim() : '';
+  var baseUrlPulito = stripControlChars(baseUrlOrig);
+  var baseUrlSicuro =
+    baseUrlOrig &&
+    baseUrlOrig === baseUrlPulito &&
+    !/[\r\n]/.test(baseUrlOrig) &&
+    /^https?:\/\//i.test(baseUrlOrig) &&
+    sbSafeUrl(baseUrlOrig)
+      ? baseUrlOrig
+      : '';
   var stamp = formatIcsDateUtc(new Date());
 
   var lines: string[] = [
