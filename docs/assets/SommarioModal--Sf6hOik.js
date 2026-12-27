@@ -1,4 +1,4 @@
-import{n}from"./rolldown-runtime-Dl_DZoUm.js";import{i,r}from"./vendor-react-D1cxrVLG.js";import{m,n as s,z as a}from"./index-B_JWVzBx.js";import{u}from"./format-BSYBfCpB.js";import{t}from"./useCopyFeedback-FZOBruJ5.js";var c=n(i(),1),l=r();function o(n,i){var r=String(i||``).trim();return r?`# Riassunto discussione: `+(n||`Card`)+`
+import{n}from"./rolldown-runtime-Dl_DZoUm.js";import{i,r}from"./vendor-react-D1cxrVLG.js";import{m,n as s,z as a}from"./index-CGoAJoAt.js";import{u}from"./format-BSYBfCpB.js";import{t}from"./useCopyFeedback-FZOBruJ5.js";var c=n(i(),1),l=r();function o(n,i){var r=String(i||``).trim();return r?`# Riassunto discussione: `+(n||`Card`)+`
 
 `+r+`
 
