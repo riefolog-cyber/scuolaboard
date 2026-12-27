@@ -78,7 +78,7 @@ function ConfirmDelModal(props: any) {
             setConfirmDel(null);
           }}
           className="btn btn-ghost"
-          style={{ flex: 1, padding: 11, fontSize: 13, borderRadius: 999 }}
+          style={{ flex: 1, padding: 11, fontSize: 13, borderRadius: 8 }}
         >
           Annulla
         </button>
@@ -91,7 +91,7 @@ function ConfirmDelModal(props: any) {
             background: 'linear-gradient(135deg, #b91c1c, #dc2626)',
             color: '#fff',
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 13.5,
             fontWeight: 800,
             cursor: 'pointer',
@@ -111,7 +111,7 @@ function ConfirmDelModal(props: any) {
             background: 'var(--sb-primary-soft-bg)',
             color: 'var(--sb-primary-fg)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 13,
             fontWeight: 800,
             cursor: 'pointer',

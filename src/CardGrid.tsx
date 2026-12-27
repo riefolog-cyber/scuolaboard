@@ -19,6 +19,7 @@ export const GRID_STYLE = {
   gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
   gap: 20,
   alignItems: 'start',
+  paddingBottom: 32,
 } as const;
 
 function fmtDataBreve(d: any) {

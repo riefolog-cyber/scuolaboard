@@ -95,4 +95,40 @@ describe('CardDetail · navigazione rapida ← / →', () => {
     expect(openCard).not.toHaveBeenCalled();
     document.body.removeChild(ta);
   });
+
+  it('mantiene stabile la sequenza 1/3 → 2/3 → 3/3 → 2/3 → 1/3 anche se markAperto riordina visibleSorted', () => {
+    var c1 = makeCard('c1', 'Prima card');
+    var c2 = makeCard('c2', 'Seconda card');
+    var c3 = makeCard('c3', 'Terza card');
+    var baseOrder = [c1, c2, c3];
+    var openCard = vi.fn();
+
+    function makeWithBump(active: any) {
+      var bumped = [active].concat(baseOrder.filter((x) => x.id !== active.id));
+      return make$({ showCard: active, visibleSorted: bumped, openCard });
+    }
+
+    var { rerender } = render(React.createElement(CardDetail, { $: makeWithBump(c1) }));
+    expect(screen.getByText('1/3')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c2' }));
+    rerender(React.createElement(CardDetail, { $: makeWithBump(c2) }));
+    expect(screen.getByText('2/3')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c3' }));
+    rerender(React.createElement(CardDetail, { $: makeWithBump(c3) }));
+    expect(screen.getByText('3/3')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c2' }));
+    rerender(React.createElement(CardDetail, { $: makeWithBump(c2) }));
+    expect(screen.getByText('2/3')).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(openCard).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c1' }));
+    rerender(React.createElement(CardDetail, { $: makeWithBump(c1) }));
+    expect(screen.getByText('1/3')).toBeInTheDocument();
+  });
 });

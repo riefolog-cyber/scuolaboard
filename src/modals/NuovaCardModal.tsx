@@ -169,7 +169,7 @@ function NuovaCardModal(props: any) {
           aria-labelledby="nuova-card-modal-title"
           style={{
             background: 'var(--sb-dialog-bg)',
-            borderRadius: 24,
+            borderRadius: 10,
             padding: 20,
             width: '100%',
             maxWidth: 540,
@@ -218,7 +218,7 @@ function NuovaCardModal(props: any) {
                 gap: 6,
                 background: 'var(--sb-primary-soft-bg)',
                 border: '1px solid var(--sb-primary-soft-border)',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '4px 12px',
                 fontSize: 11,
                 color: 'var(--sb-primary-fg)',
@@ -287,7 +287,7 @@ function NuovaCardModal(props: any) {
                       }}
                       style={{
                         padding: '5px 10px',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         border: '1px solid ' + (attivo ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
                         background: attivo ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                         color: attivo ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -317,7 +317,7 @@ function NuovaCardModal(props: any) {
                       flexWrap: 'wrap',
                       marginTop: 7,
                       padding: '6px 10px',
-                      borderRadius: 10,
+                      borderRadius: 8,
                       background: 'var(--sb-warn-soft-bg)',
                       border: '1px solid var(--sb-warn-soft-border)',
                       fontSize: 11,
@@ -337,7 +337,7 @@ function NuovaCardModal(props: any) {
                       }}
                       style={{
                         padding: '3px 9px',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         border: '1px solid var(--sb-primary-soft-border)',
                         background: 'var(--sb-primary-soft-bg)',
                         color: 'var(--sb-primary-fg)',
@@ -355,7 +355,7 @@ function NuovaCardModal(props: any) {
                       }}
                       style={{
                         padding: '3px 9px',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         border: '1px solid var(--sb-line)',
                         background: 'var(--sb-btn-soft-bg)',
                         color: 'var(--sb-text-2)',
@@ -394,7 +394,7 @@ function NuovaCardModal(props: any) {
                       minWidth: 70,
                       padding: '8px 4px',
                       border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
-                      borderRadius: 999,
+                      borderRadius: 6,
                       background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                       cursor: 'pointer',
                       fontWeight: 700,
@@ -544,7 +544,7 @@ function NuovaCardModal(props: any) {
                     color: 'var(--sb-danger-fg)',
                     background: 'var(--sb-danger-soft-bg)',
                     padding: '5px 10px',
-                    borderRadius: 12,
+                    borderRadius: 8,
                   }}
                 >
                   ⚠️ Nessuna classe: visibile solo al prof
@@ -561,7 +561,7 @@ function NuovaCardModal(props: any) {
                     style={{
                       marginTop: 8,
                       padding: '8px 10px',
-                      borderRadius: 12,
+                      borderRadius: 8,
                       background: 'var(--sb-danger-soft-bg)',
                       border: '1px solid var(--sb-danger-soft-border)',
                     }}
@@ -588,7 +588,7 @@ function NuovaCardModal(props: any) {
                             style={{
                               fontSize: 11,
                               padding: '2px 9px',
-                              borderRadius: 999,
+                              borderRadius: 6,
                               background: 'var(--sb-danger-soft-bg)',
                               border: '1px solid var(--sb-danger-soft-border)',
                               color: 'var(--sb-danger-fg)',
@@ -624,7 +624,7 @@ function NuovaCardModal(props: any) {
                       style={{
                         background: 'var(--sb-primary-soft-bg)',
                         border: '1px solid var(--sb-primary-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '3px 11px',
                         cursor: 'pointer',
                         fontSize: 11,
@@ -644,7 +644,7 @@ function NuovaCardModal(props: any) {
                     style={{
                       background: 'var(--sb-surface)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 9,
+                      borderRadius: 8,
                       padding: '8px 10px',
                       marginBottom: 6,
                     }}
@@ -737,7 +737,7 @@ function NuovaCardModal(props: any) {
                               style={{
                                 background: 'var(--sb-primary-soft-bg)',
                                 border: '1px solid var(--sb-primary-soft-border)',
-                                borderRadius: 999,
+                                borderRadius: 6,
                                 padding: '2px 9px',
                                 fontSize: 10.5,
                                 fontWeight: 700,
@@ -780,7 +780,7 @@ function NuovaCardModal(props: any) {
                     </div>
                   }
                   {form.copertina ? (
-                    <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', marginBottom: 4 }}>
+                    <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', marginBottom: 4 }}>
                       {
                         <img
                           src={form.copertina}
@@ -790,7 +790,7 @@ function NuovaCardModal(props: any) {
                             maxHeight: 140,
                             objectFit: 'cover',
                             display: 'block',
-                            borderRadius: 10,
+                            borderRadius: 8,
                           }}
                         />
                       }
@@ -833,7 +833,7 @@ function NuovaCardModal(props: any) {
                         gap: 7,
                         background: 'var(--sb-surface)',
                         border: '1px dashed var(--sb-line-strong)',
-                        borderRadius: 12,
+                        borderRadius: 8,
                         padding: '9px 12px',
                         cursor: 'pointer',
                       }}
@@ -938,7 +938,7 @@ function NuovaCardModal(props: any) {
                     gap: 6,
                     background: 'var(--sb-surface)',
                     border: '1px dashed var(--sb-line-strong)',
-                    borderRadius: 12,
+                    borderRadius: 8,
                     padding: '6px 10px',
                     cursor: 'pointer',
                     fontSize: 11,
@@ -1000,7 +1000,7 @@ function NuovaCardModal(props: any) {
                 marginTop: 6,
                 marginBottom: 8,
                 padding: '10px 12px',
-                borderRadius: 12,
+                borderRadius: 8,
                 background: oltreLimite ? 'var(--sb-danger-soft-bg)' : 'var(--sb-surface)',
                 border: '1px solid ' + (oltreLimite ? 'var(--sb-danger-soft-border)' : 'var(--sb-line)'),
                 fontSize: 11.5,
@@ -1018,7 +1018,7 @@ function NuovaCardModal(props: any) {
               <div
                 style={{
                   height: 6,
-                  borderRadius: 999,
+                  borderRadius: 6,
                   background: 'var(--sb-track-bg)',
                   overflow: 'hidden',
                 }}
@@ -1027,7 +1027,7 @@ function NuovaCardModal(props: any) {
                   style={{
                     height: '100%',
                     width: pesoPct + '%',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     background: oltreLimite
                       ? 'var(--sb-danger-fg)'
                       : pesoPct >= 75
@@ -1065,7 +1065,7 @@ function NuovaCardModal(props: any) {
                 background: !salvaDisabilitato ? 'var(--sb-accent-grad)' : 'var(--sb-btn-soft-bg)',
                 color: !salvaDisabilitato ? '#fff' : 'var(--sb-text-3)',
                 border: 'none',
-                borderRadius: 999,
+                borderRadius: 8,
                 fontSize: 14,
                 fontWeight: 800,
                 cursor: !salvaDisabilitato ? 'pointer' : 'not-allowed',

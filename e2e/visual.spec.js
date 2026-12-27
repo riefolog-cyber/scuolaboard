@@ -22,7 +22,7 @@ async function apri(page, tema) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(URL, { waitUntil: 'networkidle' });
   await page.waitForFunction(() =>
-    Array.from(document.querySelectorAll('style')).some((s) => (s.textContent || '').includes('--sb-text-1'))
+    Boolean(getComputedStyle(document.documentElement).getPropertyValue('--sb-text-1').trim())
   );
   const destinazione = tema === 'light' ? 'Tema chiaro' : 'Tema scuro';
   const toggle = page.locator('[title="' + destinazione + '"]');

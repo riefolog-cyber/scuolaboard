@@ -63,7 +63,7 @@ function QuizBuilder(props: any) {
             style={{
               background: 'var(--sb-btn-soft-bg)',
               border: '1px solid var(--sb-btn-soft-border)',
-              borderRadius: 999,
+              borderRadius: 6,
               padding: '5px 12px',
               cursor: 'pointer',
               fontSize: 11,
@@ -98,7 +98,7 @@ function QuizBuilder(props: any) {
             style={{
               background: 'var(--sb-primary-soft-bg)',
               border: '1px solid var(--sb-primary-soft-border)',
-              borderRadius: 999,
+              borderRadius: 6,
               padding: '5px 12px',
               cursor: 'pointer',
               fontSize: 11,
@@ -128,7 +128,7 @@ function QuizBuilder(props: any) {
                 return Object.assign({}, p, { quizTimer: clamped });
               });
             }}
-            style={Object.assign({}, S.input, { width: 58, textAlign: 'center', padding: '4px 6px', borderRadius: 10 })}
+            style={Object.assign({}, S.input, { width: 58, textAlign: 'center', padding: '4px 6px', borderRadius: 6 })}
           />
         </div>
       </div>
@@ -138,7 +138,7 @@ function QuizBuilder(props: any) {
           style={{
             background: esitoImport.errore ? 'var(--sb-danger-soft-bg)' : 'var(--sb-success-soft-bg)',
             border: '1px solid ' + (esitoImport.errore ? 'var(--sb-danger-soft-border)' : 'var(--sb-success-soft-border)'),
-            borderRadius: 12,
+            borderRadius: 8,
             padding: '7px 10px',
             marginBottom: 8,
             fontSize: 11,
@@ -174,7 +174,7 @@ function QuizBuilder(props: any) {
               style={{
                 background: d.ai === true ? 'rgba(var(--c-primary-rgb),.09)' : 'rgba(236,72,153,.07)',
                 border: '1px solid ' + (d.ai === true ? 'rgba(var(--c-primary-rgb),.3)' : 'rgba(236,72,153,.2)'),
-                borderRadius: 10,
+                borderRadius: 8,
                 padding: '10px 12px',
                 marginBottom: 8,
               }}

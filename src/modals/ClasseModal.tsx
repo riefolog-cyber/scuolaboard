@@ -119,7 +119,7 @@ function ClasseModal(props: any) {
               : 'var(--sb-accent-grad)',
           color: isDisabled || !props.classeInput || listaVuota ? 'var(--sb-text-3)' : '#fff',
           border: 'none',
-          borderRadius: 999,
+          borderRadius: 8,
           fontSize: 14,
           fontWeight: 800,
           cursor: isDisabled || !props.classeInput || listaVuota ? 'not-allowed' : 'pointer',

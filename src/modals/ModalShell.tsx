@@ -1,5 +1,5 @@
 // ModalShell.tsx  ·  contenitore condiviso per le modali (backdrop, Escape, ruoli ARIA)
-import { useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 var TONE_BORDER: Record<string, string> = {
   danger: 'var(--sb-danger-soft-border)',
@@ -27,14 +27,17 @@ export interface ModalShellProps {
 function ModalShell(props: ModalShellProps) {
   var isOpen = props.open !== false;
   var onClose = props.onClose;
+  var hasOnClose = typeof onClose === 'function';
+  var onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
-  useEffect(
+  useLayoutEffect(
     function () {
-      if (!isOpen || typeof onClose !== 'function') return;
+      if (!isOpen || !hasOnClose) return;
       function onKeyDown(e: KeyboardEvent) {
         if (e.key === 'Escape') {
           e.stopPropagation();
-          onClose && onClose();
+          onCloseRef.current && onCloseRef.current();
         }
       }
       document.addEventListener('keydown', onKeyDown);
@@ -42,7 +45,7 @@ function ModalShell(props: ModalShellProps) {
         document.removeEventListener('keydown', onKeyDown);
       };
     },
-    [isOpen, onClose]
+    [isOpen, hasOnClose]
   );
 
   if (!isOpen) return null;

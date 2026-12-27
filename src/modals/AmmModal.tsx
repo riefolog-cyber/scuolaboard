@@ -108,7 +108,7 @@ function AmmModal(props: any) {
             style={{
               background: 'var(--sb-warn-soft-bg)',
               border: '1px solid var(--sb-warn-soft-border)',
-              borderRadius: 12,
+              borderRadius: 8,
               padding: '8px 12px',
               color: 'var(--sb-warn-fg)',
               fontWeight: 700,
@@ -129,7 +129,7 @@ function AmmModal(props: any) {
               color: 'var(--sb-text-1)',
               background: 'var(--sb-input-bg)',
               border: '1px solid var(--sb-input-border)',
-              borderRadius: 12,
+              borderRadius: 8,
             })}
           >
             <option value="">— Seleziona studente —</option>
@@ -168,7 +168,7 @@ function AmmModal(props: any) {
                 style={{
                   background: 'var(--sb-btn-soft-bg)',
                   border: '1px solid var(--sb-btn-soft-border)',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   padding: '4px 11px',
                   cursor: 'pointer',
                   fontSize: 11,
@@ -196,7 +196,7 @@ function AmmModal(props: any) {
             background: 'var(--sb-input-bg)',
             color: 'var(--sb-text-1)',
             borderColor: 'var(--sb-input-border)',
-            borderRadius: 12,
+            borderRadius: 8,
           })}
         />
       </div>
@@ -206,7 +206,7 @@ function AmmModal(props: any) {
           style={{
             marginBottom: 12,
             padding: '8px 12px',
-            borderRadius: 12,
+            borderRadius: 8,
             background: 'var(--sb-danger-soft-bg)',
             border: '1px solid var(--sb-danger-soft-border)',
             color: 'var(--sb-danger-fg)',
@@ -227,7 +227,7 @@ function AmmModal(props: any) {
             background: 'var(--sb-btn-soft-bg)',
             color: 'var(--sb-text-2)',
             border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',
@@ -259,7 +259,7 @@ function AmmModal(props: any) {
             background: 'linear-gradient(135deg, #b45309, #92400e)',
             color: '#fff',
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 13,
             fontWeight: 800,
             cursor: 'pointer',

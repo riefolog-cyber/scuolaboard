@@ -298,6 +298,8 @@ test('Drag & drop nel VUOTO: l\'indicatore appare e la card resta nel punto del 
 
   const c1 = page.locator('#card-c1');
   const p1 = page.locator('#card-p1');
+  await p1.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 80));
   const c1b = await c1.boundingBox();
   const p1b = await p1.boundingBox();
 

@@ -62,7 +62,7 @@ function EditAmmModal(props: any) {
           }
         }}
         placeholder="Scrivi la motivazione… (Ctrl+Invio per salvare)"
-        style={Object.assign({}, S.input, { resize: 'none', fontSize: 12, marginBottom: errore ? 8 : 12, borderRadius: 12 })}
+        style={Object.assign({}, S.input, { resize: 'none', fontSize: 12, marginBottom: errore ? 8 : 12, borderRadius: 8 })}
       />
       {errore && (
         <div
@@ -70,7 +70,7 @@ function EditAmmModal(props: any) {
           style={{
             marginBottom: 12,
             padding: '8px 12px',
-            borderRadius: 12,
+            borderRadius: 8,
             background: 'var(--sb-danger-soft-bg)',
             border: '1px solid var(--sb-danger-soft-border)',
             color: 'var(--sb-danger-fg)',
@@ -93,7 +93,7 @@ function EditAmmModal(props: any) {
             background: 'var(--sb-btn-soft-bg)',
             color: 'var(--sb-text-2)',
             border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 12,
             fontWeight: 700,
             cursor: 'pointer',
@@ -110,7 +110,7 @@ function EditAmmModal(props: any) {
             background: 'linear-gradient(135deg, #b45309, #92400e)',
             color: '#fff',
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 12,
             fontWeight: 800,
             cursor: 'pointer',

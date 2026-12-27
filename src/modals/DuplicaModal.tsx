@@ -50,7 +50,7 @@ function DuplicaModal(props: any) {
             }}
             style={{
               padding: '3px 10px',
-              borderRadius: 999,
+              borderRadius: 6,
               border: '1px solid var(--sb-btn-soft-border)',
               background: 'var(--sb-btn-soft-bg)',
               color: 'var(--sb-text-2)',
@@ -69,7 +69,7 @@ function DuplicaModal(props: any) {
             }}
             style={{
               padding: '3px 10px',
-              borderRadius: 999,
+              borderRadius: 6,
               border: '1px solid var(--sb-btn-soft-border)',
               background: 'transparent',
               color: 'var(--sb-text-3)',
@@ -107,7 +107,7 @@ function DuplicaModal(props: any) {
               }}
               style={{
                 padding: '6px 12px',
-                borderRadius: 999,
+                borderRadius: 6,
                 border: '1px solid ' + (sel ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
                 background: sel ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
                 color: sel ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -133,7 +133,7 @@ function DuplicaModal(props: any) {
             background: 'var(--sb-btn-soft-bg)',
             color: 'var(--sb-text-2)',
             border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 14,
             fontWeight: 700,
             cursor: 'pointer',
@@ -151,7 +151,7 @@ function DuplicaModal(props: any) {
             flex: 1,
             padding: 11,
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 14,
             fontWeight: 800,
             cursor: duplicaClassi.length ? 'pointer' : 'not-allowed',

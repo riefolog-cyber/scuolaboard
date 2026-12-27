@@ -180,4 +180,75 @@ test.describe('Flussi nuovi (verifica Chrome reale)', () => {
 
     expectNoFatalErrors(consoleErrors);
   });
+
+  test('CardDetail navigazione ←/→ e ScorciatoieModal aggiornata', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Quiz sulle frazioni').first()).toBeVisible({ timeout: 5000 });
+
+    await page.getByText('Lezione su X').first().click();
+    const prevBtn = page.getByRole('button', { name: 'Card precedente' });
+    const nextBtn = page.getByRole('button', { name: 'Card successiva' });
+    await expect(prevBtn).toBeVisible({ timeout: 5000 });
+    await expect(nextBtn).toBeVisible();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible({ timeout: 5000 });
+    const titleBefore = await dialog.getAttribute('aria-label');
+    const counter = page.getByText(/^\d+\/\d+$/).first();
+    await expect(counter).toHaveText('1/3');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog).not.toHaveAttribute('aria-label', titleBefore || '');
+    await expect(counter).toHaveText('2/3');
+    await page.keyboard.press('ArrowLeft');
+    await expect(counter).toHaveText('1/3');
+
+    await page.keyboard.press('Escape');
+    await expect(prevBtn).toBeHidden({ timeout: 5000 });
+
+    await page.keyboard.press('?');
+    await expect(page.getByText('⌨️ Scorciatoie da tastiera')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText('←')).toBeVisible();
+    await expect(page.getByText('→')).toBeVisible();
+    await expect(page.getByText('Spazio')).toBeVisible();
+    await expect(page.getByText('#nota')).toBeVisible();
+    await expect(page.getByText('#quiz')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('⌨️ Scorciatoie da tastiera')).toBeHidden({ timeout: 5000 });
+
+    expectNoFatalErrors(consoleErrors);
+  });
+
+  test('WordCloudModal export .md e AiQuizGenModal tramite ModalShell', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+
+    await page.keyboard.press('Control+k');
+    const searchModal = page.locator('[style*="z-index: 520"]');
+    await expect(searchModal).toBeVisible({ timeout: 5000 });
+    await searchModal.getByRole('button', { name: /Word Cloud commenti/ }).click();
+
+    const wcModal = page.getByRole('dialog', { name: /Analisi parole per classe/ });
+    await expect(wcModal).toBeVisible({ timeout: 5000 });
+    await expect(wcModal.getByRole('button', { name: /Copia parole/ })).toBeVisible();
+    await expect(wcModal.getByRole('button', { name: 'Esporta analisi parole in Markdown' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(wcModal).toBeHidden({ timeout: 5000 });
+
+    await page.locator('.fab-btn').click();
+    await expect(page.getByRole('dialog')).toBeVisible({ timeout: 5000 });
+    await page.getByRole('button', { name: /Quiz/i }).first().click();
+    await page.getByRole('button', { name: /Genera con AI/ }).click();
+    const aiDialog = page.getByRole('dialog', { name: 'Genera quiz con AI' });
+    await expect(aiDialog).toBeVisible({ timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await expect(aiDialog).toBeHidden({ timeout: 5000 });
+    await page.keyboard.press('Escape');
+
+    expectNoFatalErrors(consoleErrors);
+  });
 });

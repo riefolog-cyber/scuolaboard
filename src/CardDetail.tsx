@@ -223,8 +223,38 @@ function CardDetail__({ $: props$ }: any) {
     [c]
   );
 
-  // Navigazione rapida ← / → tra le card nell'ordine corrente della bacheca.
-  var listaNav = Array.isArray($.visibleSorted) ? $.visibleSorted : [];
+  // Navigazione rapida ← / → tra le card: fotografa l'ordine all'apertura così
+  // markAperto() nella griglia non rimbalza il contatore sempre su 1/N mentre
+  // si scorrono le card dal dettaglio.
+  var navOrderRef = useRef<string[] | null>(null);
+  var rawNav = Array.isArray($.visibleSorted) ? $.visibleSorted : [];
+  if (!c) {
+    navOrderRef.current = null;
+  } else if (navOrderRef.current === null) {
+    navOrderRef.current = rawNav.map(function (x: any) {
+      return String(x.id);
+    });
+  }
+  var listaNav = rawNav;
+  if (c && navOrderRef.current && navOrderRef.current.length > 0) {
+    var byId = new Map<string, any>();
+    rawNav.forEach(function (x: any) {
+      if (x) byId.set(String(x.id), x);
+    });
+    var snap: any[] = [];
+    var visti = new Set<string>();
+    navOrderRef.current.forEach(function (id: string) {
+      var found = byId.get(id);
+      if (found) {
+        snap.push(found);
+        visti.add(id);
+      }
+    });
+    rawNav.forEach(function (x: any) {
+      if (x && !visti.has(String(x.id))) snap.push(x);
+    });
+    if (snap.length > 0) listaNav = snap;
+  }
   var idxCorrente = c
     ? listaNav.findIndex(function (x: any) {
         return x && String(x.id) === String(c.id);
