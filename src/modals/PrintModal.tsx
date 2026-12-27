@@ -2,9 +2,15 @@
 // Mostra un'anteprima "foglio" delle card VISIBILI (la griglia applica già i
 // filtri classe/anno) e stampa con window.print(). I pulsanti e il backdrop
 // sono nascosti alla stampa dalla regola @media print (classe .print-area).
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { etichettaClassi } from '../card-classi.ts';
-import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from '../utils/backup-anno.ts';
+import {
+  buildBackupMarkdown,
+  buildBackupJson,
+  parseBackupJson,
+  scaricaFileTesto,
+  type BackupImportCard,
+} from '../utils/backup-anno.ts';
 import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 
 function fmtData(d: any) {
@@ -19,12 +25,23 @@ function PrintModal(props: any) {
   // ATTENZIONE: nessun early-return prima degli hook (regola React: stesso
   // numero di hook a ogni render). Il return null arriva DOPO tutti gli hook.
   var { copiato, copia, resetCopiato } = useCopyFeedback(2000);
+  var [importPreview, setImportPreview] = useState<{
+    cards: BackupImportCard[];
+    annoOrigine: string;
+    nomeFile: string;
+  } | null>(null);
+  var [importErr, setImportErr] = useState<string | null>(null);
+  var [importing, setImporting] = useState(false);
+  var fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Blocca lo scroll di sfondo e consente la chiusura con Escape mentre l'anteprima è aperta.
   useEffect(
     function () {
       if (!props.showStampa) {
         resetCopiato();
+        setImportPreview(null);
+        setImportErr(null);
+        setImporting(false);
         return;
       }
       var prev = document.body.style.overflow;
@@ -93,6 +110,54 @@ function PrintModal(props: any) {
     if (!cards.length) return;
     var json = buildBackupJson(cards, { anno: props.annoScolastico, ambito: filtri.join(', ') });
     scaricaFileTesto(json, 'scuolaboard-backup-' + annoSlug() + '.json', 'application/json;charset=utf-8');
+  }
+
+  function gestisciFileBackup(e: any) {
+    var file = e && e.target && e.target.files ? e.target.files[0] : null;
+    if (e && e.target) e.target.value = '';
+    if (!file) return;
+    setImportErr(null);
+    setImportPreview(null);
+    var leggi: Promise<string> =
+      typeof file.text === 'function'
+        ? file.text()
+        : new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function () {
+              resolve(String(reader.result || ''));
+            };
+            reader.onerror = function () {
+              reject(new Error('Errore lettura file'));
+            };
+            reader.readAsText(file);
+          });
+    leggi
+      .then(function (txt) {
+        var res = parseBackupJson(txt);
+        if (!res.ok) {
+          setImportErr(res.errore);
+          return;
+        }
+        setImportPreview({ cards: res.cards, annoOrigine: res.annoOrigine, nomeFile: String(file.name || 'backup.json') });
+      })
+      .catch(function () {
+        setImportErr('Impossibile leggere il file selezionato.');
+      });
+  }
+
+  function confermaImportazione() {
+    if (!importPreview || typeof props.importaBackupCards !== 'function' || importing) return;
+    setImporting(true);
+    Promise.resolve(props.importaBackupCards(importPreview.cards))
+      .then(function () {
+        setImportPreview(null);
+      })
+      .catch(function () {
+        setImportErr('Importazione non riuscita.');
+      })
+      .finally(function () {
+        setImporting(false);
+      });
   }
 
   return (
@@ -343,6 +408,123 @@ function PrintModal(props: any) {
           >
             {'💾 Backup .json'}
           </button>
+        )}
+        {props.isProf && !props.simulaSt && typeof props.importaBackupCards === 'function' && (
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              aria-label="Seleziona file backup JSON"
+              style={{ display: 'none' }}
+              onChange={gestisciFileBackup}
+            />
+            <button
+              type="button"
+              aria-label="Importa backup bacheca da JSON"
+              onClick={function () {
+                if (fileInputRef.current) fileInputRef.current.click();
+              }}
+              className="print-hide"
+              style={{
+                padding: '10px 18px',
+                background: 'var(--sb-btn-soft-bg)',
+                border: '1px solid var(--sb-btn-soft-border)',
+                borderRadius: 11,
+                cursor: 'pointer',
+                fontSize: 13,
+                fontWeight: 700,
+                color: 'var(--sb-text-1)',
+              }}
+            >
+              {'📥 Importa .json'}
+            </button>
+          </>
+        )}
+        {importErr && (
+          <div
+            role="alert"
+            className="print-hide"
+            style={{
+              flexBasis: '100%',
+              background: 'var(--sb-danger-soft-bg)',
+              border: '1px solid var(--sb-danger-soft-border)',
+              color: 'var(--sb-danger-fg)',
+              borderRadius: 10,
+              padding: '8px 12px',
+              fontSize: 12,
+              fontWeight: 700,
+            }}
+          >
+            {importErr}
+          </div>
+        )}
+        {importPreview && (
+          <div
+            role="status"
+            className="print-hide"
+            style={{
+              flexBasis: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              flexWrap: 'wrap',
+              background: 'var(--sb-primary-soft-bg)',
+              border: '1px solid var(--sb-primary-soft-border)',
+              color: 'var(--sb-primary-fg)',
+              borderRadius: 10,
+              padding: '8px 12px',
+              fontSize: 12,
+              fontWeight: 700,
+            }}
+          >
+            <span>
+              {'Pronte ' +
+                importPreview.cards.length +
+                " card da importare nell'anno " +
+                (props.annoScolastico || '') +
+                ' come nascoste (nessun avviso inviato)'}
+            </span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button
+                type="button"
+                disabled={importing}
+                onClick={confermaImportazione}
+                style={{
+                  background: 'var(--sb-accent-grad)',
+                  border: 'none',
+                  color: '#fff',
+                  borderRadius: 999,
+                  padding: '5px 12px',
+                  fontSize: 11.5,
+                  fontWeight: 800,
+                  cursor: importing ? 'wait' : 'pointer',
+                }}
+              >
+                {importing ? 'Importazione…' : 'Conferma importazione'}
+              </button>
+              <button
+                type="button"
+                disabled={importing}
+                onClick={function () {
+                  setImportPreview(null);
+                }}
+                style={{
+                  background: 'var(--sb-btn-soft-bg)',
+                  border: '1px solid var(--sb-btn-soft-border)',
+                  color: 'var(--sb-text-2)',
+                  borderRadius: 999,
+                  padding: '5px 12px',
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Annulla
+              </button>
+            </div>
+          </div>
         )}
         <button
           type="button"

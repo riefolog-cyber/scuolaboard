@@ -2,6 +2,7 @@
 // Il ctx è tipizzato strutturalmente: i campi opzionali sono quelli forniti
 // da AppProvider al momento della creazione.
 import { classeCorrenteOf, ANNO_LEGACY } from './app-provider-helpers.ts';
+import type { AppHandlersContext } from './types.ts';
 import { annunciabileAllaClasse } from './avvisi-classe.ts';
 import { classiDi, escluseDi } from './card-classi.ts';
 import { votiDi } from './sondaggi.ts';
@@ -26,7 +27,7 @@ import {
 // whitespace unificato (un commento multilinea non deve rompere la riga
 // dell'elenco notifiche), taglio al confine di parola e puntini di sospensione.
 // Così chi riceve l'avviso capisce subito SE vale l'apertura, senza aprire la card.
-export function anteprimaTesto(testo: any, max = 60) {
+export function anteprimaTesto(testo: unknown, max = 60): string {
   var s = String(testo == null ? '' : testo)
     .replace(/\s+/g, ' ')
     .trim();
@@ -39,7 +40,7 @@ export function anteprimaTesto(testo: any, max = 60) {
 
 // Messaggio di notifica con anteprima. Se il testo è vuoto NON aggiunge ": ":
 // il messaggio resta pulito ("Luca ha commentato", non "Luca ha commentato: ").
-function msgConAnteprima(base: string, testo: any) {
+function msgConAnteprima(base: string, testo: unknown): string {
   var ant = anteprimaTesto(testo);
   return ant ? base + ': ' + ant : base;
 }
@@ -47,8 +48,7 @@ function msgConAnteprima(base: string, testo: any) {
 var SB: any = window.SB || {};
 window.SB = SB;
 
-export function createAppHandlers(ctx: any) {
-  ctx = ctx || {};
+export function createAppHandlers(ctx: AppHandlersContext = {}) {
   var fbClassiSave = ctx.fbClassiSave;
   var fbSave = ctx.fbSave;
   var fbFavSave = ctx.fbFavSave;
@@ -99,7 +99,7 @@ export function createAppHandlers(ctx: any) {
   // snapshot del server converge ai valori del patch, e un patch rifiutato non
   // converge mai — quindi senza questo la card continuerebbe a mostrare il
   // like/il voto/il fissaggio che il server non ha, fino al reload.
-  function esitoOttimistico(esegui: any, annulla?: any): Promise<boolean> {
+  function esitoOttimistico(esegui: () => any, annulla?: () => void): Promise<boolean> {
     function annullaSePossibile() {
       if (typeof annulla !== 'function') return;
       try {

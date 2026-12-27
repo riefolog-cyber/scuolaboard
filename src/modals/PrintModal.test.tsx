@@ -191,4 +191,27 @@ describe('PrintModal', () => {
     expect(screen.getByRole('button', { name: 'Esporta bacheca in Markdown' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Scarica backup bacheca in JSON' })).toBeNull();
   });
+
+  it('consente al docente di importare un backup JSON con anteprima e conferma', async () => {
+    const importaBackupCards = vi.fn((_items: any[]) => Promise.resolve({ importate: 1, errori: 0 }));
+    renderModal({ isProf: true, simulaSt: false, visibleSorted: [], importaBackupCards });
+
+    expect(screen.getByRole('button', { name: 'Importa backup bacheca da JSON' })).toBeEnabled();
+    const input = screen.getByLabelText('Seleziona file backup JSON');
+    const file = new File(
+      [JSON.stringify({ schemaVersion: 1, anno: '2025/2026', cards: [{ titolo: 'Importata', tipo: 'domanda', testo: 'T' }] })],
+      'backup.json',
+      { type: 'application/json' }
+    );
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(/Pronte 1 card da importare/);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma importazione' }));
+    await waitFor(() => {
+      expect(importaBackupCards).toHaveBeenCalledTimes(1);
+    });
+    expect(importaBackupCards.mock.calls[0][0][0].titolo).toBe('Importata');
+  });
 });

@@ -16,6 +16,8 @@ import useCardDraft from '../hooks/useCardDraft.ts';
 import useCardMedia from '../hooks/useCardMedia.ts';
 import useCardAIActions from '../hooks/useCardAIActions.ts';
 import useUndoDelete from '../hooks/useUndoDelete.ts';
+import useAvvisiClasse from '../hooks/useAvvisiClasse.ts';
+import useCardLifecycle from '../hooks/useCardLifecycle.ts';
 import { segnaApertura } from '../utils/apertura-card.ts';
 import useDragDrop from '../hooks/useDragDrop.ts';
 import { useAuth } from '../auth.ts';
@@ -25,7 +27,7 @@ import { useCards } from '../cards.ts';
 import { useAI } from '../ai-services.ts';
 import { useModals } from '../modals.ts';
 import { createAppHandlers } from '../app-handlers.ts';
-import { senzaClasse, visibileAClasse } from '../card-classi.ts';
+import { visibileAClasse } from '../card-classi.ts';
 import { listaCommenti } from '../commenti-classe.ts';
 import {
   fbSave,
@@ -47,17 +49,8 @@ import {
   FORM0,
 } from '../app-utils.tsx';
 import '../notifiche-service.ts';
-import { salvaAllegati, eliminaAllegati, copiaAllegati, metadati } from '../allegati-card-servizio.ts';
-import {
-  annunciInSospeso,
-  annunciaClasse,
-  avvisiDaRecuperare,
-  confermaAnnunci,
-  confermaAnnuncio,
-  confermaRecupero,
-  conAnnuncioInCoda,
-  creaRitentativiAvvisi,
-} from '../avvisi-classe.ts';
+import { salvaAllegati, eliminaAllegati, metadati } from '../allegati-card-servizio.ts';
+import { conAnnuncioInCoda } from '../avvisi-classe.ts';
 import {
   playAlarm,
   classeCorrenteOf,
@@ -68,12 +61,8 @@ import {
   cleanImmagini,
   buildEditCard,
   buildNewCard,
-  buildEditForm,
-  buildDuplicaCopia,
-  buildCopiaAnno,
   countCommenti,
   getProposte,
-  notifyProposalAuthor,
   cardJsonSize,
   CARD_SIZE_LIMIT,
 } from '../app-provider-helpers.ts';
@@ -164,7 +153,7 @@ function AppProvider({ children }: any) {
   var [likeHoverCard, setLikeHoverCard] = useState(null);
   var [likeAnimCard, setLikeAnimCard] = useState(null);
 
-  var [duplicaClassi, setDuplicaClassi] = useState([]);
+  var [duplicaClassi, setDuplicaClassi] = useState<string[]>([]);
   var [copiaAnnoTarget, setCopiaAnnoTarget] = useState('');
   var [rifiutaInput, setRifiutaInput] = useState('');
   var [allegatiUploading, setAllegatiUploading] = useState(false);
@@ -553,186 +542,57 @@ function AppProvider({ children }: any) {
   var toggleVisibile = safeFn(__handlers.toggleVisibile);
   var togglePin = safeFn(__handlers.togglePin);
 
-  // ── OPERAZIONI LOCALI ──
-
-  function apriDuplica(card: any, e: any) {
-    e.stopPropagation();
-    modals.setShowDuplica(card);
-    setDuplicaClassi([]);
-  }
-
-  function confermaDuplica() {
-    if (!modals.showDuplica || !duplicaClassi.length) return;
-    var sorgente = modals.showDuplica;
-    duplicaClassi.forEach(function (cl) {
-      var newId = Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-      var copia = buildDuplicaCopia(sorgente, cl, newId, cardsHook.nextOrd.current++);
-      // I file si COPIANO (decisione presa): la copia è indipendente, cancellare una
-      // card non rompe l'altra. Se la copia fallisce si salva la card senza allegati
-      // e lo si dice, invece di lasciare righe che non si aprono.
-      copiaAllegati(sorgente.id, newId, sorgente.allegati)
-        .then(function (esito: any) {
-          var finale = Object.assign({}, copia, { allegati: esito.ok ? esito.allegati : [] });
-          if (!esito.ok && (sorgente.allegati || []).length) {
-            showToast(
-              'Copia salvata senza allegati: ' + (esito.motivo || 'non è stato possibile copiare i file'),
-              'warn'
-            );
-          }
-          return fbSave(finale);
-        })
-        // fbSave mostra già il toast d'errore: qui la catena va solo marcata come
-        // gestita (una promise rifiutata senza gestore fa uscire vitest con 1).
-        .catch(function () {});
-    });
-    modals.setShowDuplica(null);
-    setDuplicaClassi([]);
-  }
-
-  function confermaCopiaAnno() {
-    if (!modals.showCopiaAnno || !copiaAnnoTarget) return;
-    var sorgente = modals.showCopiaAnno;
-    var newId = Date.now() + '_ca_' + Math.random().toString(36).slice(2, 5);
-    var copia = buildCopiaAnno(sorgente, newId, cardsHook.nextOrd.current++, copiaAnnoTarget);
-    // Stessa scelta della duplica: i file si copiano, l'anno nuovo non dipende da
-    // quello vecchio (che può essere archiviato o cancellato).
-    copiaAllegati(sorgente.id, newId, sorgente.allegati)
-      .then(function (esito: any) {
-        var finale = Object.assign({}, copia, { allegati: esito.ok ? esito.allegati : [] });
-        if (!esito.ok && (sorgente.allegati || []).length) {
-          showToast(
-            'Card copiata senza allegati: ' + (esito.motivo || 'non è stato possibile copiare i file'),
-            'warn'
-          );
-        }
-        return fbSave(finale).then(function () {
-          showToast('Card copiata nell\'anno ' + copiaAnnoTarget, 'ok');
-        });
-      })
-      // Come sopra: fbSave mostra già il toast d'errore.
-      .catch(function () {});
-    modals.setShowCopiaAnno(null);
-    setCopiaAnnoTarget('');
-  }
-
-  // ── ANNUNCI: RITENTATIVI AUTOMATICI (attese crescenti) ───────────────────
-  // Un annuncio non partito non aspetta più la prossima apertura dell'app: il
-  // controllore (in avvisi-classe.ts, senza React) lo ritenta da solo con attese
-  // crescenti, finché non riesce o finché la sessione esaurisce la scaletta.
-  // Qui solo il collegamento ai valori LIVE (ref): un timer creato in una render
-  // vecchia deve comunque leggere le card e l'utente di adesso.
-  var ritentativiRef = useRef<any>(null);
-  if (!ritentativiRef.current) {
-    ritentativiRef.current = creaRitentativiAvvisi({
-      annuncia: function (card: any, forza: boolean) {
-        return annunciaClasse({
-          card: card,
-          anno: card.annoScolastico || liveRef.current.annoScolastico,
-          excludeUid: liveRef.current.user && liveRef.current.user.uid,
-          forza: forza,
-        });
-      },
-      cardCorrente: function (id: string) {
-        var lista: any[] = (cardsHookRef.current.cards as any[]) || [];
-        return lista.filter(function (c: any) {
-          return String(c.id) === id;
-        })[0];
-      },
-      // Riuscito dopo un ritentativo: il badge sparisce da solo, quindi lo diciamo.
-      onRecuperato: function (_card: any, esito: any) {
-        var fb = confermaRecupero(esito);
-        if (fb) showToast(fb.msg, fb.type);
-      },
-    });
-  }
-  var ritentativi = ritentativiRef.current;
-
-  // I timer dei ritentativi muoiono con il provider: nessun timer orfano.
-  useEffect(
-    function () {
-      return function () {
-        ritentativi.ferma();
-      };
-    },
-    [ritentativi]
-  );
-
-  // Conferma/monito dell'annuncio, uguale per OGNI percorso che pubblica una
-  // card (pubblicazione, approvazione di una proposta). Il testo vive in
-  // avvisi-classe.ts (testabile senza montare l'app): qui solo il toast.
-  //  - invio riuscito → "🔔 N studenti avvisati";
-  //  - nessuno da avvisare → silenzio;
-  //  - invio non partito → avviso: la coda resta aperta e il ritentativo riprova.
-  function mostraEsitoAnnuncio(esito: any) {
-    var fb = confermaAnnuncio(esito);
-    if (fb) showToast(fb.msg, fb.type);
-  }
-
-  // Il badge "avviso non inviato" sulla card è premibile: rilanciare SUBITO,
-  // azzerando la scaletta (chi interviene non aspetta l'attesa già cresciuta).
-  function riprovaAnnuncio(card: any) {
-    if (!isProf || !card) return;
-    ritentativi.esegui(card, { forza: true, riparti: true }).then(mostraEsitoAnnuncio);
-  }
-
-  // "Riprova tutti" (indicatore in alto): rilancia in una volta gli annunci
-  // rimasti in sospeso e riporta UN solo esito aggregato, non uno per card.
-  function riprovaTuttiAnnunci() {
-    if (!isProf) return;
-    var sospesi = annunciInSospeso(cardsHook.cards, Date.now());
-    if (!sospesi.length) return;
-    Promise.all(
-      sospesi.map(function (c: any) {
-        return ritentativi.esegui(c, { forza: true, riparti: true });
-      })
-    ).then(function (esiti: any) {
-      var fb = confermaAnnunci(esiti);
-      if (fb) showToast(fb.msg, fb.type);
-    });
-  }
-
-  // ── AVVISI ALLA CLASSE: recupero degli invii interrotti ──────────────────
-  // La regola (coda, fan-out, chiusura del flag) sta TUTTA in src/avvisi-classe.ts;
-  // qui si dice soltanto quando guardare. Una card con `avvisiPendenti` ancora
-  // true significa "annuncio non concluso" (pubblicazione o approvazione
-  // interrotta): alla riapertura dell'app da parte di un docente viene ripreso.
-  // `annunciaClasse` ha già il guard "un solo tentativo per card", quindi il
-  // listener delle card può ripassare senza duplicare gli invii.
-  useEffect(
-    function () {
-      if (!isProf || !user || !user.uid) return;
-      if (!cardsHook.cards || !cardsHook.cards.length) return;
-      avvisiDaRecuperare(cardsHook.cards, annoScolastico, Date.now()).forEach(function (c: any) {
-        // Silenzioso di proposito: è un recupero in background, non un'azione
-        // del docente. Se fallisce, il controllore programma i ritentativi.
-        ritentativi.esegui(c);
-      });
-    },
-    [isProf, user && user.uid, annoScolastico, cardsHook.cards]
-  );
-
-  // Il badge/indicatore "avviso non inviato" con conteggio IGNOTO compare dopo
-  // AVVISO_SOSPETTO_MS: senza un re-render non si vedrebbe finché non cambia
-  // qualcos'altro. Un battito ogni 30s, acceso SOLO se c'è almeno un annuncio
-  // pendente: nessun timer a vuoto sui client degli studenti.
-  var [tickSospesi, setTickSospesi] = useState(0);
-  var haAnnunciPendenti = (cardsHook.cards || []).some(function (c: any) {
-    return !!c && c.avvisiPendenti === true;
+  // ── AVVISI DI CLASSE (estratto in hooks/useAvvisiClasse.ts) ──────────────
+  var avvisiHook = useAvvisiClasse({
+    isProf: isProf,
+    user: user,
+    annoScolastico: annoScolastico,
+    cards: cardsHook.cards,
+    cardsHookRef: cardsHookRef,
+    liveRef: liveRef,
+    showToast: showToast,
   });
-  useEffect(
-    function () {
-      if (!haAnnunciPendenti) return undefined;
-      var t = setInterval(function () {
-        setTickSospesi(function (n) {
-          return n + 1;
-        });
-      }, 30000);
-      return function () {
-        clearInterval(t);
-      };
-    },
-    [haAnnunciPendenti]
-  );
+  var mostraEsitoAnnuncio = avvisiHook.mostraEsitoAnnuncio;
+  var riprovaAnnuncio = avvisiHook.riprovaAnnuncio;
+  var riprovaTuttiAnnunci = avvisiHook.riprovaTuttiAnnunci;
+  var ritentativi = { esegui: avvisiHook.eseguiAnnuncio };
+  var annunciSospesiDaRiprovare = avvisiHook.annunciSospesiDaRiprovare;
+  var segnaleAnnunci = avvisiHook.segnaleAnnunci;
+
+  // ── CICLO DI VITA CARD E IMPORT BACKUP (hooks/useCardLifecycle.ts) ───────
+  var lifecycleHook = useCardLifecycle({
+    db: db,
+    cards: cardsHook.cards,
+    nextOrd: cardsHook.nextOrd,
+    annoScolastico: annoScolastico,
+    user: user,
+    isProf: isProf,
+    myName: myName,
+    modals: modals,
+    duplicaClassi: duplicaClassi,
+    setDuplicaClassi: setDuplicaClassi,
+    copiaAnnoTarget: copiaAnnoTarget,
+    setCopiaAnnoTarget: setCopiaAnnoTarget,
+    showCard: showCard,
+    setShowCard: setShowCard,
+    setEditMode: setEditMode,
+    setForm: setForm,
+    setRifiutaInput: setRifiutaInput,
+    normalizeLinks: normalizeLinks,
+    fbSave: fbSave,
+    showToast: showToast,
+    eseguiAnnuncio: avvisiHook.eseguiAnnuncio,
+    mostraEsitoAnnuncio: mostraEsitoAnnuncio,
+  });
+  var apriDuplica = lifecycleHook.apriDuplica;
+  var confermaDuplica = lifecycleHook.confermaDuplica;
+  var confermaCopiaAnno = lifecycleHook.confermaCopiaAnno;
+  var editCard = lifecycleHook.editCard;
+  var delCard = lifecycleHook.delCard;
+  var togliDaClasse = lifecycleHook.togliDaClasse;
+  var appCard = lifecycleHook.appCard;
+  var rifiutaConMot = lifecycleHook.rifiutaConMot;
+  var importaBackupCards = lifecycleHook.importaBackupCards;
 
   function addCard() {
     if (!form.titolo.trim() || !user) return;
@@ -880,12 +740,7 @@ function AppProvider({ children }: any) {
     }
   }
 
-  function editCard(card: any) {
-    setShowCard(null);
-    setEditMode(card);
-    setForm(buildEditForm(card, normalizeLinks));
-    modals.setShowModal(true);
-  }
+  // editCard estratto in hooks/useCardLifecycle.ts
 
   // ── BOZZA NUOVA CARD (autosave in localStorage) ──────────────────────────
   var { bozzaAttiva, setBozzaAttiva, formToDraft, apriNuovaCard, scartaBozza } = useCardDraft({
@@ -919,49 +774,7 @@ function AppProvider({ children }: any) {
     showToast: showToast,
   });
 
-  function delCard(id: any) {
-    modals.setConfirmDel({ type: 'card', id: id });
-  }
-
-  // ── "Togli da questa classe" ────────────────────────────────────────────
-  // Il docente filtra la bacheca per 3A e preme Elimina su una card che vale
-  // per TUTTE: eliminare il DOCUMENTO la cancellerebbe per tutte le classi,
-  // mentre il suo gesto vale solo per la 3A che sta guardando. Qui la card
-  // viene esclusa da quella classe (`classiEscluse`) invece che cancellata.
-  //
-  // Perché non cancellare e basta: la cancellazione è irreversibile (l'undo
-  // copre 5 secondi e poi il documento è perso). Escludere è reversibile e
-  // lascia la card intatta per le altre classi.
-  function togliDaClasse(id: any, classe: string) {
-    var card = cardsHook.cards.find(function (c: any) {
-      return String(c.id) === String(id);
-    });
-    if (!card || !classe) return;
-    // Scrittura coerente (card-classi.ts): con una classe ESPLICITA la si toglie
-    // dall'elenco, altrimenti (TUTTE) si registra l'esclusione. Prima si
-    // aggiungeva sempre l'esclusione, quindi la card restava scritta «3A, 4B»
-    // e l'editor, risalvando, annullava il gesto in silenzio.
-    var patch: any = senzaClasse(card, classe);
-    fbSave(Object.assign({}, card, patch))
-      .then(function () {
-        // Il toast aspetta la PROMESSA, non il semplice avvio della scrittura:
-        // Firestore può negare (rules, rete) e un "fatto" prima dell'esito
-        // sarebbe lo stesso difetto di prima (vedi regola 13: il toast di successo
-        // aspetta la promessa).
-        showToast('Card tolta da ' + classe + ' ✓', 'ok');
-        // Se la card aperta è proprio questa, il dettaglio mostrava ancora le
-        // classi di prima: senza questo la modale mente fino al ricaricamento.
-        if (showCard && String(showCard.id) === String(id)) {
-          setShowCard(Object.assign({}, showCard, patch));
-        }
-      })
-      .catch(function (e: any) {
-        console.error('[ScuolaBoard] togliDaClasse:', e && e.code);
-        // fbSave mostra già il toast d'errore; questo catch serve a marcare la
-        // promise come gestita (il chiamante fa solo .then: senza, unhandled
-        // rejection → vitest esce 1 anche a test verdi).
-      });
-  }
+  // delCard e togliDaClasse estratti in hooks/useCardLifecycle.ts
 
   function confirmResetRisposte(cardId: any) {
     modals.setConfirmDel({ type: 'quiz_reset', cardId: cardId });
@@ -985,46 +798,7 @@ function AppProvider({ children }: any) {
   var undoDeleteCard = undoHook.undoDeleteCard;
   var chiediEliminazione = undoHook.chiediEliminazione;
 
-  function appCard(id: any) {
-    var c = cardsHook.cards.find(function (x: any) {
-      return x.id === id;
-    });
-    if (c) {
-// Approvare = pubblicare: la card diviene visibile alla classe, quindi entra
-      // in coda d'annuncio come card nuova. `conAnnuncioInCoda` è lo stesso
-      // punto usato dalla pubblicazione: per una proposta approvata l'istante di
-      // annuncio è ORA, non la data di creazione della proposta (altrimenti il
-      // recupero la considererebbe troppo vecchia e non la annuncerebbe mai).
-      //
-      // `visibile: true` va scritto QUI, non prima: la proposta dello studente viene
-      // creata senza quel campo (le regole lo vietano, vedi buildNewCard), quindi
-      // senza questa riga la card approvata resterebbe invisibile ai compagni — la
-      // loro query filtra `where('visibile','==',true)`.
-      var approvata = conAnnuncioInCoda(Object.assign({}, c, { proposta: false, visibile: true }));
-      fbSave(approvata)
-        .then(function () {
-          notifyProposalAuthor(db, c, 'Proposta approvata: ' + c.titolo);
-          ritentativi.esegui(approvata).then(mostraEsitoAnnuncio);
-        })
-        .catch(function () {});
-      showToast('Proposta approvata ✓', 'ok');
-    }
-  }
-
-  function rifiutaConMot(id: any, mot: any) {
-    var c = cardsHook.cards.find(function (x: any) {
-      return x.id === id;
-    });
-    if (c)
-      fbSave(Object.assign({}, c, { proposta: 'rifiutata', motivazioneRifiuto: mot || '' }))
-        .then(function () {
-          notifyProposalAuthor(db, c, 'Proposta rifiutata: ' + c.titolo + (mot ? ' (' + mot + ')' : ''));
-        })
-        .catch(function () {});
-    modals.setShowRifiutaModal(null);
-    setRifiutaInput('');
-    showToast('Proposta rifiutata', 'warn');
-  }
+  // appCard e rifiutaConMot estratti in hooks/useCardLifecycle.ts
 
   function saveEditCm(cid: any) {
     if (!editingCm || !editingCm.testo.trim()) return;
@@ -1413,22 +1187,7 @@ function AppProvider({ children }: any) {
     },
     [cardsHook.cards]
   );
-  // Card con un annuncio in sospeso → indicatore in alto con "Riprova tutti"
-  // (e, sulla singola card, il badge). `tickSospesi` entra tra le dipendenze
-  // perché il caso "conteggio ignoto" diventa visibile solo col passare del tempo.
-  var annunciSospesiDaRiprovare = useMemo(
-    function () {
-      return annunciInSospeso(cardsHook.cards, Date.now());
-    },
-    [cardsHook.cards, tickSospesi]
-  );
-  // Segnale PRIMITIVO per il memo di CardItem. `cardsHook.cards` cambia identità
-  // a OGNI snapshot Firestore (cardsDaMappa crea un array nuovo), quindi passare
-  // l'array annunciSospesi al confronto ri-renderizzerebbe tutta la griglia a
-  // ogni like. Con questo intero, il ri-render delle card avviene solo al battito
-  // 30s (quando serve per il badge "conteggio ignoto") o quando l'ultimo annuncio
-  // pendente si chiude. L'array resta all'indicatore in alto e a "Riprova tutti".
-  var segnaleAnnunci = haAnnunciPendenti ? tickSospesi : 0;
+  // annunciSospesiDaRiprovare e segnaleAnnunci calcolati in hooks/useAvvisiClasse.ts
 
   // ── BUILD CONTEXT VALUES ──
   var authValue = useMemo(
@@ -1965,6 +1724,7 @@ var cardsValue = useMemo(
         annunciSospesi: annunciSospesiDaRiprovare,
         segnaleAnnunci: segnaleAnnunci,
         apriDuplica: apriDuplica,
+        importaBackupCards: importaBackupCards,
         // Handlers
         toggleLike: toggleLike,
         toggleReazione: toggleReazione,

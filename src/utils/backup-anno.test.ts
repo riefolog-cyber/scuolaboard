@@ -1,6 +1,12 @@
 // backup-anno.test.ts — Test export Markdown e backup JSON GDPR-safe della bacheca
 import { describe, it, expect, vi } from 'vitest';
-import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from './backup-anno.ts';
+import {
+  buildBackupMarkdown,
+  buildBackupJson,
+  parseBackupJson,
+  buildCardDaBackup,
+  scaricaFileTesto,
+} from './backup-anno.ts';
 
 describe('buildBackupMarkdown', () => {
   it('gestisce array vuoto senza errori', () => {
@@ -177,5 +183,58 @@ describe('scaricaFileTesto', () => {
     } finally {
       (window as any).Blob = origBlob;
     }
+  });
+});
+
+describe('parseBackupJson e buildCardDaBackup', () => {
+  it('esegue round-trip pulito da buildBackupJson e scarta link non sicuri e dati personali', () => {
+    var raw = buildBackupJson(
+      [
+        {
+          id: 'c1',
+          titolo: 'Lezione Backup',
+          tipo: 'sondaggio',
+          testo: 'Scegli il giorno',
+          classi: ['3AO'],
+          classiEscluse: ['3AO'],
+          links: [
+            { label: 'Ok', url: 'https://example.edu.it' },
+            { label: 'Bad', url: 'javascript:alert(1)' },
+          ],
+          opzioni: [{ id: 'o1', testo: 'Lunedì', voti: ['Mario Rossi'] }],
+          commenti: [{ autore: 'Giulia', testo: 'Privato' }],
+          scadenza: '2026-12-31T10:00:00.000Z',
+          pinned: true,
+        },
+      ],
+      { anno: '2025/2026' }
+    );
+
+    var res = parseBackupJson(raw);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.annoOrigine).toBe('2025/2026');
+    expect(res.cards.length).toBe(1);
+    expect(res.cards[0].classiEscluse).toEqual([]);
+    expect(res.cards[0].links).toEqual([{ label: 'Ok', url: 'https://example.edu.it' }]);
+    expect(res.cards[0].opzioni).toEqual([{ id: 'o1', testo: 'Lunedì', voti: [] }]);
+
+    var card = buildCardDaBackup(res.cards[0], {
+      id: 'new1',
+      ordine: 5,
+      anno: '2026/2027',
+      autore: 'Prof',
+    });
+    expect(card.visibile).toBe(false);
+    expect(card.avvisiPendenti).toBe(false);
+    expect(card.commenti).toEqual([]);
+    expect(card.annoScolastico).toBe('2026/2027');
+  });
+
+  it('rifiuta JSON vuoto, malformato o senza cards valide', () => {
+    expect(parseBackupJson('').ok).toBe(false);
+    expect(parseBackupJson('{rotto').ok).toBe(false);
+    expect(parseBackupJson('{"cards": []}').ok).toBe(false);
+    expect(parseBackupJson('{"cards": [{"titolo": "   "}]}').ok).toBe(false);
   });
 });

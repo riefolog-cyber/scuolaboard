@@ -99,3 +99,21 @@ export interface AiCallOptions {
   model?: string;
   [key: string]: any;
 }
+
+export interface AppHandlersContext {
+  fbClassiSave?: (_classi: string[]) => Promise<any>;
+  fbSave?: (_card: any) => Promise<any>;
+  fbFavSave?: (_uid: string, _preferiti: any[]) => Promise<any>;
+  db?: any;
+  showToast?: ToastFn;
+  cards?: any[];
+  user?: any;
+  isProf?: boolean;
+  simulaSt?: boolean;
+  annoScolastico?: string;
+  classeCorrente?: string | null;
+  myName?: (_u: any) => string;
+  myLikes?: { current: Set<string> };
+  onOptimistic?: (_id: any, _patch: any, _fields: string[]) => void;
+  [_key: string]: any;
+}

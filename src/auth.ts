@@ -123,15 +123,16 @@ var isEmailAutorizzata = function (email: string | null | undefined): boolean {
 // Disconnessione immediata + messaggio chiaro per l'utente non autorizzato.
 // Chiamata PRIMA di qualsiasi scrittura su Firestore: nessun profilo "fantasma"
 // viene creato per account esterni al dominio.
-function negaAccesso(authInst: any): void {
+var MSG_NON_AUTORIZZATO =
+  'Accesso non autorizzato. Puoi accedere solo con un account ' +
+  DOMINIO_SCUOLA +
+  ' oppure con un account docente autorizzato.';
+
+function negaAccesso(authInst: any, onErr?: (_msg: string) => void): void {
   try {
     if (authInst) authInst.signOut();
   } catch (e) {}
-  window.alert(
-    'Accesso non autorizzato.\n\nPuoi accedere solo con un account ' +
-      DOMINIO_SCUOLA +
-      ' oppure con un account docente autorizzato.'
-  );
+  if (typeof onErr === 'function') onErr(MSG_NON_AUTORIZZATO);
 }
 
 // Guardia anti-doppio-click sul bottone Google: loginGoogle è async con popup
@@ -318,7 +319,7 @@ export function useAuth(_annoScolastico: string) {
         // primo tick: ricontrolla con reload prima di negare (vedi
         // emailAutorizzataConReload) per non buttare fuori utenti legittimi.
         if (!(await emailAutorizzataConReload(fu))) {
-          negaAccesso(auth);
+          negaAccesso(auth, setAuthErr);
           return;
         }
         try {
@@ -376,7 +377,7 @@ export function useAuth(_annoScolastico: string) {
         emailAutorizzataConReload(fu).then(function (ok: boolean) {
           if (cancelled || myChain !== chainId) return;
           if (!ok) {
-            negaAccesso(auth);
+            negaAccesso(auth, setAuthErr);
             setUser(null);
             setIsProf(false);
             setAuthLoad(false);
@@ -590,7 +591,7 @@ export function useAuth(_annoScolastico: string) {
         // autenticato).
         try {
           if (!(await emailAutorizzataConReload(fu))) {
-            negaAccesso(auth);
+            negaAccesso(auth, setAuthErr);
             fineLogin();
             return;
           }

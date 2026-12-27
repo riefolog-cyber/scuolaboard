@@ -130,12 +130,13 @@ function dbLog(db: any): DbLogEntry[] {
 
 // ── Probe component: espone stato + bottoni login/logout ────────────────────
 function AuthProbe() {
-  const { user, authLoad, loginGoogle, logout } = useAuth('2026/2027');
+  const { user, authLoad, authErr, loginGoogle, logout } = useAuth('2026/2027');
   return React.createElement(
     'div',
     null,
     React.createElement('span', { 'data-testid': 'load' }, String(authLoad)),
     React.createElement('span', { 'data-testid': 'role' }, user ? (user as any).role : 'none'),
+    authErr ? React.createElement('span', { 'data-testid': 'err' }, authErr) : null,
     React.createElement('button', { onClick: () => loginGoogle() }, 'login'),
     React.createElement('button', { onClick: () => logout() }, 'logout')
   );
@@ -162,7 +163,7 @@ describe('useAuth — filtro d\'accesso e ciclo di vita', () => {
     vi.restoreAllMocks();
   });
 
-  it('email fuori dominio → sign-out + alert, nessun utente (accesso negato)', async () => {
+  it('email fuori dominio → sign-out + errore inline (no alert), nessun utente (accesso negato)', async () => {
     const fake = makeFakeAuth({ user: { uid: 'u9', email: 'estraneo@gmail.com', displayName: 'Estraneo' } });
     const db = makeStatefulDb();
     mountWith(fake, db);
@@ -170,7 +171,8 @@ describe('useAuth — filtro d\'accesso e ciclo di vita', () => {
     await waitFor(() => expect(screen.getByTestId('load').textContent).toBe('false'));
     expect(screen.getByTestId('role').textContent).toBe('none');
     expect(fake.calls.signOut).toBe(1);
-    expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('Accesso non autorizzato'));
+    expect(screen.getByTestId('err').textContent).toContain('Accesso non autorizzato');
+    expect(window.alert).not.toHaveBeenCalled();
     // Nessun profilo fantasma: db mai toccato per l'utente non autorizzato
     expect(dbLog(db).filter((l) => l.op === 'get' || l.op === 'set')).toHaveLength(0);
   });
@@ -232,7 +234,7 @@ describe('useAuth — filtro d\'accesso e ciclo di vita', () => {
     expect(fake.calls.signOut).toBe(0);
   });
 
-  it('loginGoogle: rientro con utente NON autorizzato → signOut + alert, nessun profilo', async () => {
+  it('loginGoogle: rientro con utente NON autorizzato → signOut + errore inline (no alert), nessun profilo', async () => {
     const user = { uid: 'u6', email: 'hacker@gmail.com', displayName: 'Hacker' };
     const fake = makeFakeAuth({ loginUser: user });
     const db = makeStatefulDb();
@@ -240,7 +242,8 @@ describe('useAuth — filtro d\'accesso e ciclo di vita', () => {
 
     fireEvent.click(screen.getByText('login'));
     await waitFor(() => expect(fake.calls.signOut).toBe(1));
-    expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('Accesso non autorizzato'));
+    await waitFor(() => expect(screen.getByTestId('err').textContent).toContain('Accesso non autorizzato'));
+    expect(window.alert).not.toHaveBeenCalled();
     expect(dbLog(db)).toHaveLength(0); // db MAI toccato: nessun profilo "fantasma"
   });
 
