@@ -2022,6 +2022,7 @@ var cardsValue = useMemo(
         notifiche: notificheHook.notifiche,
         nonLette: notificheHook.nonLette,
         segnaLetta: notificheHook.segnaLetta,
+        segnaTutteLette: notificheHook.segnaTutteLette,
         showNotifiche: showNotifiche,
         setShowNotifiche: setShowNotifiche,
         // Refs

@@ -2,6 +2,7 @@
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { normalizeLinks } from './app-utils.tsx';
 import { scrollInVista, scrollInCima } from './utils/scroll.ts';
+import { scaricaScadenzeIcs } from './utils/ical.ts';
 import { testoSecondario } from './grafica-testi.ts';
 import { segnaCardPronta } from './utils/apertura-card.ts';
 import { urlImmagineSicura, cssUrlSicura } from './utils/format.ts';
@@ -714,6 +715,31 @@ function CardDetail__({ $: props$ }: any) {
             >
               👍 <span style={{ fontSize: 11, fontWeight: 700 }}>{c.likes || 0}</span>
             </button>
+            {c.scadenza && !isNaN(new Date(c.scadenza).getTime()) && (
+              <button
+                type="button"
+                aria-label="Esporta scadenza in calendario (.ics)"
+                title="Aggiungi scadenza al calendario (.ics)"
+                onClick={function (e: any) {
+                  e.stopPropagation();
+                  var baseUrl =
+                    typeof window !== 'undefined' && window.location
+                      ? window.location.origin + window.location.pathname
+                      : '';
+                  var slug = String(c.id || 'card').replace(/[^a-zA-Z0-9_-]/g, '');
+                  var ok = scaricaScadenzeIcs([c], 'scuolaboard-' + slug + '.ics', { baseUrl: baseUrl });
+                  if (ok && typeof $.showToast === 'function') $.showToast('📅 Scadenza esportata (.ics)');
+                }}
+                className="cd-pill"
+                style={{
+                  background: 'var(--sb-btn-soft-bg)',
+                  border: '1px solid var(--sb-btn-soft-border)',
+                  color: 'var(--sb-text-2)',
+                }}
+              >
+                📅 .ics
+              </button>
+            )}
             {$.isProf && !$.simulaSt && (
               <button
                 type="button"

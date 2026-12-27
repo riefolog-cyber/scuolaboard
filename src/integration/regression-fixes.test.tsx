@@ -1,6 +1,6 @@
 // @ts-nocheck — regression: bottone ✏️ (editCard) e notifiche (segna letto singolo)
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { renderApp } from './harness';
 import { PROF, PROF_DOC, mkCard, modalRoot, setupTestEnv, teardownTestEnv } from './fixtures';
 
@@ -240,7 +240,9 @@ describe('regression: errore di rete non svuota la bacheca', () => {
     await screen.findByText('Card A', {});
     expect(screen.getByText('Card B')).toBeTruthy();
 
-    db._failReads('cards', 'unavailable');
+    act(() => {
+      db._failReads('cards', 'unavailable');
+    });
 
     // Le card NON spariscono: meglio dati un po' datati che bacheca vuota.
     await waitFor(() => expect(screen.queryByText('Card A')).toBeTruthy());
@@ -249,7 +251,9 @@ describe('regression: errore di rete non svuota la bacheca', () => {
     // E l'utente sa cosa sta succedendo.
     await waitFor(() => expect(screen.getAllByText(AVVISO).length).toBeGreaterThan(0));
 
-    db._allowReads('cards');
+    act(() => {
+      db._allowReads('cards');
+    });
   });
 
   it('un secondo errore dello stesso episodio non ripete l avviso', async () => {
@@ -257,16 +261,22 @@ describe('regression: errore di rete non svuota la bacheca', () => {
     const { db } = await renderApp({ seed, user: PROF });
     await screen.findByText('Card A', {});
 
-    db._failReads('cards', 'unavailable');
+    act(() => {
+      db._failReads('cards', 'unavailable');
+    });
     await waitFor(() => expect(screen.getAllByText(AVVISO).length).toBe(1));
 
     // Stesso codice di errore: l'episodio non si riapre. `_failReads` notifica i
     // listener in modo sincrono, quindi l'eventuale secondo toast ci sarebbe
     // già: qui non serve aspettare.
-    db._failReads('cards', 'unavailable');
+    act(() => {
+      db._failReads('cards', 'unavailable');
+    });
     expect(screen.getAllByText(AVVISO).length).toBe(1);
 
-    db._allowReads('cards');
+    act(() => {
+      db._allowReads('cards');
+    });
   });
 });
 

@@ -219,4 +219,61 @@ describe('CardGrid', () => {
     expect(screen.getByText('Card Pagina 69')).toBeTruthy();
     expect(screen.queryByText(/Mostrate .* di 70 card/)).toBeNull();
   });
+
+  it('vista timeline ordina cronologicamente e separa card senza scadenza o con data invalida', () => {
+    var later = new Date(2026, 11, 22, 10, 0, 0);
+    var earlier = new Date(2026, 11, 18, 9, 0, 0);
+    var cards = [
+      { id: 't-late', titolo: 'Seconda scadenza', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, scadenza: later.toISOString(), autore: 'Prof' },
+      { id: 't-inv', titolo: 'Data invalida', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, scadenza: 'non-una-data', autore: 'Prof' },
+      { id: 't-none', titolo: 'Senza data', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, autore: 'Prof' },
+      { id: 't-early', titolo: 'Prima scadenza', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, scadenza: earlier.toISOString(), autore: 'Prof' },
+    ];
+    var $ = make$({ cards, visible: cards, visibleSorted: cards, bachecaVista: 'timeline' });
+    var { container } = render(React.createElement(CardGrid, { $ }));
+    var dayTitles = Array.from(container.querySelectorAll('.timeline-group[id^="timeline-day-"]')).map((el) => el.id);
+    expect(dayTitles).toEqual(['timeline-day-2026-12-18', 'timeline-day-2026-12-22']);
+    expect(screen.getByText('Senza scadenza (2)')).toBeTruthy();
+    expect(screen.getByText('Data invalida')).toBeTruthy();
+    expect(screen.getByText('Senza data')).toBeTruthy();
+  });
+
+  it('raggruppa per sezione e permette di comprimere/espandere un gruppo', () => {
+    var cards = [
+      { id: 'g1', titolo: 'Card Fissata', tipo: 'nota', pinned: true, classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, autore: 'Prof' },
+      { id: 'g2', titolo: 'Card Normale', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, autore: 'Prof' },
+    ];
+    var $ = make$({
+      cards,
+      visible: cards,
+      visibleSorted: cards,
+      bachecaRaggruppa: true,
+      seenRef: { current: new Set(['g1', 'g2']) },
+    });
+    render(React.createElement(CardGrid, { $ }));
+    expect(screen.getByText('Card Fissata')).toBeTruthy();
+    var toggleBtn = screen.getByRole('button', { name: /Fissate/ });
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Card Fissata')).toBeNull();
+    fireEvent.click(toggleBtn);
+    expect(screen.getByText('Card Fissata')).toBeTruthy();
+  });
+
+  it('mostra il pulsante Esporta .ics in Timeline solo se ci sono card con scadenza', () => {
+    var noDate = [{ id: 'nd1', titolo: 'Senza scadenza', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, autore: 'Prof' }];
+    var { rerender } = render(
+      React.createElement(CardGrid, { $: make$({ cards: noDate, visible: noDate, visibleSorted: noDate, bachecaVista: 'timeline' }) })
+    );
+    expect(screen.queryByRole('button', { name: /Esporta scadenze/i })).toBeNull();
+
+    var withDate = [
+      { id: 'wd1', titolo: 'Con scadenza', tipo: 'nota', classi: ['TUTTE'], commenti: [], likes: 0, visibile: true, scadenza: new Date(2026, 11, 20, 12, 0, 0).toISOString(), autore: 'Prof' },
+    ];
+    rerender(
+      React.createElement(CardGrid, { $: make$({ cards: withDate, visible: withDate, visibleSorted: withDate, bachecaVista: 'timeline' }) })
+    );
+    expect(screen.getByRole('button', { name: /Esporta scadenze/i })).toBeInTheDocument();
+  });
 });

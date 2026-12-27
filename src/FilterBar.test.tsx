@@ -165,7 +165,8 @@ describe('FilterBar', () => {
     expect(screen.getByRole('button', { name: 'Conferma rinomina' }).textContent).toContain('Confermi?');
   });
 
-  it('rimozione classe: confirm confermato → removeClasseCustom + reset filtro se era attivo', () => {
+  it('rimozione classe: conferma inline → removeClasseCustom + reset filtro senza window.confirm', () => {
+    var confirmSpy = vi.spyOn(window, 'confirm');
     var remove = vi.fn();
     var setFilter = vi.fn();
     var $ = make$({
@@ -180,14 +181,17 @@ describe('FilterBar', () => {
 
     // Il bottone '×' DENTRO la chip (l'header ne ha un altro per il reset filtro)
     var chip = screen.getByRole('button', { name: 'Rinomina classe 1A' }).parentElement!;
-    fireEvent.click(within(chip).getByRole('button', { name: '×' }));
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining("Eliminare la classe '1A'"));
+    fireEvent.click(within(chip).getByRole('button', { name: 'Rimuovi classe 1A' }));
+    expect(remove).not.toHaveBeenCalled();
+    fireEvent.click(within(chip).getByRole('button', { name: 'Conferma rimozione classe 1A' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(remove).toHaveBeenCalledWith('1A');
     expect(setFilter).toHaveBeenCalledWith('tutte');
+    confirmSpy.mockRestore();
   });
 
-  it('rimozione classe: confirm negato → nessuna rimozione', () => {
-    window.confirm = vi.fn(() => false);
+  it('rimozione classe: annulla conferma inline → nessuna rimozione', () => {
+    var confirmSpy = vi.spyOn(window, 'confirm');
     var remove = vi.fn();
     var setFilter = vi.fn();
     var $ = make$({
@@ -201,9 +205,12 @@ describe('FilterBar', () => {
     render(React.createElement(FilterBar, { $ }));
 
     var chip = screen.getByRole('button', { name: 'Rinomina classe 1A' }).parentElement!;
-    fireEvent.click(within(chip).getByRole('button', { name: '×' }));
+    fireEvent.click(within(chip).getByRole('button', { name: 'Rimuovi classe 1A' }));
+    fireEvent.click(within(chip).getByRole('button', { name: 'Annulla rimozione classe' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
     expect(setFilter).not.toHaveBeenCalled();
+    confirmSpy.mockRestore();
   });
 
   it('bottone "Solo prof" → setFilterClasse("_solo")', () => {
@@ -294,5 +301,19 @@ describe('FilterBar', () => {
     );
     expect(screen.getByRole('button', { name: '2A' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: '1A' }).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('espone aria-label sui pulsanti rimuovi/input e aria-pressed su Solo prof', () => {
+    var $ = make$({
+      filtroBarOpen: true,
+      filterClasse: '_solo',
+      addingClasse: true,
+      rinominaClasse: '1A',
+    });
+    render(React.createElement(FilterBar, { $ }));
+    expect(screen.getByRole('button', { name: 'Rimuovi classe 1A' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Solo prof' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('textbox', { name: 'Nuovo nome classe' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Nome nuova classe' })).toBeTruthy();
   });
 });

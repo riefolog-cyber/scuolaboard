@@ -1,27 +1,22 @@
 // SommarioModal.tsx · ScuolaBoard
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import BadgeAi from './BadgeAi.tsx';
 import ModalShell from './modals/ModalShell.tsx';
 import { plurale } from './utils/format.ts';
+import { useCopyFeedback } from './hooks/useCopyFeedback.ts';
 
 function SommarioModal__({ $ }: any) {
   var [expanded, setExpanded] = useState(false);
-  var [copiato, setCopiato] = useState(false);
-  var copiaTimerRef = useRef<any>(null);
+  var { copiato, copia, resetCopiato } = useCopyFeedback(2000);
   // reset espansione e stato copia quando cambia card
   var _showId = $.showSommario;
   useEffect(
     function () {
       setExpanded(false);
-      setCopiato(false);
+      resetCopiato();
     },
-    [_showId]
+    [_showId, resetCopiato]
   );
-  useEffect(function () {
-    return function () {
-      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-    };
-  }, []);
   if (!$.showSommario) return null;
   var card = $.cards.find(function (c: any) {
     return String(c.id) === String($.showSommario);
@@ -62,16 +57,7 @@ function SommarioModal__({ $ }: any) {
               type="button"
               aria-label="Copia riassunto"
               onClick={function () {
-                var nav: any = typeof navigator !== 'undefined' ? navigator : null;
-                if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
-                  // cattura eventuale rifiuto clipboard in browser senza permesso
-                  Promise.resolve(nav.clipboard.writeText(String(res))).catch(function () {});
-                }
-                setCopiato(true);
-                if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-                copiaTimerRef.current = setTimeout(function () {
-                  setCopiato(false);
-                }, 2000);
+                copia(String(res));
               }}
               style={{
                 background: 'var(--sb-btn-soft-bg)',

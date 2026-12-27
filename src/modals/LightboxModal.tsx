@@ -9,6 +9,8 @@ function LightboxModal(props: any) {
   useEffect(
     function () {
       if (!lb || typeof setLb !== 'function') return;
+      var prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
       function onKeyDown(e: KeyboardEvent) {
         if (e.key === 'Escape') {
           e.stopPropagation();
@@ -31,6 +33,7 @@ function LightboxModal(props: any) {
       }
       document.addEventListener('keydown', onKeyDown);
       return function () {
+        document.body.style.overflow = prevOverflow;
         document.removeEventListener('keydown', onKeyDown);
       };
     },

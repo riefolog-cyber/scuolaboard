@@ -2,9 +2,10 @@
 // Mostra un'anteprima "foglio" delle card VISIBILI (la griglia applica già i
 // filtri classe/anno) e stampa con window.print(). I pulsanti e il backdrop
 // sono nascosti alla stampa dalla regola @media print (classe .print-area).
-import { useEffect, useState, useRef } from 'react';
+import { useEffect } from 'react';
 import { etichettaClassi } from '../card-classi.ts';
 import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from '../utils/backup-anno.ts';
+import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 
 function fmtData(d: any) {
   try {
@@ -17,20 +18,13 @@ function fmtData(d: any) {
 function PrintModal(props: any) {
   // ATTENZIONE: nessun early-return prima degli hook (regola React: stesso
   // numero di hook a ogni render). Il return null arriva DOPO tutti gli hook.
-  var [copiato, setCopiato] = useState(false);
-  var copiaTimerRef = useRef<any>(null);
-
-  useEffect(function () {
-    return function () {
-      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-    };
-  }, []);
+  var { copiato, copia, resetCopiato } = useCopyFeedback(2000);
 
   // Blocca lo scroll di sfondo e consente la chiusura con Escape mentre l'anteprima è aperta.
   useEffect(
     function () {
       if (!props.showStampa) {
-        setCopiato(false);
+        resetCopiato();
         return;
       }
       var prev = document.body.style.overflow;
@@ -77,18 +71,7 @@ function PrintModal(props: any) {
       righe.push(i + 1 + '. ' + (c.titolo || '') + ' [' + (c.tipo || '').toUpperCase() + ' · ' + cc + ']');
       if (c.testo) righe.push('   ' + String(c.testo).replace(/\s+/g, ' ').trim());
     });
-    var nav: any = typeof navigator !== 'undefined' ? navigator : null;
-    if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== 'function') return;
-    // Imposta subito il feedback ottimistico e lo annulla se la scrittura negli appunti rifiuta.
-    setCopiato(true);
-    if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-    copiaTimerRef.current = setTimeout(function () {
-      setCopiato(false);
-    }, 2000);
-    Promise.resolve(nav.clipboard.writeText(righe.join('\n'))).catch(function () {
-      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-      setCopiato(false);
-    });
+    copia(righe.join('\n'));
   }
 
   function annoSlug(): string {

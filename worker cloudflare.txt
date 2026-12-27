@@ -9,30 +9,43 @@ export default {
       .filter(Boolean);
 
     const origin = request.headers.get('Origin');
+    const isAllowedOrigin = Boolean(origin && allowedOrigins.includes(origin));
 
-    const makeCorsHeaders = (origin) => ({
-      'Access-Control-Allow-Origin': origin && allowedOrigins.includes(origin) ? origin : allowedOrigin,
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      'Vary': 'Origin'
-    });
+    const makeCorsHeaders = (orig) => {
+      const headers = {
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Vary': 'Origin'
+      };
+      // Espone Access-Control-Allow-Origin SOLO per origini esplicitamente in allowlist.
+      if (orig && allowedOrigins.includes(orig)) {
+        headers['Access-Control-Allow-Origin'] = orig;
+      }
+      return headers;
+    };
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: makeCorsHeaders(origin) });
+      if (!isAllowedOrigin) {
+        return new Response(null, { status: 403, headers: makeCorsHeaders(origin) });
+      }
+      return new Response(null, { status: 204, headers: makeCorsHeaders(origin) });
     }
 
     if (request.method !== 'POST') {
       return new Response('Solo POST consentito', { status: 405, headers: makeCorsHeaders(origin) });
     }
 
-    if (!origin || !allowedOrigins.includes(origin)) {
-      return new Response(JSON.stringify({
+    if (!isAllowedOrigin) {
+      const debugOrigin = new URL(request.url).searchParams.get('debug') === '1';
+      const body403 = {
         error: 'Origine non autorizzata',
-        // Lista degli origin attualmente consentiti: utile per diagnosticare
-        // subito i 403 senza dover aprire la console Cloudflare.
-        allowedOrigins: allowedOrigins,
         hint: 'Aggiungi questa origine alla variabile ALLOWED_ORIGINS del Worker.'
-      }), {
+      };
+      // Evita di esporre la allowlist completa in produzione salvo debug esplicito (?debug=1).
+      if (debugOrigin) {
+        body403.allowedOrigins = allowedOrigins;
+      }
+      return new Response(JSON.stringify(body403), {
         status: 403, headers: { ...makeCorsHeaders(origin), 'Content-Type': 'application/json' }
       });
     }
@@ -97,8 +110,17 @@ export default {
         }
       }
 
+      // Sanificazione difensiva dei parametri opzionali interpolati nel prompt quiz.
+      const LEVEL_ALLOWLIST = ['facile', 'medio', 'difficile', 'base', 'intermedio', 'avanzato'];
+      const rawLevel = typeof options.level === 'string' ? options.level.trim().toLowerCase() : '';
+      const safeLevel = LEVEL_ALLOWLIST.includes(rawLevel) ? rawLevel : 'medio';
+      const safeSubject =
+        typeof options.subject === 'string'
+          ? options.subject.replace(/[\r\n\t<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Generale'
+          : 'Generale';
+
       const prompts = {
-        quiz: `Sei un assistente didattico. Genera esattamente 3 domande a risposta multipla basandoti sul testo fornito. Restituisci RIGIDAMENTE un oggetto JSON con questa identica struttura: { "questions": [ { "question": "Testo della domanda...", "options": ["Opzione A","Opzione B","Opzione C","Opzione D"], "correctIndex": 0, "explanation": "Spiegazione della risposta..." } ] }. Livello: ${options.level || 'medio'}. Materia: ${options.subject || 'Generale'}.`,
+        quiz: `Sei un assistente didattico. Genera esattamente 3 domande a risposta multipla basandoti sul testo fornito. Restituisci RIGIDAMENTE un oggetto JSON con questa identica struttura: { "questions": [ { "question": "Testo della domanda...", "options": ["Opzione A","Opzione B","Opzione C","Opzione D"], "correctIndex": 0, "explanation": "Spiegazione della risposta..." } ] }. Livello: ${safeLevel}. Materia: ${safeSubject}.`,
 
         summary: `Sei un assistente didattico esperto. Riassumi il testo fornito dall'utente in esattamente 3 punti chiave essenziali, chiari e ben distanziati, ideali per studenti delle scuole superiori.
 Regole di formattazione tassative (NON USARE ASSOLUTAMENTE TAG HTML O TABELLE):

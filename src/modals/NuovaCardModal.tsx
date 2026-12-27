@@ -2,7 +2,8 @@
 // filterBtn ora vive in src/modals/filterBtn.ts (estratto con lo split):
 // il vecchio monolite lo esponeva come globale di script; in un ES module
 // va importato esplicitamente.
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { CARD_TEMPLATES, applicaTemplateCard } from '../utils/card-templates.ts';
 import filterBtn from './filterBtn.ts';
 import { S as SGlobal } from '../app-utils.tsx';
 import { imgUsageKB, CARD_SIZE_LIMIT, cardJsonSize } from '../app-provider-helpers.ts';
@@ -21,6 +22,14 @@ function NuovaCardModal(props: any) {
   var setShowModal = props.setShowModal,
     editMode = props.editMode,
     setEditMode = props.setEditMode;
+  var [pendingTpl, setPendingTpl] = useState<string | null>(null);
+
+  useEffect(
+    function () {
+      if (!showModal) setPendingTpl(null);
+    },
+    [showModal]
+  );
 
   useEffect(
     function () {
@@ -40,9 +49,65 @@ function NuovaCardModal(props: any) {
     [showModal, showAiQuizGen, setShowModal, editMode, setEditMode]
   );
 
+  var form = props.form;
+  var copertina = form ? form.copertina || null : null;
+  var copertinaThumb = form ? form.copertinaThumb || null : null;
+  var immagini = form ? form.immagini || [] : [];
+  var allegatiRaw = form ? form.allegati : null;
+  var tipo = form ? form.tipo : undefined;
+  var titolo = form ? form.titolo || '' : '';
+  var testo = form ? form.testo || '' : '';
+  var links = form ? form.links || [] : [];
+  var classi = form ? form.classi || [] : [];
+  var opzioni = form ? form.opzioni || [] : [];
+  var quizDomande = form ? form.quizDomande || [] : [];
+
+  // Memoizza i calcoli pesanti su base64/JSON prima dell'early return (Rules of Hooks):
+  // digitare nel titolo o nel testo non ri-serializza più ~900 KB di immagini a ogni tasto.
+  var imgKb = useMemo(
+    function () {
+      if (!showModal || !form) return 0;
+      return Math.round(imgUsageKB(copertina, immagini, copertinaThumb));
+    },
+    [showModal, form, copertina, immagini, copertinaThumb]
+  );
+  var mediaBytes = useMemo(
+    function () {
+      if (!showModal || !form) return 0;
+      return cardJsonSize({
+        copertina: copertina,
+        copertinaThumb: copertinaThumb,
+        immagini: immagini,
+      });
+    },
+    [showModal, form, copertina, copertinaThumb, immagini]
+  );
+  var allegatiMeta = useMemo(
+    function () {
+      if (!showModal || !Array.isArray(allegatiRaw)) return [];
+      return allegatiRaw.map(metadati);
+    },
+    [showModal, allegatiRaw]
+  );
+  var textBytes = useMemo(
+    function () {
+      if (!showModal || !form) return 0;
+      return cardJsonSize({
+        tipo: tipo,
+        titolo: titolo,
+        testo: testo,
+        links: links,
+        classi: classi,
+        opzioni: opzioni,
+        quizDomande: quizDomande,
+        allegati: allegatiMeta,
+      });
+    },
+    [showModal, form, tipo, titolo, testo, links, classi, opzioni, quizDomande, allegatiMeta]
+  );
+
   if (!showModal) return null;
   var isProf = props.isProf,
-    form = props.form,
     setForm = props.setForm;
   var S = props.S || SGlobal,
     CLASSI_LIST = props.CLASSI_LIST || [];
@@ -55,25 +120,12 @@ function NuovaCardModal(props: any) {
     handleRimuoviAllegato = props.handleRimuoviAllegato;
   var allegatiUploading = props.allegatiUploading;
   // KB del DOCUMENTO (base64), non del file: stessa unità del guard ~900KB.
-  var imgKb = Math.round(imgUsageKB(form.copertina, form.immagini, form.copertinaThumb));
   var imgKbColor = imgKb > 750 ? 'var(--sb-danger-fg)' : imgKb > 500 ? 'var(--sb-warn-fg)' : 'var(--sb-text-3)';
   var imgKbWarn = imgKb > 750 ? ' ⚠️ vicino al limite card' : imgKb > 500 ? ' — qualità ridotta' : '';
-  var allegatiLista = Array.isArray(form.allegati) ? form.allegati : [];
-  var docStimato = {
-    tipo: form.tipo,
-    titolo: form.titolo || '',
-    testo: form.testo || '',
-    links: form.links || [],
-    classi: form.classi || [],
-    opzioni: form.opzioni || [],
-    quizDomande: form.quizDomande || [],
-    copertina: form.copertina || null,
-    copertinaThumb: form.copertinaThumb || null,
-    immagini: form.immagini || [],
-    allegati: allegatiLista.map(metadati),
-  };
+  var allegatiLista = Array.isArray(allegatiRaw) ? allegatiRaw : [];
   var limiteKB = Math.round(CARD_SIZE_LIMIT / 1024);
-  var pesoBytes = cardJsonSize(docStimato);
+  // len("{A,B}") === len("{A}") + len("{B}") - 1: identico al byte a cardJsonSize(docStimato).
+  var pesoBytes = textBytes > 0 && mediaBytes > 0 ? textBytes + mediaBytes - 1 : textBytes + mediaBytes;
   var pesoKB = Math.round(pesoBytes / 1024);
   var pesoPct = Math.min(100, Math.round((pesoBytes / CARD_SIZE_LIMIT) * 100));
   var oltreLimite = pesoBytes > CARD_SIZE_LIMIT;
@@ -201,6 +253,123 @@ function NuovaCardModal(props: any) {
             <p style={{ margin: '0 0 14px', color: 'var(--sb-text-3)', fontSize: 11 }}>
               La tua proposta sarà visibile dopo l'approvazione del prof
             </p>
+          )}
+          {isProf && !editMode && (
+            <div style={{ marginBottom: 12 }} aria-label="Modelli rapidi">
+              <div
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  color: 'var(--sb-text-3)',
+                  marginBottom: 5,
+                  letterSpacing: 0.4,
+                }}
+              >
+                ⚡ MODELLI RAPIDI
+              </div>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                {CARD_TEMPLATES.map(function (tpl) {
+                  var attivo = pendingTpl === tpl.id;
+                  return (
+                    <button
+                      type="button"
+                      key={tpl.id}
+                      onClick={function () {
+                        var hasContent = !!(String(form.titolo || '').trim() || String(form.testo || '').trim());
+                        if (hasContent) {
+                          setPendingTpl(tpl.id);
+                          return;
+                        }
+                        setPendingTpl(null);
+                        setForm(function (p: any) {
+                          return applicaTemplateCard(p, tpl.id);
+                        });
+                      }}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: 999,
+                        border: '1px solid ' + (attivo ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
+                        background: attivo ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                        color: attivo ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {tpl.icon + ' ' + tpl.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {pendingTpl && (function () {
+                var tpl = CARD_TEMPLATES.find(function (t) {
+                  return t.id === pendingTpl;
+                });
+                if (!tpl) return null;
+                var tplId = tpl.id;
+                return (
+                  <div
+                    role="status"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      flexWrap: 'wrap',
+                      marginTop: 7,
+                      padding: '6px 10px',
+                      borderRadius: 10,
+                      background: 'var(--sb-warn-soft-bg)',
+                      border: '1px solid var(--sb-warn-soft-border)',
+                      fontSize: 11,
+                      color: 'var(--sb-warn-fg)',
+                    }}
+                  >
+                    <span style={{ flex: 1, minWidth: 150 }}>
+                      Sostituire titolo e testo con &ldquo;{tpl.label}&rdquo;?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={function () {
+                        setForm(function (p: any) {
+                          return applicaTemplateCard(p, tplId);
+                        });
+                        setPendingTpl(null);
+                      }}
+                      style={{
+                        padding: '3px 9px',
+                        borderRadius: 999,
+                        border: '1px solid var(--sb-primary-soft-border)',
+                        background: 'var(--sb-primary-soft-bg)',
+                        color: 'var(--sb-primary-fg)',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Applica
+                    </button>
+                    <button
+                      type="button"
+                      onClick={function () {
+                        setPendingTpl(null);
+                      }}
+                      style={{
+                        padding: '3px 9px',
+                        borderRadius: 999,
+                        border: '1px solid var(--sb-line)',
+                        background: 'var(--sb-btn-soft-bg)',
+                        color: 'var(--sb-text-2)',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Annulla
+                    </button>
+                  </div>
+                );
+              })()}
+            </div>
           )}
           {isProf && (
             <div style={{ display: 'flex', gap: 5, marginBottom: 14, flexWrap: 'wrap' }}>

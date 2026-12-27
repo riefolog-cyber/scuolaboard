@@ -193,10 +193,50 @@ function useNotifiche(deps: { user: any }) {
     [uid]
   );
 
+  var segnaTutteLette = useCallback(
+    function () {
+      if (!uid) return;
+      var db = getDbN();
+      if (!db) return;
+      var visti: any = {};
+      var tutti: string[] = [];
+      listaRef.current.forEach(function (n: any) {
+        if (!n || n.id == null) return;
+        var sid = String(n.id);
+        if (visti[sid]) return;
+        visti[sid] = true;
+        tutti.push(sid);
+      });
+      if (!tutti.length) return;
+      var prima = letteRef.current;
+      var primaSet = new Set(prima);
+      var haNonLette = tutti.some(function (id: string) {
+        return !primaSet.has(id);
+      });
+      if (!haNonLette) return;
+      // Ottimistico: aggiorna subito la UI, poi persiste solo letta + aggiornato (compatibile con le rules).
+      letteRef.current = tutti;
+      setLette(tutti);
+      var p = db
+        .collection('notifiche')
+        .doc(uid)
+        .set({ letta: tutti, aggiornato: new Date().toISOString() }, { merge: true });
+      if (p && typeof p.then === 'function') {
+        p.catch(function (e: any) {
+          letteRef.current = prima;
+          setLette(prima);
+          console.warn('[notifiche] segnaTutteLette: ' + ((e && e.code) || e));
+        });
+      }
+    },
+    [uid]
+  );
+
   return {
     notifiche: notifiche,
     nonLette: nonLette,
     segnaLetta: segnaLetta,
+    segnaTutteLette: segnaTutteLette,
   };
 }
 

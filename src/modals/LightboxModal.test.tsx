@@ -79,4 +79,15 @@ describe('LightboxModal', () => {
     );
     expect(r2.container.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,iVBORw0KGgo=');
   });
+
+  it('blocca lo scroll del body quando aperta e lo ripristina alla chiusura', () => {
+    document.body.style.overflow = 'auto';
+    var { unmount } = render(
+      <LightboxModal lightbox={{ url: 'https://example.com/foto.jpg', didascalia: 'Lavagna' }} setLightbox={vi.fn()} />
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe('auto');
+    document.body.style.overflow = '';
+  });
 });

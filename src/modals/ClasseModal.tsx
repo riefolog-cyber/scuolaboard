@@ -160,7 +160,7 @@ function ClasseModal(props: any) {
               obbligatoria e non chiudibile: senza questo, dopo un errore lo
               studente restava murato e poteva solo ricaricare la pagina. */}
           {props.classeSaveErr && !isDisabled && props.logout && (
-            <div style={{ marginTop: 12, textAlign: 'center' }}>
+            <div role="alert" style={{ marginTop: 12, textAlign: 'center' }}>
               <div style={{ fontSize: 11, color: 'var(--sb-text-2)', lineHeight: 1.5, marginBottom: 8 }}>
                 Il salvataggio non è andato a buon fine. Puoi riprovare (controlla la connessione) oppure uscire e
                 rientrare più tardi.
@@ -214,6 +214,7 @@ function ClasseModal(props: any) {
               {props.logout && (
                 <div style={{ marginTop: 8 }}>
                   <button
+                    type="button"
                     onClick={function () {
                       try {
                         props.logout();

@@ -302,13 +302,16 @@ export function useCards(user: any, annoScolastico: string) {
       setPending(function (prev) {
         var keys = Object.keys(prev);
         if (!keys.length) return prev;
+        // Indicizza rawAllCards una sola volta (O(N+K) invece di O(K*N)).
+        var byId = new Map<string, any>();
+        for (var i = 0; i < rawAllCards.length; i++) {
+          byId.set(String(rawAllCards[i].id), rawAllCards[i]);
+        }
         var next: any = {};
         var removed = false;
         keys.forEach(function (k: string) {
           var e = prev[k];
-          var raw = rawAllCards.find(function (c: any) {
-            return String(c.id) === k;
-          });
+          var raw = byId.get(k);
           if (
             raw &&
             e.fields.every(function (f: string) {
@@ -332,7 +335,7 @@ export function useCards(user: any, annoScolastico: string) {
   // patch — e un patch rifiutato non converge mai. Il difetto è invisibile in
   // console e visibile all'utente: un like, un voto o un fissaggio che Firestore
   // non ha, finché non ricarica la pagina.
-  function applyOptimistic(id: any, patch: any, fields: string[]) {
+  var applyOptimistic = useCallback(function (id: any, patch: any, fields: string[]) {
     setPending(function (prev) {
       var k = String(id);
       if (!patch) {
@@ -343,7 +346,7 @@ export function useCards(user: any, annoScolastico: string) {
       }
       return Object.assign({}, prev, { [k]: { patch: patch, fields: fields } });
     });
-  }
+  }, []);
   var cardsLoaded = snap.loaded === undefined ? true : snap.loaded;
   // Ultimo errore della listener (vedi firestore-sync.ts): null se tutto bene.
   // Serve a distinguere "non ci sono card" da "non riesco a leggerle", che è la
@@ -353,14 +356,13 @@ export function useCards(user: any, annoScolastico: string) {
   // ── FILTRAGGIO PER ANNO SCOLASTICO (sui dati ottimistici fusion) ────────
   var cards = useMemo(
     function () {
-      function annoScolasticoDefault() {
-        var nowDate = new Date();
-        var y = nowDate.getFullYear();
-        var m = nowDate.getMonth() + 1;
-        return m >= 9 ? y + '/' + (y + 1) : y - 1 + '/' + y;
-      }
+      // Calcola l'anno di default una sola volta invece di creare new Date() per ogni card legacy.
+      var nowDate = new Date();
+      var y = nowDate.getFullYear();
+      var m = nowDate.getMonth() + 1;
+      var defaultAnno = m >= 9 ? y + '/' + (y + 1) : y - 1 + '/' + y;
       return allCards.filter(function (c: any) {
-        return (c.annoScolastico || annoScolasticoDefault()) === annoScolastico;
+        return (c.annoScolastico || defaultAnno) === annoScolastico;
       });
     },
     [allCards, annoScolastico]
@@ -388,7 +390,7 @@ export function useCards(user: any, annoScolastico: string) {
         return visibileAlProf(c, filterClasse);
       });
     },
-    [cards, simulaSt, isProf, previewClasse, user, filterClasse]
+    [cards, simulaSt, isProf, previewClasse, classeCorrente, filterClasse]
   );
 
   var visibleSorted = useMemo(

@@ -4,7 +4,7 @@
 // non pesa sul bundle principale. Apre il pannello solo chi ha attivato il debug
 // (window.SB_DEBUG, via ?debug=1): per tutti gli altri ritorna null senza montare
 // nulla.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   durate,
   elencoErrori,
@@ -20,6 +20,29 @@ export default function Diagnostica(props: any) {
   // Forza il re-render quando l'utente svuota gli errori registrati a livello di
   // modulo: `setAperto(true)` con `aperto` già `true` veniva saltato da React.
   var [, setAggiorna] = useState(0);
+
+  function chiudi() {
+    setAperto(false);
+    setMostraTesto(false);
+    setCopiato(false);
+  }
+
+  useEffect(
+    function () {
+      if (!aperto) return;
+      function onKeyDown(e: KeyboardEvent) {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          chiudi();
+        }
+      }
+      document.addEventListener('keydown', onKeyDown);
+      return function () {
+        document.removeEventListener('keydown', onKeyDown);
+      };
+    },
+    [aperto]
+  );
 
   if (!window.SB_DEBUG) return null;
 
@@ -55,12 +78,6 @@ export default function Diagnostica(props: any) {
           });
       }
     } catch (e) {}
-  }
-
-  function chiudi() {
-    setAperto(false);
-    setMostraTesto(false);
-    setCopiato(false);
   }
 
   var d = durate();
@@ -106,10 +123,19 @@ export default function Diagnostica(props: any) {
             justifyContent: 'center',
             padding: 20,
           }}
-          onClick={chiudi}
+          onPointerDown={function (e: any) {
+            if (e.target === e.currentTarget) e.currentTarget.dataset.sbDismiss = '1';
+            else delete e.currentTarget.dataset.sbDismiss;
+          }}
+          onClick={function (e: any) {
+            if (e.currentTarget.dataset.sbDismiss !== '1') return;
+            delete e.currentTarget.dataset.sbDismiss;
+            chiudi();
+          }}
         >
           <div
             role="dialog"
+            aria-modal="true"
             aria-label="Diagnostica di ScuolaBoard"
             style={{
               background: cardBg,

@@ -8,6 +8,7 @@ function Header__({ $ }: any) {
   // Lookup indicizzata, non ternario: la guardia tema-token vieta ternari su isLight.
   var prossimoTema = ['chiaro', 'scuro'][Number(isLight === true)];
   var toggleTheme = $.toggleTheme || function () {};
+  var safePhotoUrl = urlImmagineSicura($.user && $.user.photoURL);
   function chiudiMenuHeader() {
     if ($.setShowAnnoMenu) $.setShowAnnoMenu(false);
     if ($.setShowNotifiche) $.setShowNotifiche(false);
@@ -73,9 +74,9 @@ function Header__({ $ }: any) {
           padding: '2px 8px',
         }}
       >
-        {urlImmagineSicura($.user.photoURL) && (
+        {safePhotoUrl && (
           <img
-            src={urlImmagineSicura($.user.photoURL)}
+            src={safePhotoUrl}
             alt=""
             style={{ width: 16, height: 16, borderRadius: '50%', objectFit: 'cover' }}
           />
@@ -447,38 +448,62 @@ function Header__({ $ }: any) {
                 <span style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--sb-text-1)', letterSpacing: 0.8 }}>
                   🔔 NOTIFICHE
                 </span>
-                {($.notifiche || []).length > 0 && (
-                  <button
-                    type="button"
-                    onClick={function () {
-                      if (confirm('Eliminare tutte le notifiche?')) {
-                        var dbc: any = (window as any).db;
-                        if (dbc)
-                          dbc
-                            .collection('notifiche')
-                            .doc($.user.uid)
-                            .delete()
-                            .catch(function (err: any) {
-                              console.warn('[notifiche] pulizia fallita', err && err.code);
-                            });
-                      }
-                    }}
-                    aria-label="Pulisci notifiche"
-                    title="Pulisci notifiche"
-                    style={{
-                      background: 'var(--sb-danger-soft-bg)',
-                      border: '1px solid var(--sb-danger-soft-border)',
-                      borderRadius: 999,
-                      padding: '3px 9px',
-                      fontSize: 11,
-                      color: 'var(--sb-danger-fg)',
-                      cursor: 'pointer',
-                      fontWeight: 700,
-                    }}
-                  >
-                    ✕
-                  </button>
-                )}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {($.nonLette || 0) > 0 && typeof $.segnaTutteLette === 'function' && (
+                    <button
+                      type="button"
+                      onClick={function () {
+                        $.segnaTutteLette();
+                      }}
+                      aria-label="Segna tutte le notifiche come lette"
+                      title="Segna tutte come lette"
+                      style={{
+                        background: 'var(--sb-primary-soft-bg)',
+                        border: '1px solid var(--sb-primary-soft-border)',
+                        borderRadius: 999,
+                        padding: '3px 9px',
+                        fontSize: 11,
+                        color: 'var(--sb-primary-fg)',
+                        cursor: 'pointer',
+                        fontWeight: 700,
+                      }}
+                    >
+                      ✓ Tutte lette
+                    </button>
+                  )}
+                  {($.notifiche || []).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={function () {
+                        if (confirm('Eliminare tutte le notifiche?')) {
+                          var dbc: any = (window as any).db;
+                          if (dbc)
+                            dbc
+                              .collection('notifiche')
+                              .doc($.user.uid)
+                              .delete()
+                              .catch(function (err: any) {
+                                console.warn('[notifiche] pulizia fallita', err && err.code);
+                              });
+                        }
+                      }}
+                      aria-label="Pulisci notifiche"
+                      title="Pulisci notifiche"
+                      style={{
+                        background: 'var(--sb-danger-soft-bg)',
+                        border: '1px solid var(--sb-danger-soft-border)',
+                        borderRadius: 999,
+                        padding: '3px 9px',
+                        fontSize: 11,
+                        color: 'var(--sb-danger-fg)',
+                        cursor: 'pointer',
+                        fontWeight: 700,
+                      }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
               </div>
               {(!$.notifiche || $.notifiche.length === 0) && (
                 <div

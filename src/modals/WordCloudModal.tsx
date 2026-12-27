@@ -1,6 +1,7 @@
 // WordCloudModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { findCardsByCloudWord } from '../utils/cloud.ts';
+import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 import ModalShell from './ModalShell.tsx';
 
 // Palette 100% basata su token theme-aware (AA in tema scuro e chiaro).
@@ -23,8 +24,7 @@ function WordCloudModal(props: any) {
   var buildWordCloud = props.buildWordCloud;
   var collectCloudStats = props.collectCloudStats;
   var [parolaSel, setParolaSel] = useState<string | null>(null);
-  var [copiato, setCopiato] = useState(false);
-  var copiaTimerRef = useRef<any>(null);
+  var { copiato, copia } = useCopyFeedback(2000);
 
   useEffect(
     function () {
@@ -32,12 +32,6 @@ function WordCloudModal(props: any) {
     },
     [wcTarget, aperto]
   );
-
-  useEffect(function () {
-    return function () {
-      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-    };
-  }, []);
 
   var parole = useMemo(
     function () {
@@ -74,17 +68,7 @@ function WordCloudModal(props: any) {
       })
       .join(', ');
     if (!testo) return;
-    var nav: any = typeof navigator !== 'undefined' ? navigator : null;
-    if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== 'function') return;
-    setCopiato(true);
-    if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-    copiaTimerRef.current = setTimeout(function () {
-      setCopiato(false);
-    }, 2000);
-    Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {
-      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-      setCopiato(false);
-    });
+    copia(testo);
   }
   return (
     <ModalShell

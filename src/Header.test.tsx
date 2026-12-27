@@ -366,4 +366,32 @@ describe('Header', () => {
     expect(setShowNotifiche).toHaveBeenCalledWith(false);
     expect(setShowAnnoMenu).toHaveBeenCalledWith(false);
   });
+
+  it('mostra "✓ Tutte lette" nel menu notifiche quando nonLette > 0 e invoca segnaTutteLette', () => {
+    const segnaTutteLette = vi.fn();
+    const { rerender } = renderHeader({
+      showNotifiche: true,
+      nonLette: 2,
+      notifiche: [
+        { id: 'n1', tipo: 'nuova_card', titolo: 'A', msg: 'm', letta: false },
+        { id: 'n2', tipo: 'risposta', titolo: 'B', msg: 'm', letta: false },
+      ],
+      segnaTutteLette,
+    });
+    const btn = screen.getByRole('button', { name: 'Segna tutte le notifiche come lette' });
+    fireEvent.click(btn);
+    expect(segnaTutteLette).toHaveBeenCalledTimes(1);
+
+    rerender(
+      React.createElement(Header, {
+        $: Object.assign({}, $, {
+          showNotifiche: true,
+          nonLette: 0,
+          notifiche: [{ id: 'n1', tipo: 'nuova_card', titolo: 'A', msg: 'm', letta: true }],
+          segnaTutteLette,
+        }),
+      })
+    );
+    expect(screen.queryByRole('button', { name: 'Segna tutte le notifiche come lette' })).toBeNull();
+  });
 });

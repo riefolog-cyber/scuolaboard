@@ -1,11 +1,32 @@
 // FilterBar.tsx · ScuolaBoard
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import FormContext from './contexts/FormContext.tsx';
 import filterBtn from './modals/filterBtn.ts';
 import { citaClasse } from './card-classi.ts';
 
 function FilterBar__({ $: props$ }: any) {
   var $ = Object.assign({}, props$, useContext(FormContext));
+  var [confermaRimuovi, setConfermaRimuovi] = useState<string | null>(null);
+
+  useEffect(
+    function () {
+      if (!$.filtroBarOpen) setConfermaRimuovi(null);
+    },
+    [$.filtroBarOpen]
+  );
+  useEffect(
+    function () {
+      if (!confermaRimuovi) return;
+      var t = setTimeout(function () {
+        setConfermaRimuovi(null);
+      }, 5000);
+      return function () {
+        clearTimeout(t);
+      };
+    },
+    [confermaRimuovi]
+  );
+
   if (!$.isProf || $.simulaSt || $.view !== 'bacheca') return null;
   return (
     <div style={{ padding: '10px 18px 0' }}>
@@ -173,6 +194,7 @@ function FilterBar__({ $: props$ }: any) {
                     }}
                   >
                     <input
+                      aria-label="Nuovo nome classe"
                       value={$.rinominaInput || ''}
                       onInput={function (e: any) {
                         $.setRinominaInput(e.target.value.toUpperCase());
@@ -262,52 +284,93 @@ function FilterBar__({ $: props$ }: any) {
                     ✎
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="chip-action"
-                  onClick={function (e: any) {
-                    e.stopPropagation();
-                    var cardsConClasse = ($.cards || []).filter(function (c: any) {
-                      return citaClasse(c, cl);
-                    }).length;
-                    if (
-                      confirm(
-                        "Eliminare la classe '" +
-                          cl +
-                          "'?\n\n" +
-                          (isCustom
-                            ? "La classe verrà rimossa dall'elenco."
-                            : 'La classe predefinita verrà nascosta. Puoi aggiungerla di nuovo come classe personalizzata.') +
-                          (cardsConClasse > 0
-                            ? '\n\n⚠️ ATTENZIONE: questa classe ha ' +
-                              cardsConClasse +
-                              ' card associate. Se la rimuovi, le card restano nel database ma non saranno più visibili nella bacheca (finché non ricrei la classe con lo stesso nome).'
-                            : '')
-                      )
-                    ) {
-                      $.removeClasseCustom(cl);
-                      if ($.filterClasse === cl) $.setFilterClasse('tutte');
-                    }
-                  }}
-                  style={{
-                    padding: '1px 3px',
-                    minHeight: 24,
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--sb-text-3)',
-                    fontSize: 11,
-                    cursor: 'pointer',
-                    lineHeight: 1,
-                  }}
-                  title="Rimuovi"
-                >
-                  ×
-                </button>
+                {confermaRimuovi === cl ? (
+                  <span
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 3, paddingRight: 3 }}
+                    onClick={function (e: any) {
+                      e.stopPropagation();
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-label={'Conferma rimozione classe ' + cl}
+                      onClick={function () {
+                        setConfermaRimuovi(null);
+                        $.removeClasseCustom(cl);
+                        if ($.filterClasse === cl) $.setFilterClasse('tutte');
+                      }}
+                      style={{
+                        padding: '2px 7px',
+                        minHeight: 24,
+                        background: 'var(--sb-danger-soft-bg)',
+                        border: '1px solid var(--sb-danger-soft-border)',
+                        borderRadius: 999,
+                        color: 'var(--sb-danger-fg)',
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
+                    >
+                      {(function () {
+                        var n = ($.cards || []).filter(function (c: any) {
+                          return citaClasse(c, cl);
+                        }).length;
+                        return n > 0 ? 'Elimina (' + n + ' card)?' : 'Elimina?';
+                      })()}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Annulla rimozione classe"
+                      onClick={function () {
+                        setConfermaRimuovi(null);
+                      }}
+                      style={{
+                        padding: '2px 6px',
+                        minHeight: 24,
+                        background: 'var(--sb-surface)',
+                        border: '1px solid var(--sb-line)',
+                        borderRadius: 999,
+                        color: 'var(--sb-text-2)',
+                        fontSize: 10.5,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        lineHeight: 1,
+                      }}
+                    >
+                      Annulla
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="chip-action"
+                    aria-label={'Rimuovi classe ' + cl}
+                    onClick={function (e: any) {
+                      e.stopPropagation();
+                      setConfermaRimuovi(cl);
+                    }}
+                    style={{
+                      padding: '1px 3px',
+                      minHeight: 24,
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--sb-text-3)',
+                      fontSize: 11,
+                      cursor: 'pointer',
+                      lineHeight: 1,
+                    }}
+                    title="Rimuovi"
+                  >
+                    ×
+                  </button>
+                )}
               </span>
             );
           })}
           <button
             type="button"
+            aria-pressed={$.filterClasse === '_solo'}
             onClick={function () {
               $.setFilterClasse('_solo');
             }}
@@ -323,6 +386,7 @@ function FilterBar__({ $: props$ }: any) {
           {$.addingClasse ? (
             <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
               <input
+                aria-label="Nome nuova classe"
                 value={$.newClasseInput}
                 onInput={function (e: any) {
                   $.setNewClasseInput(e.target.value.toUpperCase());

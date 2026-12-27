@@ -9,6 +9,7 @@ import { statoScadenza, labelScadenza, coloreScadenza } from './urgenza.ts';
 import { scrollInVista } from './utils/scroll.ts';
 import { testoSecondario } from './grafica-testi.ts';
 import { plurale } from './utils/format.ts';
+import { scaricaScadenzeIcs } from './utils/ical.ts';
 
 export const CARD_PAGE_SIZE = 60;
 
@@ -240,22 +241,22 @@ export function chiaveGiornoLocale(d: Date): string {
 function TimelineView({ $, cards }: any) {
   var grouped = useMemo(
     function () {
-      var withDate = cards
-        .filter(function (c: any) {
-          return c.scadenza && !isNaN(new Date(c.scadenza).getTime());
-        })
-        .slice()
-        .sort(function (a: any, b: any) {
-          return new Date(a.scadenza).getTime() - new Date(b.scadenza).getTime();
-        });
-      var noDate = cards.filter(function (c: any) {
-        return !c.scadenza || isNaN(new Date(c.scadenza).getTime());
+      // Un solo passaggio: parse di new Date(c.scadenza) memorizzato per evitare 4 parse per card.
+      var withDate: { c: any; ts: number }[] = [];
+      var noDate: any[] = [];
+      cards.forEach(function (c: any) {
+        var ts = c.scadenza ? new Date(c.scadenza).getTime() : NaN;
+        if (!isNaN(ts)) withDate.push({ c: c, ts: ts });
+        else noDate.push(c);
+      });
+      withDate.sort(function (a, b) {
+        return a.ts - b.ts;
       });
       var byDay: Record<string, any[]> = {};
-      withDate.forEach(function (c: any) {
-        var key = chiaveGiornoLocale(new Date(c.scadenza));
+      withDate.forEach(function (item) {
+        var key = chiaveGiornoLocale(new Date(item.ts));
         if (!byDay[key]) byDay[key] = [];
-        byDay[key].push(c);
+        byDay[key].push(item.c);
       });
       return {
         noDate: noDate,
@@ -270,19 +271,40 @@ function TimelineView({ $, cards }: any) {
   var days = grouped.days;
   var todayKey = chiaveGiornoLocale(new Date());
   var hasToday = byDay[todayKey] && byDay[todayKey].length > 0;
+  var baseUrl =
+    typeof window !== 'undefined' && window.location
+      ? window.location.origin + window.location.pathname
+      : '';
   return (
     <div className="timeline-wrap view-fade-in">
-      {hasToday && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      {days.length > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+          {hasToday && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={function () {
+                var el = document.getElementById('timeline-day-' + todayKey);
+                if (el) scrollInVista(el);
+              }}
+            >
+              Vai a oggi
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-ghost btn-sm"
+            aria-label="Esporta scadenze in formato calendario (.ics)"
             onClick={function () {
-              var el = document.getElementById('timeline-day-' + todayKey);
-              if (el) scrollInVista(el);
+              var annoSuffix = $.annoScolastico ? '-' + String($.annoScolastico).replace(/\//g, '-') : '';
+              var ok = scaricaScadenzeIcs(cards, 'scuolaboard-scadenze' + annoSuffix + '.ics', {
+                calName: 'ScuolaBoard' + ($.annoScolastico ? ' ' + $.annoScolastico : ''),
+                baseUrl: baseUrl,
+              });
+              if (ok && typeof $.showToast === 'function') $.showToast('📅 Calendario .ics esportato');
             }}
           >
-            Vai a oggi
+            📅 Esporta .ics
           </button>
         </div>
       )}
@@ -338,6 +360,13 @@ function TimelineView({ $, cards }: any) {
 function CardGrid__({ $ }: any) {
   var [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   var [limiteCard, setLimiteCard] = useState(CARD_PAGE_SIZE);
+  var raggruppa = !!$.bachecaRaggruppa && $.bachecaVista !== 'timeline';
+  var groups = useMemo(
+    function () {
+      return raggruppa ? groupCards($.visibleSorted, $) : null;
+    },
+    [raggruppa, $.visibleSorted, $.seenRef]
+  );
   useEffect(
     function () {
       setLimiteCard(CARD_PAGE_SIZE);
@@ -475,7 +504,6 @@ function CardGrid__({ $ }: any) {
     );
   }
 
-  var raggruppa = !!$.bachecaRaggruppa && $.bachecaVista !== 'timeline';
   var renderList = function (items: any[]) {
     if ($.bachecaVista === 'elenco') {
       return (
@@ -509,10 +537,9 @@ function CardGrid__({ $ }: any) {
   }
 
   if (raggruppa) {
-    var groups = groupCards($.visibleSorted, $);
     return (
       <div className="view-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {groups.map(function (g) {
+        {(groups || []).map(function (g) {
           var isCollapsed = !!collapsed[g.key];
           return (
             <section key={g.key} className="group-section">

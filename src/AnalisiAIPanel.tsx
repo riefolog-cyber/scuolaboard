@@ -1,7 +1,7 @@
 // AnalisiAIPanel.tsx · vista dedicata all'Analisi AI della bacheca (caricata lazy)
-import { useState, useRef, useEffect } from 'react';
 import BadgeAi from './BadgeAi.tsx';
 import { scaricaFileTesto } from './utils/backup-anno.ts';
+import { useCopyFeedback } from './hooks/useCopyFeedback.ts';
 
 function estraiPuntiChiave(obj: any): string[] {
   if (!obj) return [];
@@ -119,30 +119,11 @@ export function formatAnalisiMarkdown(res: any, target?: string): string {
 }
 
 function AnalisiAIPanel({ $ }: any) {
-  var [copiato, setCopiato] = useState(false);
-  var copiaTimerRef = useRef<any>(null);
-
-  useEffect(function () {
-    return function () {
-      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-    };
-  }, []);
+  var { copiato, copia } = useCopyFeedback(2000);
 
   function copiaAnalisi() {
     var testo = formatAnalisiTesto($.aiResult);
-    if (!testo) return;
-    var nav: any = typeof navigator !== 'undefined' ? navigator : null;
-    if (!nav || !nav.clipboard || typeof nav.clipboard.writeText !== 'function') return;
-    setCopiato(true);
-    if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-    copiaTimerRef.current = setTimeout(function () {
-      setCopiato(false);
-    }, 2000);
-    // evita unhandled rejection se la clipboard API non è permessa e annulla il feedback
-    Promise.resolve(nav.clipboard.writeText(testo)).catch(function () {
-      if (copiaTimerRef.current) clearTimeout(copiaTimerRef.current);
-      setCopiato(false);
-    });
+    copia(testo);
   }
 
   function scaricaAnalisiMd() {

@@ -5,7 +5,7 @@
 // Il test monta il componente VERO e verifica che non esploda e che renda
 // il contenuto atteso.
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import SommarioModal from './SommarioModal.tsx';
 
@@ -91,5 +91,22 @@ describe('SommarioModal', () => {
       })
     );
     expect(screen.getByText('Supporto IA – revisionato dal docente')).toBeTruthy();
+  });
+
+  it('annulla ✓ Copiato se navigator.clipboard.writeText rifiuta', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('clipboard denied'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    render(
+      React.createElement(SommarioModal, {
+        $: mk$({ sommarioResult: { c1: 'Testo di prova' } }),
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copia riassunto' }));
+    await waitFor(() => {
+      expect(screen.queryByText('✓ Copiato')).toBeNull();
+    });
   });
 });

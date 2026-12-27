@@ -84,4 +84,14 @@ describe('Diagnostica · pannello', function () {
     expect(screen.queryByText(/Errore da svuotare/)).toBeNull();
     expect(screen.getByText('Errori non gestiti (0)')).toBeTruthy();
   });
+
+  it('espone aria-modal="true" e si chiude con il tasto Escape', function () {
+    (window as any).SB_DEBUG = true;
+    render(<Diagnostica isLight={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Apri diagnostica' }));
+    var dialog = screen.getByRole('dialog', { name: /Diagnostica di ScuolaBoard/ });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 });

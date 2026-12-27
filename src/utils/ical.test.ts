@@ -1,0 +1,57 @@
+// ical.test.ts — Test unitari per esportazione scadenze RFC 5545 GDPR-safe
+import { describe, it, expect } from 'vitest';
+import { buildIcsCalendar, escapeIcsText, formatIcsDateUtc } from './ical.ts';
+
+describe('ical (RFC 5545)', () => {
+  it('escapeIcsText fa escaping di backslash, punto e virgola, virgola e newline e rimuove caratteri di controllo', () => {
+    expect(escapeIcsText('a\\b;c,d\ne\r\nf\x00g')).toBe('a\\\\b\\;c\\,d\\ne\\nfg');
+  });
+
+  it('formatIcsDateUtc formatta in YYYYMMDDTHHMMSSZ', () => {
+    const d = new Date('2026-12-20T09:05:07.000Z');
+    expect(formatIcsDateUtc(d)).toBe('20261220T090507Z');
+  });
+
+  it('restituisce stringa vuota se non ci sono card con scadenza valida', () => {
+    expect(buildIcsCalendar([])).toBe('');
+    expect(buildIcsCalendar([{ id: '1', titolo: 'Senza data' }, { id: '2', scadenza: 'invalida' }])).toBe('');
+  });
+
+  it('genera VCALENDAR valido con DTSTART/DTEND +30min, URL sicuro ed esclude dati personali (GDPR)', () => {
+    const ics = buildIcsCalendar(
+      [
+        {
+          id: 'c1',
+          titolo: 'Verifica; finale, 3A',
+          testo: 'Portare quaderno\nRileggere capitolo 3',
+          classi: ['3AO'],
+          scadenza: '2026-12-20T10:00:00.000Z',
+          links: [
+            { label: 'Portale', url: 'https://scuola.example.edu' },
+            { label: 'Malevolo', url: 'javascript:alert(1)' },
+          ],
+          commenti: [{ autore: 'Mario Rossi', testo: 'Commento privato' }],
+          avvisiMancanti: [{ uid: 'u1', nome: 'Giulia Bianchi' }],
+          opzioni: [{ testo: 'Sì', voti: ['Luca Verdi'] }],
+        },
+      ],
+      { calName: 'ScuolaBoard 2026/2027', baseUrl: 'https://scuolaboard.example.edu/' }
+    );
+
+    expect(ics).toContain('BEGIN:VCALENDAR\r\n');
+    expect(ics).toContain('END:VCALENDAR\r\n');
+    expect(ics).toContain('X-WR-CALNAME:ScuolaBoard 2026/2027\r\n');
+    expect(ics).toContain('UID:scuolaboard-card-c1@scuolaboard.local\r\n');
+    expect(ics).toContain('DTSTART:20261220T100000Z\r\n');
+    expect(ics).toContain('DTEND:20261220T103000Z\r\n');
+    expect(ics).toContain('SUMMARY:[ScuolaBoard] Verifica\\; finale\\, 3A\r\n');
+    expect(ics).toContain('URL:https://scuolaboard.example.edu/?card=c1\r\n');
+    expect(ics).toContain('https://scuola.example.edu');
+    expect(ics).not.toContain('javascript:');
+    // Garanzia GDPR: nessun dato personale studente
+    expect(ics).not.toContain('Mario Rossi');
+    expect(ics).not.toContain('Commento privato');
+    expect(ics).not.toContain('Giulia Bianchi');
+    expect(ics).not.toContain('Luca Verdi');
+  });
+});
