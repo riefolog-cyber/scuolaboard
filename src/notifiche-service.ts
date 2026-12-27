@@ -60,8 +60,12 @@ function pushNotifica(uid: string, n: any): Promise<boolean> {
           .doc(uid)
           .get()
           .then(function (d: any) {
-            var lista = d.exists ? d.data().lista || [] : [];
-            var next = (lista.concat([n]) as any[]).slice(-50);
+            var rawData = d && d.exists && typeof d.data === 'function' ? d.data() : null;
+            var rawLista = rawData && Array.isArray(rawData.lista) ? rawData.lista : [];
+            var dedup = rawLista.filter(function (item: any) {
+              return item && String(item.id) !== String(n.id);
+            });
+            var next = (dedup.concat([n]) as any[]).slice(-50);
             return dbNS
               .collection('notifiche')
               .doc(uid)
@@ -159,6 +163,10 @@ async function notifyClasse(opts: {
   var anno = opts.annoScolastico;
   var tipo = opts.tipo || 'nuova_card';
   var solo: string[] | null = opts.soloUid && opts.soloUid.length ? opts.soloUid.map(String) : null;
+  var classiSet = new Set(classi);
+  var classiHasTutte = classiSet.has('TUTTE');
+  var escluseSet = new Set(escluse);
+  var soloSet = solo ? new Set(solo) : null;
   try {
     var snap = await dbNS.collection('users').where('role', '==', 'studente').get();
     var promises: any[] = [];
@@ -167,10 +175,10 @@ async function notifyClasse(opts: {
       try {
         var u = d.data() || {};
         if (opts.excludeUid && d.id === opts.excludeUid) return;
-        if (solo) {
+        if (soloSet) {
           // Riprova mirata: chi era rimasto indietro riceve l'avviso anche se nel
           // frattempo la classe è cambiata (l'avviso gli era dovuto).
-          if (solo.indexOf(String(d.id)) < 0) return;
+          if (!soloSet.has(String(d.id))) return;
         } else {
           // STESSA formula di UI, filtro card ed elenco studenti (classeCorrenteOf):
           // la copia locale che stava qui applicava il campo piatto `classe` a
@@ -182,10 +190,10 @@ async function notifyClasse(opts: {
           var classeStud = classeCorrenteOf(u, anno, ANNO_LEGACY);
           // La classe esclusa è fuori dal fan-out anche se la card è per TUTTE:
           // l'avviso deve raggiungere chi può davvero aprire la card.
-          if (classeStud && escluse.indexOf(classeStud) >= 0) return;
-          var match = classi.indexOf('TUTTE') >= 0 || (classeStud && classi.indexOf(classeStud) >= 0);
+          if (classeStud && escluseSet.has(classeStud)) return;
+          var match = classiHasTutte || (classeStud && classiSet.has(classeStud));
           // se studente senza classe, riceve solo TUTTE (come visible in cards.ts:218)
-          if (classi.indexOf('TUTTE') < 0 && !classeStud) return;
+          if (!classiHasTutte && !classeStud) return;
           if (!match) return;
         }
         destinatari.push({ uid: String(d.id), nome: nomeStudente(u) });

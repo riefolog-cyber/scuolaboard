@@ -30,6 +30,7 @@ function ProfiloModal(props: any) {
           mediaQuizPct: null as number | null,
           prossimeScadenze: [] as any[],
           sondaggiDaVotare: 0,
+          quizDaCompletare: [] as any[],
         };
       }
       var vn = myName(user);
@@ -41,13 +42,13 @@ function ProfiloModal(props: any) {
             return visibileAClasse(cd, props.classeCorrente);
           })
         : mieCard;
-      var mieCardIds = new Set(
-        mieCard.map(function (cd: any) {
+      var cardClasseIds = new Set(
+        cardClasse.map(function (cd: any) {
           return String(cd.id);
         })
       );
       var meiCommenti = 0;
-      mieCard.forEach(function (cd: any) {
+      cardClasse.forEach(function (cd: any) {
         (cd.commenti || []).forEach(function (cm: any) {
           if (cm.autore === vn) meiCommenti++;
           (cm.risposte || []).forEach(function (r: any) {
@@ -55,10 +56,10 @@ function ProfiloModal(props: any) {
           });
         });
       });
-      var meiLike = mieCard.filter(function (cd: any) {
+      var meiLike = cardClasse.filter(function (cd: any) {
         return (cd.likesBy || []).indexOf(vn) >= 0;
       }).length;
-      var meiVoti = mieCard.filter(function (cd: any) {
+      var meiVoti = cardClasse.filter(function (cd: any) {
         return (
           Array.isArray(cd.opzioni) &&
           cd.opzioni.some(function (o: any) {
@@ -94,8 +95,19 @@ function ProfiloModal(props: any) {
       }).length;
       var mieRisposteQuiz = quizRisposte.filter(function (r: any) {
         if (!r || r.studente !== vn) return false;
-        return mieCardIds.size === 0 ? true : mieCardIds.has(String(r.cardId));
+        return cardClasseIds.size === 0 ? true : cardClasseIds.has(String(r.cardId));
       });
+      var quizSvoltiIds = new Set(
+        mieRisposteQuiz.map(function (r: any) {
+          return String(r.cardId);
+        })
+      );
+      var quizDaCompletare = cardClasse
+        .filter(function (cd: any) {
+          var isQuiz = cd.tipo === 'quiz' || (Array.isArray(cd.quizDomande) && cd.quizDomande.length > 0);
+          return isQuiz && !quizSvoltiIds.has(String(cd.id));
+        })
+        .slice(0, 3);
       var quizSvolti = mieRisposteQuiz.length;
       var mediaQuizPct =
         quizSvolti > 0
@@ -105,7 +117,7 @@ function ProfiloModal(props: any) {
               }, 0) / quizSvolti
             )
           : null;
-      var totCard = mieCard.length;
+      var totCard = cardClasse.length;
       var pctComm = totCard > 0 ? Math.round((meiCommenti / totCard) * 10) / 10 : 0;
       return {
         meiCommenti: meiCommenti,
@@ -117,6 +129,7 @@ function ProfiloModal(props: any) {
         mediaQuizPct: mediaQuizPct,
         prossimeScadenze: prossimeScadenze,
         sondaggiDaVotare: sondaggiDaVotare,
+        quizDaCompletare: quizDaCompletare,
       };
     },
     [aperto, user, cards, preferiti.length, myName, quizRisposte, props.classeCorrente]
@@ -131,6 +144,8 @@ function ProfiloModal(props: any) {
   var mediaQuizPct = statistiche.mediaQuizPct;
   var prossimeScadenze = statistiche.prossimeScadenze;
   var sondaggiDaVotare = statistiche.sondaggiDaVotare;
+  var quizDaCompletare = statistiche.quizDaCompletare;
+  var safePhotoUrl = urlImmagineSicura(user && user.photoURL);
   var nomeCompleto =
     [user && user.nome, user && user.cognome].filter(Boolean).join(' ') ||
     (typeof myName === 'function' ? myName(user) : 'Studente');
@@ -146,9 +161,9 @@ function ProfiloModal(props: any) {
       style={{ padding: 28 }}
     >
       <div style={{ textAlign: 'center', marginBottom: 20 }}>
-        {urlImmagineSicura(user.photoURL) && (
+        {safePhotoUrl && (
           <img
-            src={urlImmagineSicura(user.photoURL)}
+            src={safePhotoUrl}
             alt=""
             style={{
               width: 60,
@@ -169,7 +184,7 @@ function ProfiloModal(props: any) {
               background: 'var(--sb-primary-soft-bg)',
               color: 'var(--sb-primary-fg)',
               border: '1px solid var(--sb-primary-soft-border)',
-              borderRadius: 999,
+              borderRadius: 6,
               padding: '2px 11px',
               fontSize: 12,
               fontWeight: 700,
@@ -192,7 +207,7 @@ function ProfiloModal(props: any) {
                     style={{
                       background: 'var(--sb-bubble)',
                       border: '1px solid var(--sb-line)',
-                      borderRadius: 14,
+                      borderRadius: 8,
                       padding: '12px 14px',
                       textAlign: 'center',
                     }}
@@ -210,7 +225,7 @@ function ProfiloModal(props: any) {
               style={{
                 background: 'var(--sb-primary-soft-bg)',
                 border: '1px solid var(--sb-primary-soft-border)',
-                borderRadius: 14,
+                borderRadius: 8,
                 padding: '10px 14px',
                 marginBottom: quizSvolti > 0 ? 10 : 14,
                 textAlign: 'center',
@@ -226,7 +241,7 @@ function ProfiloModal(props: any) {
               style={{
                 background: 'var(--sb-success-soft-bg)',
                 border: '1px solid var(--sb-success-soft-border)',
-                borderRadius: 14,
+                borderRadius: 8,
                 padding: '10px 14px',
                 marginBottom: 14,
                 textAlign: 'center',
@@ -245,7 +260,7 @@ function ProfiloModal(props: any) {
               style={{
                 background: 'var(--sb-warn-soft-bg)',
                 border: '1px solid var(--sb-warn-soft-border)',
-                borderRadius: 14,
+                borderRadius: 8,
                 padding: '9px 14px',
                 marginBottom: prossimeScadenze.length > 0 ? 10 : 14,
                 textAlign: 'center',
@@ -259,12 +274,70 @@ function ProfiloModal(props: any) {
                 (sondaggiDaVotare === 1 ? ' sondaggio ancora da votare' : ' sondaggi ancora da votare')}
             </div>
           )}
+          {quizDaCompletare.length > 0 && (
+            <div
+              style={{
+                background: 'var(--sb-primary-soft-bg)',
+                border: '1px solid var(--sb-primary-soft-border)',
+                borderRadius: 10,
+                padding: '10px 12px',
+                marginBottom: 14,
+              }}
+            >
+              <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--sb-primary-fg)', marginBottom: 8 }}>
+                {'🧩 Quiz da completare (' + quizDaCompletare.length + ')'}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {quizDaCompletare.map(function (cd: any) {
+                  return (
+                    <button
+                      type="button"
+                      key={cd.id}
+                      onClick={function () {
+                        setShowProfilo(false);
+                        if (typeof props.openCard === 'function') props.openCard(cd);
+                      }}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 8,
+                        padding: '6px 9px',
+                        borderRadius: 6,
+                        border: '1px solid var(--sb-line-strong)',
+                        background: 'var(--sb-surface)',
+                        color: 'var(--sb-text-1)',
+                        fontSize: 12,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span
+                        style={{
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {cd.titolo || 'Quiz'}
+                      </span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--sb-primary-fg)', flexShrink: 0 }}>
+                        Apri →
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {prossimeScadenze.length > 0 && (
             <div
               style={{
                 background: 'var(--sb-bubble)',
                 border: '1px solid var(--sb-line)',
-                borderRadius: 14,
+                borderRadius: 8,
                 padding: '10px 12px',
                 marginBottom: 14,
               }}
@@ -292,7 +365,7 @@ function ProfiloModal(props: any) {
                     background: 'var(--sb-primary-soft-bg)',
                     border: '1px solid var(--sb-primary-soft-border)',
                     color: 'var(--sb-primary-fg)',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     padding: '2px 9px',
                     fontSize: 10.5,
                     fontWeight: 700,
@@ -326,7 +399,7 @@ function ProfiloModal(props: any) {
                         justifyContent: 'space-between',
                         gap: 8,
                         padding: '6px 9px',
-                        borderRadius: 10,
+                        borderRadius: 6,
                         border: '1px solid var(--sb-line)',
                         background: 'var(--sb-surface)',
                         color: 'var(--sb-text-1)',
@@ -373,7 +446,7 @@ function ProfiloModal(props: any) {
               background: 'var(--sb-accent-grad)',
               color: '#fff',
               border: 'none',
-              borderRadius: 999,
+              borderRadius: 8,
               fontSize: 14,
               fontWeight: 800,
               cursor: 'pointer',

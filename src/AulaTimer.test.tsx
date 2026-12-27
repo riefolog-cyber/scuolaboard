@@ -1,6 +1,6 @@
 // AulaTimer.test.tsx — Test per il Timer da Aula docente (preset, format, avvio/pausa, LIM)
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import React from 'react';
 import AulaTimer, { formatTimerSec } from './AulaTimer.tsx';
 
@@ -37,5 +37,41 @@ describe('AulaTimer', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: 'Timer da aula a schermo intero' })).toBeNull();
+  });
+
+  it('riallinea il countdown al timestamp reale su visibilitychange (anti-drift background)', () => {
+    vi.useFakeTimers();
+    try {
+      var now = 1_700_000_000_000;
+      vi.setSystemTime(now);
+      render(React.createElement(AulaTimer));
+      fireEvent.click(screen.getByRole('button', { name: 'Timer da aula' }));
+      fireEvent.click(screen.getByRole('button', { name: '5m' }));
+      expect(screen.getByText('05:00')).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: /Avvia/i }));
+      // Simula 120s passati in background con throttling (nessun tick intermedio eseguito).
+      act(() => {
+        vi.setSystemTime(now + 120_000);
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(screen.getAllByText('03:00').length).toBeGreaterThanOrEqual(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('gestisce il tasto Spazio per avviare e mettere in pausa in modalità LIM', () => {
+    render(React.createElement(AulaTimer));
+    fireEvent.click(screen.getByRole('button', { name: 'Timer da aula' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Proietta timer su LIM' }));
+    var dialog = screen.getByRole('dialog', { name: 'Timer da aula a schermo intero' });
+    expect(dialog).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: ' ', code: 'Space' });
+    expect(screen.getAllByRole('button', { name: /Pausa/i }).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.keyDown(document, { key: ' ', code: 'Space' });
+    expect(screen.getAllByRole('button', { name: /Riprendi|Avvia/i }).length).toBeGreaterThanOrEqual(1);
   });
 });

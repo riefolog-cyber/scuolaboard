@@ -211,4 +211,26 @@ describe('StudentiPanel', () => {
     expect(screen.getByText('Nome89 Cognome89')).toBeInTheDocument();
     expect(screen.queryByText(/Mostrati .* di 90 studenti/)).toBeNull();
   });
+
+  it('disabilita Copia email ed Esporta CSV quando la ricerca non trova studenti', () => {
+    renderPanel({
+      studenti: [{ uid: '1', nome: 'Mario', cognome: 'Rossi', classe: '1AO', email: 'm@x.it' }],
+    });
+    fireEvent.change(screen.getByLabelText('Filtra studenti'), { target: { value: 'inesistente' } });
+    expect(screen.getByRole('button', { name: /Copia email/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Esporta CSV/ })).toBeDisabled();
+  });
+
+  it('disambigua aria-label con il cognome solo per studenti omonimi', () => {
+    renderPanel({
+      studenti: [
+        { uid: '1', nome: 'Luca', cognome: 'Bianchi', classe: '1AO', email: 'lb@x.it' },
+        { uid: '2', nome: 'Luca', cognome: 'Rossi', classe: '1AI', email: 'lr@x.it' },
+        { uid: '3', nome: 'Anna', cognome: 'Verdi', classe: '1AO', email: 'av@x.it' },
+      ],
+    });
+    expect(screen.getByLabelText('Assegna classe a Luca Bianchi')).toBeInTheDocument();
+    expect(screen.getByLabelText('Assegna classe a Luca Rossi')).toBeInTheDocument();
+    expect(screen.getByLabelText('Assegna classe a Anna')).toBeInTheDocument();
+  });
 });

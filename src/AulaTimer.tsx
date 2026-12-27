@@ -49,6 +49,9 @@ function AulaTimer() {
   var [etichetta, setEtichetta] = useState('');
   var suonoRef = useRef(suono);
   suonoRef.current = suono;
+  var rimanentiRef = useRef(rimanenti);
+  rimanentiRef.current = rimanenti;
+  var fineAtRef = useRef<number | null>(null);
   var titoloOriginaleRef = useRef<string | null>(null);
 
   // Mostra il countdown nella scheda del browser mentre il timer è in esecuzione.
@@ -74,25 +77,41 @@ function AulaTimer() {
 
   useEffect(
     function () {
-      if (!attivo) return;
-      var id = setInterval(function () {
+      if (!attivo) {
+        fineAtRef.current = null;
+        return;
+      }
+      if (fineAtRef.current === null) {
+        fineAtRef.current = Date.now() + rimanentiRef.current * 1000;
+      }
+      function syncTempo() {
+        if (fineAtRef.current === null) return;
+        var next = Math.max(0, Math.ceil((fineAtRef.current - Date.now()) / 1000));
+        if (next <= 0) {
+          fineAtRef.current = null;
+          setRimanenti(0);
+          setAttivo(false);
+          if (suonoRef.current) suonaCampanella();
+          return;
+        }
         setRimanenti(function (prev) {
-          if (prev <= 1) {
-            setAttivo(false);
-            if (suonoRef.current) suonaCampanella();
-            return 0;
-          }
-          return prev - 1;
+          return prev === next ? prev : next;
         });
-      }, 1000);
+      }
+      function onVis() {
+        if (typeof document !== 'undefined' && !document.hidden) syncTempo();
+      }
+      var id = setInterval(syncTempo, 250);
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
       return function () {
         clearInterval(id);
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
       };
     },
     [attivo]
   );
 
-  // Chiudi popover o overlay LIM con click esterno / Escape.
+  // Chiudi popover o overlay LIM con click esterno / Escape; Spazio pausa/riprende in LIM.
   useEffect(
     function () {
       if (!aperto && !limMode) return;
@@ -100,6 +119,19 @@ function AulaTimer() {
         if (e.key === 'Escape') {
           if (limMode) setLimMode(false);
           else setAperto(false);
+          return;
+        }
+        if (limMode && (e.key === ' ' || e.code === 'Space')) {
+          var el = e.target as HTMLElement | null;
+          var tag = el && el.tagName ? el.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+          if (el && el.isContentEditable) return;
+          e.preventDefault();
+          if (rimanentiRef.current > 0) {
+            setAttivo(function (a) {
+              return !a;
+            });
+          }
         }
       }
       function onDocClick() {
@@ -117,12 +149,14 @@ function AulaTimer() {
 
   function impostaMinuti(min: number) {
     var sec = Math.max(60, min * 60);
+    fineAtRef.current = null;
     setAttivo(false);
     setTotaleSec(sec);
     setRimanenti(sec);
   }
 
   function aggiungiMinuto() {
+    if (fineAtRef.current !== null) fineAtRef.current += 60 * 1000;
     setTotaleSec(function (t) {
       return t + 60;
     });
@@ -132,6 +166,7 @@ function AulaTimer() {
   }
 
   function resetta() {
+    fineAtRef.current = null;
     setAttivo(false);
     setRimanenti(totaleSec);
   }

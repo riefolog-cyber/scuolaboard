@@ -2,7 +2,36 @@
 import { useEffect, useMemo, useState } from 'react';
 import { findCardsByCloudWord } from '../utils/cloud.ts';
 import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
+import { scaricaFileTesto } from '../utils/backup-anno.ts';
 import ModalShell from './ModalShell.tsx';
+
+export function formatWordCloudMarkdown(
+  parole: Array<[string, number]>,
+  target?: string,
+  stats?: { cardCount?: number; commentCount?: number; studentCount?: number }
+): string {
+  if (!Array.isArray(parole) || parole.length === 0) return '';
+  var ambito =
+    !target || target === 'tutte'
+      ? 'Tutte le classi'
+      : 'Classe ' + String(target).replace(/^classe_/, '');
+  var righe: string[] = ['# Analisi parole — ' + ambito];
+  if (stats && typeof stats === 'object') {
+    var meta: string[] = [];
+    if (stats.cardCount != null) meta.push('Card: ' + stats.cardCount);
+    if (stats.commentCount != null) meta.push('Commenti: ' + stats.commentCount);
+    if (stats.studentCount != null) meta.push('Studenti: ' + stats.studentCount);
+    if (meta.length > 0) righe.push('_' + meta.join(' · ') + '_');
+  }
+  righe.push(
+    parole
+      .map(function (entry) {
+        return '- **' + entry[0] + '**: ' + entry[1] + '×';
+      })
+      .join('\n')
+  );
+  return righe.join('\n\n');
+}
 
 // Palette 100% basata su token theme-aware (AA in tema scuro e chiaro).
 var WCCOLORS = [
@@ -68,7 +97,27 @@ function WordCloudModal(props: any) {
       })
       .join(', ');
     if (!testo) return;
-    copia(testo);
+    var ok = copia(testo);
+    if (!ok && props.showToast) {
+      props.showToast('Appunti non disponibili in questo browser', 'warn');
+    }
+  }
+
+  function esportaParoleMd() {
+    var md = formatWordCloudMarkdown(parole, wcTarget, stats);
+    if (!md) return;
+    var slug =
+      String(wcTarget || 'tutte')
+        .replace(/^classe_/, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'tutte';
+    if (
+      !scaricaFileTesto(md, 'parole-' + slug + '.md', 'text/markdown;charset=utf-8') &&
+      props.showToast
+    ) {
+      props.showToast('Esportazione non riuscita in questo browser', 'err');
+    }
   }
   return (
     <ModalShell
@@ -111,7 +160,7 @@ function WordCloudModal(props: any) {
           }}
           style={{
             padding: '4px 12px',
-            borderRadius: 999,
+            borderRadius: 6,
             border: '1px solid ' + (wcTarget === 'tutte' ? 'var(--sb-primary-soft-border)' : 'var(--sb-btn-soft-border)'),
             background: wcTarget === 'tutte' ? 'var(--sb-primary-soft-bg)' : 'transparent',
             color: wcTarget === 'tutte' ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -133,7 +182,7 @@ function WordCloudModal(props: any) {
               }}
               style={{
                 padding: '4px 12px',
-                borderRadius: 999,
+                borderRadius: 6,
                 border: '1px solid ' + (wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-border)' : 'var(--sb-line)'),
                 background: wcTarget === 'classe_' + cl ? 'var(--sb-primary-soft-bg)' : 'transparent',
                 color: wcTarget === 'classe_' + cl ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
@@ -158,7 +207,7 @@ function WordCloudModal(props: any) {
           gap: 12,
           marginBottom: 16,
           padding: '12px 16px',
-          borderRadius: 16,
+          borderRadius: 8,
           background: 'var(--sb-surface)',
           border: '1px solid var(--sb-line)',
         }}
@@ -219,7 +268,7 @@ function WordCloudModal(props: any) {
                       transition: 'all .2s',
                       padding: '3px 8px',
                       minHeight: 28,
-                      borderRadius: 999,
+                      borderRadius: 6,
                       fontFamily: 'inherit',
                       animationDelay: i * 0.02 + 's',
                     }}
@@ -237,7 +286,7 @@ function WordCloudModal(props: any) {
               style={{
                 marginTop: 12,
                 padding: '12px 14px',
-                borderRadius: 14,
+                borderRadius: 8,
                 background: 'var(--sb-surface)',
                 border: '1px solid var(--sb-primary-soft-border)',
               }}
@@ -290,7 +339,7 @@ function WordCloudModal(props: any) {
                           justifyContent: 'space-between',
                           gap: 8,
                           padding: '7px 11px',
-                          borderRadius: 10,
+                          borderRadius: 6,
                           background: 'var(--sb-bubble)',
                           border: '1px solid var(--sb-line)',
                           color: 'var(--sb-text-1)',
@@ -342,14 +391,25 @@ function WordCloudModal(props: any) {
                   {'Parola più usata: ' + parole[0][0] + ' (' + parole[0][1] + 'x)'}
                 </span>
               </div>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={copiaParole}
-                style={{ borderRadius: 999, minHeight: 28 }}
-              >
-                {copiato ? '✓ Copiato' : '📋 Copia parole'}
-              </button>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={copiaParole}
+                  style={{ borderRadius: 6, minHeight: 28 }}
+                >
+                  {copiato ? '✓ Copiato' : '📋 Copia parole'}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Esporta analisi parole in Markdown"
+                  className="btn btn-ghost btn-sm"
+                  onClick={esportaParoleMd}
+                  style={{ borderRadius: 6, minHeight: 28 }}
+                >
+                  {'📄 .md'}
+                </button>
+              </div>
             </div>
           )}
     </ModalShell>

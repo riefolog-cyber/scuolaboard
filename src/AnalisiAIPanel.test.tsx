@@ -137,4 +137,30 @@ describe('AnalisiAIPanel', () => {
       (window as any).Blob = origBlob;
     }
   });
+
+  it('mostra toast di avviso se Copia analisi viene premuto senza clipboard disponibile', () => {
+    const showToast = vi.fn();
+    const origClipboard = navigator.clipboard;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    });
+    try {
+      render(
+        React.createElement(AnalisiAIPanel, {
+          $: mk$({
+            aiResult: { riepilogo: 'Testo AI' },
+            showToast,
+          }),
+        })
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Copia analisi AI' }));
+      expect(showToast).toHaveBeenCalledWith('Appunti non disponibili in questo browser', 'warn');
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: origClipboard,
+        configurable: true,
+      });
+    }
+  });
 });

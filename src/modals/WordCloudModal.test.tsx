@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
-import WordCloudModal from './WordCloudModal.tsx';
+import WordCloudModal, { formatWordCloudMarkdown } from './WordCloudModal.tsx';
 import { buildWordCloud, collectCloudStats } from '../utils/cloud.ts';
 
 describe('WordCloudModal', () => {
@@ -59,5 +59,66 @@ describe('WordCloudModal', () => {
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('equazioni (3)');
     expect(screen.getByText('✓ Copiato')).toBeInTheDocument();
+  });
+
+  it('formatWordCloudMarkdown formatta ambito e contatori senza nomi reali', () => {
+    expect(formatWordCloudMarkdown([], 'tutte')).toBe('');
+    const mdTutte = formatWordCloudMarkdown([['equazioni', 3]], 'tutte', {
+      cardCount: 2,
+      commentCount: 4,
+      studentCount: 2,
+    });
+    expect(mdTutte).toContain('# Analisi parole — Tutte le classi');
+    expect(mdTutte).toContain('Card: 2 · Commenti: 4 · Studenti: 2');
+    expect(mdTutte).toContain('- **equazioni**: 3×');
+
+    const mdClasse = formatWordCloudMarkdown([['triangoli', 1]], 'classe_3AO');
+    expect(mdClasse).toContain('# Analisi parole — Classe 3AO');
+  });
+
+  it('mostra toast warn se clipboard manca e gestisce export Markdown con fallback errore', () => {
+    const origClipboard = navigator.clipboard;
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const createObjectURL = vi.fn().mockReturnValue('blob:mock-wc');
+    const revokeObjectURL = vi.fn();
+    const showToast = vi.fn();
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL });
+    try {
+      render(
+        React.createElement(WordCloudModal, {
+          showWordCloud: true,
+          isProf: true,
+          cards,
+          wcTarget: 'classe_3AO',
+          setWcTarget: vi.fn(),
+          setShowWordCloud: vi.fn(),
+          showToast,
+          aiCardClasses: ['3AO'],
+          buildWordCloud,
+          collectCloudStats,
+        })
+      );
+      fireEvent.click(screen.getByRole('button', { name: /Copia parole/ }));
+      expect(showToast).toHaveBeenCalledWith('Appunti non disponibili in questo browser', 'warn');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Esporta analisi parole in Markdown' }));
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+
+      createObjectURL.mockImplementation(() => {
+        throw new Error('no blob');
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Esporta analisi parole in Markdown' }));
+      expect(showToast).toHaveBeenCalledWith('Esportazione non riuscita in questo browser', 'err');
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: origClipboard });
+      Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: origCreateObjectURL });
+      Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: origRevokeObjectURL });
+      clickSpy.mockRestore();
+    }
   });
 });

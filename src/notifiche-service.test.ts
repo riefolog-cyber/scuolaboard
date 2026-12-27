@@ -439,4 +439,61 @@ describe('diagnostica', () => {
     warn.mockRestore();
     log.mockRestore();
   });
+
+  it('fallback manuale gestisce lista: null senza errori e deduplica lo stesso id', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const setMock = vi
+      .fn()
+      .mockRejectedValueOnce({ code: 'permission-denied' })
+      .mockResolvedValueOnce(undefined);
+    const getMock = vi.fn().mockResolvedValueOnce({ exists: true, data: () => ({ lista: null }) });
+    (window as any).db = {
+      collection: () => ({
+        doc: () => ({ set: setMock, get: getMock }),
+      }),
+    };
+    const ok1 = await notifyUser('u1', {
+      id: 'nuova_card_c1',
+      tipo: 'nuova_card',
+      cardId: 'c1',
+      titolo: 'T',
+      msg: 'M1',
+    });
+    expect(ok1).toBe(true);
+    expect(setMock.mock.calls[1][0].lista).toHaveLength(1);
+    expect(setMock.mock.calls[1][0].lista[0].id).toBe('nuova_card_c1');
+
+    // Secondo invio con lo stesso id deterministico → nessuna duplicazione
+    const setMock2 = vi
+      .fn()
+      .mockRejectedValueOnce({ code: 'permission-denied' })
+      .mockResolvedValueOnce(undefined);
+    const getMock2 = vi.fn().mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        lista: [
+          { id: 'nuova_card_c1', titolo: 'Vecchio', msg: 'Old' },
+          { id: 'altra_1', titolo: 'Altra', msg: 'Keep' },
+        ],
+      }),
+    });
+    (window as any).db = {
+      collection: () => ({
+        doc: () => ({ set: setMock2, get: getMock2 }),
+      }),
+    };
+    const ok2 = await notifyUser('u1', {
+      id: 'nuova_card_c1',
+      tipo: 'nuova_card',
+      cardId: 'c1',
+      titolo: 'Nuovo',
+      msg: 'M2',
+    });
+    expect(ok2).toBe(true);
+    const savedLista = setMock2.mock.calls[1][0].lista;
+    expect(savedLista).toHaveLength(2);
+    expect(savedLista.map((x: any) => x.id)).toEqual(['altra_1', 'nuova_card_c1']);
+    expect(savedLista[1].msg).toBe('M2');
+    warn.mockRestore();
+  });
 });

@@ -1,23 +1,10 @@
 // QRModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
-import { useEffect, useState } from 'react';
 import { urlImmagineSicura } from '../utils/format.ts';
+import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 import ModalShell from './ModalShell.tsx';
 
 function QRModal(props: any) {
-  var [copiato, setCopiato] = useState(false);
-
-  useEffect(
-    function () {
-      if (!copiato) return;
-      var t = setTimeout(function () {
-        setCopiato(false);
-      }, 2000);
-      return function () {
-        clearTimeout(t);
-      };
-    },
-    [copiato]
-  );
+  var { copiato, copia } = useCopyFeedback(2000);
 
   if (!props.showQR) return null;
   var safeQr = urlImmagineSicura(props.qrUrl);
@@ -47,10 +34,11 @@ function QRModal(props: any) {
         <div
           style={{
             background: '#fff',
-            borderRadius: 20,
+            borderRadius: 8,
+            border: '2px solid var(--sb-line-strong)',
             padding: 14,
             display: 'inline-block',
-            boxShadow: '0 8px 40px rgba(0,0,0,.4)',
+            boxShadow: '5px 5px 0 rgba(0,0,0,.45)',
           }}
         >
           <img src={safeQr} alt="QR Code" style={{ width: 220, height: 220, display: 'block' }} />
@@ -63,9 +51,9 @@ function QRModal(props: any) {
           style={{
             marginTop: 14,
             padding: '7px 12px',
-            borderRadius: 999,
+            borderRadius: 6,
             background: 'var(--sb-bubble)',
-            border: '1px solid var(--sb-line)',
+            border: '1.5px solid var(--sb-line-strong)',
             color: 'var(--sb-text-2)',
             fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
             fontSize: 11,
@@ -83,21 +71,19 @@ function QRModal(props: any) {
         <button
           type="button"
           onClick={function () {
-            try {
-              var link = boardUrl || window.location.origin + window.location.pathname;
-              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                navigator.clipboard.writeText(link).catch(function () {});
-              }
-              setCopiato(true);
-            } catch (e) {}
+            var link = boardUrl || window.location.origin + window.location.pathname;
+            var ok = copia(link);
+            if (!ok && props.showToast) {
+              props.showToast('Appunti non disponibili in questo browser', 'warn');
+            }
           }}
           style={{
             flex: 1,
             padding: '10px 14px',
             background: copiato ? 'var(--sb-success-soft-bg)' : 'var(--sb-btn-soft-bg)',
             color: copiato ? 'var(--sb-success-fg)' : 'var(--sb-text-2)',
-            border: '1px solid ' + (copiato ? 'var(--sb-success-soft-border)' : 'var(--sb-btn-soft-border)'),
-            borderRadius: 999,
+            border: '1.5px solid ' + (copiato ? 'var(--sb-success-soft-border)' : 'var(--sb-line-strong)'),
+            borderRadius: 6,
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',
@@ -113,10 +99,10 @@ function QRModal(props: any) {
           style={{
             flex: 1,
             padding: '10px 14px',
-            background: 'var(--sb-accent-grad)',
+            background: 'var(--sb-accent-solid)',
             color: '#fff',
-            border: 'none',
-            borderRadius: 999,
+            border: '2px solid var(--sb-line-strong)',
+            borderRadius: 6,
             fontSize: 14,
             fontWeight: 800,
             cursor: 'pointer',

@@ -30,6 +30,11 @@ describe('ScorciatoieModal (e ModalShell)', () => {
     expect(screen.getAllByText('K').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('?').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Esc')).toBeTruthy();
+    expect(screen.getByText('←')).toBeTruthy();
+    expect(screen.getByText('→')).toBeTruthy();
+    expect(screen.getByText('Spazio')).toBeTruthy();
+    expect(screen.getByText('#nota')).toBeTruthy();
+    expect(screen.getByText('#quiz')).toBeTruthy();
     expect(screen.getByText(/Crea una nuova card/)).toBeInTheDocument();
     expect(screen.getByText(/Suggerimento docente/i)).toBeTruthy();
 
@@ -53,6 +58,11 @@ describe('ScorciatoieModal (e ModalShell)', () => {
         isProf: false,
       })
     );
+    expect(screen.getByText('←')).toBeTruthy();
+    expect(screen.getByText('→')).toBeTruthy();
+    expect(screen.queryByText('Spazio')).toBeNull();
+    expect(screen.queryByText('#nota')).toBeNull();
+    expect(screen.queryByText('#quiz')).toBeNull();
     expect(screen.queryByText(/Suggerimento docente/i)).toBeNull();
     expect(screen.queryByText(/Crea una nuova card/)).toBeNull();
   });

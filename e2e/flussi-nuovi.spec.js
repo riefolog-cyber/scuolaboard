@@ -113,4 +113,71 @@ test.describe('Flussi nuovi (verifica Chrome reale)', () => {
 
     expectNoFatalErrors(consoleErrors);
   });
+
+  test('StudentiPanel: omonimi disambiguati, sorteggio senza ripetizioni e export disabilitati su ricerca vuota', async ({
+    page,
+  }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+
+    await page.evaluate(async () => {
+      await window.__db.collection('users').doc('st1').set({
+        uid: 'st1',
+        role: 'studente',
+        nome: 'Luca',
+        cognome: 'Bianchi',
+        email: 'luca.bianchi@ferrarisfermiclass.it',
+        classe: '3AO',
+        classiPerAnno: { '2026/2027': '3AO' },
+      });
+      await window.__db.collection('users').doc('st2').set({
+        uid: 'st2',
+        role: 'studente',
+        nome: 'Luca',
+        cognome: 'Rossi',
+        email: 'luca.rossi@ferrarisfermiclass.it',
+        classe: '3AI',
+        classiPerAnno: { '2026/2027': '3AI' },
+      });
+    });
+
+    await page.getByRole('button', { name: 'Gestione studenti' }).click();
+    await expect(page.getByText(/Gestione Studenti/)).toBeVisible({ timeout: 5000 });
+    await page.getByRole('button', { name: /Carica studenti/ }).click();
+
+    await expect(page.getByLabel('Assegna classe a Luca Bianchi')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Assegna classe a Luca Rossi')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Estrai studente a sorte' }).click();
+    await expect(page.getByText('Estratti 1/2')).toBeVisible();
+    await page.getByRole('button', { name: 'Estrai studente a sorte' }).click();
+    await expect(page.getByText('Estratti 2/2')).toBeVisible();
+    await page.getByRole('button', { name: 'Reset giro sorteggio' }).click();
+    await expect(page.getByText('Estratti 0/2')).toBeVisible();
+
+    await page.getByLabel('Filtra studenti').fill('nessun-risultato-xyz');
+    await expect(page.getByRole('button', { name: /Copia email/ })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /Esporta CSV/ })).toBeDisabled();
+
+    expectNoFatalErrors(consoleErrors);
+  });
+
+  test('AnalisiAIPanel: navigazione, cambio ambito e pulsante avvio abilitato', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+
+    await page.getByRole('button', { name: 'Analisi AI' }).click();
+    await expect(page.getByText('Analisi AI della bacheca')).toBeVisible({ timeout: 5000 });
+
+    const select = page.getByLabel('Tipo di analisi AI');
+    await select.selectOption('suddivisa');
+    await expect(select).toHaveValue('suddivisa');
+    await expect(page.getByRole('button', { name: /Avvia analisi AI/ })).toBeEnabled();
+
+    expectNoFatalErrors(consoleErrors);
+  });
 });

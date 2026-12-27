@@ -70,7 +70,7 @@ function GuidaModal(props: any) {
               style={{
                 background: 'var(--sb-surface)',
                 border: '1px solid var(--sb-line)',
-                borderRadius: 12,
+                borderRadius: 8,
                 padding: '11px 14px',
                 marginBottom: 9,
               }}
@@ -107,7 +107,7 @@ function GuidaModal(props: any) {
                 textDecoration: 'none',
                 background: 'var(--sb-primary-soft-bg)',
                 border: '1px solid var(--sb-primary-soft-border)',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '5px 12px',
               }}
             >
@@ -117,7 +117,7 @@ function GuidaModal(props: any) {
           <div
             style={{
               border: '1px solid var(--sb-line)',
-              borderRadius: 14,
+              borderRadius: 8,
               overflow: 'hidden',
               background: 'var(--sb-surface-2)',
             }}
@@ -146,7 +146,7 @@ function GuidaModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 12,
+            borderRadius: 8,
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',

@@ -223,6 +223,42 @@ function CardDetail__({ $: props$ }: any) {
     [c]
   );
 
+  // Navigazione rapida ← / → tra le card nell'ordine corrente della bacheca.
+  var listaNav = Array.isArray($.visibleSorted) ? $.visibleSorted : [];
+  var idxCorrente = c
+    ? listaNav.findIndex(function (x: any) {
+        return x && String(x.id) === String(c.id);
+      })
+    : -1;
+  var prevCard = idxCorrente > 0 ? listaNav[idxCorrente - 1] : null;
+  var nextCard = idxCorrente >= 0 && idxCorrente < listaNav.length - 1 ? listaNav[idxCorrente + 1] : null;
+
+  useEffect(
+    function () {
+      if (!c || typeof $.openCard !== 'function' || (!prevCard && !nextCard)) return;
+      function onKeyNav(e: KeyboardEvent) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var el = e.target as HTMLElement | null;
+        var tag = el && el.tagName ? el.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable)) return;
+        if (e.key === 'ArrowLeft' && prevCard) {
+          e.preventDefault();
+          $.openCard(prevCard);
+          if (scrollRef.current) scrollInCima(scrollRef.current);
+        } else if (e.key === 'ArrowRight' && nextCard) {
+          e.preventDefault();
+          $.openCard(nextCard);
+          if (scrollRef.current) scrollInCima(scrollRef.current);
+        }
+      }
+      document.addEventListener('keydown', onKeyNav);
+      return function () {
+        document.removeEventListener('keydown', onKeyNav);
+      };
+    },
+    [c && c.id, prevCard, nextCard, $.openCard]
+  );
+
   if (!c) return null;
   var isLight = !!$.isLight;
   var tema = temaTipo(c.tipo);
@@ -307,7 +343,7 @@ function CardDetail__({ $: props$ }: any) {
           e.stopPropagation();
         }}
       >
-        {/* Header sticky: handle trascinamento + X per chiudere */}
+        {/* Header sticky: handle trascinamento + navigazione ←/→ + X per chiudere */}
         <div
           style={{
             position: 'sticky',
@@ -319,6 +355,82 @@ function CardDetail__({ $: props$ }: any) {
             background: 'var(--sb-handle-grad)',
           }}
         >
+          {(prevCard || nextCard) && typeof $.openCard === 'function' && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 12,
+                top: 10,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <button
+                type="button"
+                disabled={!prevCard}
+                aria-label="Card precedente"
+                title="Card precedente (←)"
+                onClick={function (e: any) {
+                  e.stopPropagation();
+                  if (!prevCard) return;
+                  $.openCard(prevCard);
+                  if (scrollRef.current) scrollInCima(scrollRef.current);
+                }}
+                style={{
+                  height: 30,
+                  minWidth: 30,
+                  padding: '0 8px',
+                  borderRadius: 6,
+                  border: '1.5px solid var(--sb-line-strong)',
+                  background: 'var(--sb-surface)',
+                  color: 'var(--sb-text-1)',
+                  fontWeight: 800,
+                  fontSize: 13,
+                  cursor: prevCard ? 'pointer' : 'not-allowed',
+                }}
+              >
+                ←
+              </button>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 800,
+                  color: 'var(--sb-text-3)',
+                  fontVariantNumeric: 'tabular-nums',
+                  padding: '0 4px',
+                }}
+              >
+                {idxCorrente + 1 + '/' + listaNav.length}
+              </span>
+              <button
+                type="button"
+                disabled={!nextCard}
+                aria-label="Card successiva"
+                title="Card successiva (→)"
+                onClick={function (e: any) {
+                  e.stopPropagation();
+                  if (!nextCard) return;
+                  $.openCard(nextCard);
+                  if (scrollRef.current) scrollInCima(scrollRef.current);
+                }}
+                style={{
+                  height: 30,
+                  minWidth: 30,
+                  padding: '0 8px',
+                  borderRadius: 6,
+                  border: '1.5px solid var(--sb-line-strong)',
+                  background: 'var(--sb-surface)',
+                  color: 'var(--sb-text-1)',
+                  fontWeight: 800,
+                  fontSize: 13,
+                  cursor: nextCard ? 'pointer' : 'not-allowed',
+                }}
+              >
+                →
+              </button>
+            </div>
+          )}
           <div
             className="sb-mobile-handle"
             style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--sb-line-strong)', marginTop: 6 }}

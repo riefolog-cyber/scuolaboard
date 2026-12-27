@@ -54,7 +54,7 @@ function TimerModal(props: any) {
               }}
               style={{
                 padding: '5px 11px',
-                borderRadius: 999,
+                borderRadius: 6,
                 border: '1px solid var(--sb-warn-soft-border)',
                 background: 'var(--sb-warn-soft-bg)',
                 color: 'var(--sb-warn-fg)',
@@ -82,7 +82,7 @@ function TimerModal(props: any) {
           background: 'var(--sb-input-bg)',
           borderColor: 'var(--sb-input-border)',
           color: 'var(--sb-text-1)',
-          borderRadius: 12,
+          borderRadius: 8,
         })}
       />
       <div className="sb-modal-footer">
@@ -99,7 +99,7 @@ function TimerModal(props: any) {
               background: 'var(--sb-danger-soft-bg)',
               color: 'var(--sb-danger-fg)',
               border: '1px solid var(--sb-danger-soft-border)',
-              borderRadius: 999,
+              borderRadius: 8,
               fontSize: 12.5,
               fontWeight: 700,
               cursor: 'pointer',
@@ -114,7 +114,7 @@ function TimerModal(props: any) {
             setShowTimerModal(false);
           }}
           className="btn btn-ghost"
-          style={{ flex: 1, padding: 10, fontSize: 13, borderRadius: 999 }}
+          style={{ flex: 1, padding: 10, fontSize: 13, borderRadius: 8 }}
         >
           Annulla
         </button>
@@ -135,7 +135,7 @@ function TimerModal(props: any) {
             background: timerInput ? 'linear-gradient(135deg, #b45309, #d97706)' : 'var(--sb-btn-soft-bg)',
             color: timerInput ? '#fff' : 'var(--sb-text-3)',
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 13,
             fontWeight: 800,
             cursor: timerInput ? 'pointer' : 'not-allowed',

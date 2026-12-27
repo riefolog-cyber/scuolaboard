@@ -90,11 +90,10 @@ async function contrastoTesto(page, pattern, radice) {
 
 async function apriHarnessConCss(page, tema) {
   await page.goto(URL, { waitUntil: 'networkidle' });
-  // Il CSS è importato dinamicamente: si attende che i token siano leggibili.
+  // Il CSS può arrivare via <style> (Vite dev) oppure <link> (server statico/preview):
+  // attendiamo direttamente che i token calcolati su :root siano disponibili.
   await page.waitForFunction(function () {
-    return Array.prototype.some.call(document.querySelectorAll('style'), function (s) {
-      return (s.textContent || '').indexOf('--sb-text-1') >= 0;
-    });
+    return getComputedStyle(document.documentElement).getPropertyValue('--sb-text-1').trim().length > 0;
   });
   // Tema vero: il toggle aggiorna ANCHE lo stato React (non solo data-theme).
   var destinazione = tema === 'light' ? 'Tema chiaro' : 'Tema scuro';

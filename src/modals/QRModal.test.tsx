@@ -35,4 +35,26 @@ describe('QRModal', () => {
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(getByRole('button', { name: /Link copiato/i })).toBeTruthy();
   });
+
+  it('non mostra Link copiato e avvisa con toast se navigator.clipboard non è disponibile', () => {
+    var origClipboard = navigator.clipboard;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    });
+    var showToast = vi.fn();
+    try {
+      var { getByRole, queryByRole } = render(
+        <QRModal showQR={true} qrUrl="https://example.com/qr.png" setShowQR={vi.fn()} showToast={showToast} />
+      );
+      fireEvent.click(getByRole('button', { name: /Copia link/i }));
+      expect(queryByRole('button', { name: /Link copiato/i })).toBeNull();
+      expect(showToast).toHaveBeenCalledWith('Appunti non disponibili in questo browser', 'warn');
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: origClipboard,
+        configurable: true,
+      });
+    }
+  });
 });

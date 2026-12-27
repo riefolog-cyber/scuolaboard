@@ -214,4 +214,37 @@ describe('PrintModal', () => {
     });
     expect(importaBackupCards.mock.calls[0][0][0].titolo).toBe('Importata');
   });
+
+  it('rifiuta un file backup JSON oltre 5 MB senza leggerlo in memoria', () => {
+    renderModal({ isProf: true, simulaSt: false, visibleSorted: [], importaBackupCards: vi.fn() });
+    const input = screen.getByLabelText('Seleziona file backup JSON');
+    const bigFile = new File(['{}'], 'enorme.json', { type: 'application/json' });
+    Object.defineProperty(bigFile, 'size', { value: 6 * 1024 * 1024 });
+    const textSpy = vi.fn(() => Promise.resolve('{}'));
+    Object.defineProperty(bigFile, 'text', { value: textSpy });
+
+    fireEvent.change(input, { target: { files: [bigFile] } });
+    expect(screen.getByRole('alert')).toHaveTextContent('File troppo grande (max 5 MB).');
+    expect(textSpy).not.toHaveBeenCalled();
+  });
+
+  it('mantiene l anteprima aperta con errore se importaBackupCards non importa alcuna card', async () => {
+    const importaBackupCards = vi.fn(() => Promise.resolve({ importate: 0, errori: 2 }));
+    renderModal({ isProf: true, simulaSt: false, visibleSorted: [], importaBackupCards });
+    const input = screen.getByLabelText('Seleziona file backup JSON');
+    const file = new File(
+      [JSON.stringify({ schemaVersion: 1, anno: '2025/2026', cards: [{ titolo: 'Card A', tipo: 'nota', testo: 'X' }] })],
+      'backup.json',
+      { type: 'application/json' }
+    );
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent(/Pronte 1 card da importare/);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma importazione' }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(/Importazione non riuscita/);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent(/Pronte 1 card da importare/);
+  });
 });

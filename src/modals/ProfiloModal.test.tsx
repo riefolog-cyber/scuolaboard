@@ -94,4 +94,59 @@ describe('ProfiloModal', () => {
     expect(setShowProfilo).toHaveBeenCalledWith(false);
     expect(openCard).toHaveBeenCalledWith(expect.objectContaining({ id: 'c-soon' }));
   });
+
+  it('mostra i quiz della classe non ancora completati e apre la card al click', () => {
+    const setShowProfilo = vi.fn();
+    const openCard = vi.fn();
+    render(
+      React.createElement(ProfiloModal, {
+        showProfilo: true,
+        isProf: false,
+        user: { uid: 'u1', nome: 'Luca', photoURL: null },
+        classeCorrente: '3AO',
+        myName: () => 'Luca',
+        preferiti: [],
+        cards: [
+          {
+            id: 'q-done',
+            tipo: 'quiz',
+            titolo: 'Quiz già svolto',
+            classi: ['3AO'],
+            quizDomande: [{ tipo: 'verofalso', testo: 'D1', opzioni: ['V', 'F'], corretta: 0 }],
+            commenti: [],
+            likesBy: [],
+          },
+          {
+            id: 'q-todo',
+            tipo: 'quiz',
+            titolo: 'Quiz frazioni da fare',
+            classi: ['3AO'],
+            quizDomande: [{ tipo: 'verofalso', testo: 'D1', opzioni: ['V', 'F'], corretta: 0 }],
+            commenti: [],
+            likesBy: [],
+          },
+          {
+            id: 'q-other',
+            tipo: 'quiz',
+            titolo: 'Quiz altra classe',
+            classi: ['4AI'],
+            quizDomande: [{ tipo: 'verofalso', testo: 'D1', opzioni: ['V', 'F'], corretta: 0 }],
+            commenti: [],
+            likesBy: [],
+          },
+        ],
+        quizRisposte: [{ cardId: 'q-done', studente: 'Luca', punteggio: { pct: 100 } }],
+        setShowProfilo,
+        openCard,
+      })
+    );
+    expect(screen.getByText(/Quiz da completare \(1\)/)).toBeInTheDocument();
+    expect(screen.getByText('Quiz frazioni da fare')).toBeInTheDocument();
+    expect(screen.queryByText('Quiz già svolto')).toBeNull();
+    expect(screen.queryByText('Quiz altra classe')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Quiz frazioni da fare/ }));
+    expect(setShowProfilo).toHaveBeenCalledWith(false);
+    expect(openCard).toHaveBeenCalledWith(expect.objectContaining({ id: 'q-todo' }));
+  });
 });

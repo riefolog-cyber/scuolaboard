@@ -123,7 +123,10 @@ function AnalisiAIPanel({ $ }: any) {
 
   function copiaAnalisi() {
     var testo = formatAnalisiTesto($.aiResult);
-    copia(testo);
+    var ok = copia(testo);
+    if (!ok && $.showToast) {
+      $.showToast('Appunti non disponibili in questo browser', 'warn');
+    }
   }
 
   function scaricaAnalisiMd() {
@@ -143,7 +146,7 @@ function AnalisiAIPanel({ $ }: any) {
 
   return (
     <div style={{ maxWidth: 920, margin: '0 auto' }}>
-      <div className="surface-card" style={{ borderRadius: 22, padding: '20px 22px', marginBottom: 18 }}>
+      <div className="surface-card" style={{ padding: '20px 22px', marginBottom: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
           <div
             aria-hidden="true"
@@ -211,7 +214,6 @@ function AnalisiAIPanel({ $ }: any) {
             className="btn btn-primary"
             style={{
               padding: '9px 22px',
-              borderRadius: 999,
               fontWeight: 800,
               cursor: $.aiRunning ? 'not-allowed' : 'pointer',
               opacity: $.aiRunning ? 0.6 : 1,

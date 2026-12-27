@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import React from 'react';
 
-import AIPanel from './AIPanel.tsx';
+import AIPanel, { formatCardAiTesto } from './AIPanel.tsx';
 
 afterEach(cleanup);
 
@@ -82,6 +82,64 @@ describe('AIPanel', () => {
       },
     });
     render(React.createElement(AIPanel, props));
-    expect(screen.getByText('⚙️ Analisi in corso…')).toBeTruthy();
+    var status = screen.getByRole('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.textContent).toBe('⚙️ Analisi in corso…');
+  });
+
+  it('formatCardAiTesto include tutte le sezioni presenti e il badge AI', () => {
+    expect(formatCardAiTesto(null, 'Titolo')).toBe('');
+    expect(formatCardAiTesto({}, 'Titolo')).toBe('');
+    var testo = formatCardAiTesto(
+      {
+        sintesi: 'Sintesi breve',
+        dinamica: 'Dinamica vivace',
+        spunto: 'Spunto utile',
+        domande_stimolo: ['Prima domanda?', 'Seconda domanda?'],
+      },
+      'Lezione AI'
+    );
+    expect(testo).toContain('ANALISI AI — Lezione AI');
+    expect(testo).toContain('SINTESI\nSintesi breve');
+    expect(testo).toContain('DINAMICA\nDinamica vivace');
+    expect(testo).toContain('SPUNTO DIDATTICO\nSpunto utile');
+    expect(testo).toContain('1. Prima domanda?\n2. Seconda domanda?');
+    expect(testo).toContain('🤖 Supporto IA – revisionato dal docente');
+  });
+
+  it('copia analisi AI negli appunti e avvisa con toast warn se clipboard non è disponibile', () => {
+    var origClipboard = navigator.clipboard;
+    var writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    var showToast = vi.fn();
+    try {
+      var props = mkProps({ $: { showToast } });
+      render(React.createElement(AIPanel, props));
+      fireEvent.click(screen.getByRole('button', { name: 'Copia analisi AI' }));
+      expect(writeText).toHaveBeenCalledTimes(1);
+      var copied = writeText.mock.calls[0][0];
+      expect(copied).toContain('ANALISI AI — Lezione AI');
+      expect(copied).toContain('Sintesi di prova');
+      expect(copied).toContain('🤖 Supporto IA – revisionato dal docente');
+      expect(screen.getByText('✓ Copiato')).toBeTruthy();
+
+      cleanup();
+      Object.defineProperty(navigator, 'clipboard', {
+        value: undefined,
+        configurable: true,
+      });
+      render(React.createElement(AIPanel, mkProps({ $: { showToast } })));
+      fireEvent.click(screen.getByRole('button', { name: 'Copia analisi AI' }));
+      expect(showToast).toHaveBeenCalledWith('Appunti non disponibili in questo browser', 'warn');
+      expect(screen.queryByText('✓ Copiato')).toBeNull();
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: origClipboard,
+        configurable: true,
+      });
+    }
   });
 });

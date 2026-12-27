@@ -7,7 +7,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
-import SommarioModal from './SommarioModal.tsx';
+import SommarioModal, { formatSommarioMarkdown } from './SommarioModal.tsx';
 
 function mk$(overrides: any = {}) {
   return Object.assign(
@@ -53,6 +53,8 @@ describe('SommarioModal', () => {
         $: mk$({ sommarioLoading: 'c1' }),
       })
     );
+    var status = screen.getByRole('status');
+    expect(status.getAttribute('aria-live')).toBe('polite');
     expect(screen.getByText(/Analisi in corso/)).toBeTruthy();
   });
 
@@ -108,5 +110,69 @@ describe('SommarioModal', () => {
     await waitFor(() => {
       expect(screen.queryByText('✓ Copiato')).toBeNull();
     });
+  });
+
+  it('mostra toast warn se navigator.clipboard non è disponibile', () => {
+    const origClipboard = navigator.clipboard;
+    const showToast = vi.fn();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    });
+    try {
+      render(
+        React.createElement(SommarioModal, {
+          $: mk$({ sommarioResult: { c1: 'Testo senza clipboard' }, showToast }),
+        })
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Copia riassunto' }));
+      expect(showToast).toHaveBeenCalledWith('Appunti non disponibili in questo browser', 'warn');
+      expect(screen.queryByText('✓ Copiato')).toBeNull();
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: origClipboard,
+        configurable: true,
+      });
+    }
+  });
+
+  it('formatSommarioMarkdown include titolo, testo e badge AI', () => {
+    expect(formatSommarioMarkdown('Titolo', '')).toBe('');
+    const md = formatSommarioMarkdown('Lezione su X', 'Sintesi chiara');
+    expect(md).toContain('# Riassunto discussione: Lezione su X');
+    expect(md).toContain('Sintesi chiara');
+    expect(md).toContain('🤖 Supporto IA – revisionato dal docente');
+  });
+
+  it('esporta il riassunto in Markdown e mostra errore se il download non è disponibile', () => {
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const createObjectURL = vi.fn().mockReturnValue('blob:mock-md');
+    const revokeObjectURL = vi.fn();
+    const showToast = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
+    try {
+      render(
+        React.createElement(SommarioModal, {
+          $: mk$({ sommarioResult: { c1: 'Contenuto da esportare' }, showToast }),
+        })
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Esporta riassunto in Markdown' }));
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      expect(showToast).not.toHaveBeenCalled();
+
+      createObjectURL.mockImplementation(() => {
+        throw new Error('no blob');
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Esporta riassunto in Markdown' }));
+      expect(showToast).toHaveBeenCalledWith('Esportazione non riuscita in questo browser', 'err');
+    } finally {
+      Object.defineProperty(URL, 'createObjectURL', { value: origCreateObjectURL, configurable: true });
+      Object.defineProperty(URL, 'revokeObjectURL', { value: origRevokeObjectURL, configurable: true });
+      clickSpy.mockRestore();
+    }
   });
 });

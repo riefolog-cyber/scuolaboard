@@ -8,8 +8,8 @@
 //  - gli scarti si calcolavano leggendo `aqg.scartate` dal render precedente e
 //    finivano in un campo (`avviso`) che nessuno mostrava: il docente importava
 //    meno domande di quelle generate senza saperlo mai.
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import AiQuizGenModal from './modals/AiQuizGenModal.tsx';
 
 function aqgCon(over: any) {
@@ -101,5 +101,33 @@ describe('anteprima del quiz generato dall IA', function () {
     );
     var alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('Troppe richieste AI');
+  });
+
+  it('chiude con Escape tramite ModalShell quando non sta caricando', function () {
+    var setShowAiQuizGen = vi.fn();
+    render(
+      <AiQuizGenModal
+        showAiQuizGen={true}
+        aqg={aqgCon({ loading: false })}
+        setAqg={function () {}}
+        setShowAiQuizGen={setShowAiQuizGen}
+      />
+    );
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(setShowAiQuizGen).toHaveBeenCalledWith(false);
+  });
+
+  it('non chiude con Escape mentre loading è true', function () {
+    var setShowAiQuizGen = vi.fn();
+    render(
+      <AiQuizGenModal
+        showAiQuizGen={true}
+        aqg={aqgCon({ loading: true })}
+        setAqg={function () {}}
+        setShowAiQuizGen={setShowAiQuizGen}
+      />
+    );
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(setShowAiQuizGen).not.toHaveBeenCalled();
   });
 });

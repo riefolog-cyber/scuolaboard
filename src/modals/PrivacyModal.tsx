@@ -41,7 +41,7 @@ function PrivacyModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 14,
             fontWeight: 800,
             cursor: 'pointer',
@@ -78,7 +78,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: 'var(--c-primary, #38bdf8)',
                 color: '#fff',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -101,7 +101,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#8b5cf6',
                 color: '#fff',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -123,7 +123,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#a855f7',
                 color: '#fff',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -145,7 +145,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#ec4899',
                 color: '#fff',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -170,7 +170,7 @@ function PrivacyModal(props: any) {
               style={{
                 background: '#0ea5e9',
                 color: '#fff',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 800,
@@ -196,7 +196,7 @@ function PrivacyModal(props: any) {
             padding: '11px 14px',
             background: 'var(--sb-primary-soft-bg)',
             border: '1px solid var(--sb-primary-soft-border)',
-            borderRadius: 14,
+            borderRadius: 8,
             fontSize: 11,
             color: 'var(--sb-text-2)',
             lineHeight: 1.5,
@@ -218,7 +218,7 @@ function PrivacyModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 13,
             fontWeight: 700,
             cursor: 'pointer',
@@ -264,7 +264,7 @@ var INFORMATIVA = [
 var infoCardStyle: any = {
   background: 'var(--sb-surface)',
   border: '1px solid var(--sb-line)',
-  borderRadius: 16,
+  borderRadius: 8,
   padding: '13px 15px',
   marginBottom: 10,
 };

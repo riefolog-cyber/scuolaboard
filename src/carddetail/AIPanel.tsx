@@ -1,6 +1,31 @@
 // AIPanel.tsx · ScuolaBoard · pannello analisi AI della card (token theme-aware)
 import { useEffect, useState } from 'react';
 import BadgeAi from '../BadgeAi.tsx';
+import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
+
+export function formatCardAiTesto(cRes: any, titolo?: string): string {
+  if (!cRes || typeof cRes !== 'object') return '';
+  var sezioni: string[] = [];
+  if (cRes.sintesi) sezioni.push('SINTESI\n' + String(cRes.sintesi));
+  if (cRes.dinamica) sezioni.push('DINAMICA\n' + String(cRes.dinamica));
+  if (cRes.spunto) sezioni.push('SPUNTO DIDATTICO\n' + String(cRes.spunto));
+  if (Array.isArray(cRes.domande_stimolo) && cRes.domande_stimolo.length > 0) {
+    sezioni.push(
+      'SPUNTI PER RIFLETTERE\n' +
+        cRes.domande_stimolo
+          .map(function (d: any, i: number) {
+            return i + 1 + '. ' + String(d);
+          })
+          .join('\n')
+    );
+  }
+  if (sezioni.length === 0) return '';
+  var parti: string[] = [];
+  if (titolo && String(titolo).trim()) parti.push('ANALISI AI — ' + String(titolo).trim());
+  parti.push.apply(parti, sezioni);
+  parti.push('---\n🤖 Supporto IA – revisionato dal docente');
+  return parti.join('\n\n');
+}
 
 function AIPanel({ $, c }: any) {
   var aiD = ($.aiMap && $.aiMap[String(c.id)]) || {};
@@ -12,14 +37,23 @@ function AIPanel({ $, c }: any) {
   var isStudent = !$.isProf || $.simulaSt;
   var isProfActive = $.isProf && !$.simulaSt;
   var [confermaElimina, setConfermaElimina] = useState(false);
+  var { copiato, copia, resetCopiato } = useCopyFeedback(2000);
 
   // Ripristina automaticamente lo stato di conferma dopo 5s o cambiando card.
   useEffect(
     function () {
       setConfermaElimina(false);
+      resetCopiato();
     },
-    [c.id, cOpen]
+    [c.id, cOpen, resetCopiato]
   );
+
+  function copiaAnalisiCard() {
+    var ok = copia(formatCardAiTesto(cRes, c.titolo));
+    if (!ok && $.showToast) {
+      $.showToast('Appunti non disponibili in questo browser', 'warn');
+    }
+  }
   useEffect(
     function () {
       if (!confermaElimina) return;
@@ -49,11 +83,15 @@ function AIPanel({ $, c }: any) {
             background: 'var(--sb-bubble)',
             padding: '12px 15px',
             marginBottom: 14,
-            borderRadius: 16,
+            borderRadius: 10,
           }}
         >
           {cLoad && (
-            <div style={{ textAlign: 'center', padding: '10px 0', color: 'var(--sb-text-3)', fontSize: 12.5 }}>
+            <div
+              role="status"
+              aria-live="polite"
+              style={{ textAlign: 'center', padding: '10px 0', color: 'var(--sb-text-3)', fontSize: 12.5 }}
+            >
               ⚙️ Analisi in corso…
             </div>
           )}
@@ -81,7 +119,7 @@ function AIPanel({ $, c }: any) {
                         style={{
                           background: 'var(--sb-warn-soft-bg)',
                           color: 'var(--sb-warn-fg)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '1px 8px',
                           fontSize: 11,
                           fontWeight: 800,
@@ -95,6 +133,23 @@ function AIPanel({ $, c }: any) {
                   <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
                     <button
                       type="button"
+                      aria-label="Copia analisi AI"
+                      onClick={copiaAnalisiCard}
+                      style={{
+                        background: 'var(--sb-btn-soft-bg)',
+                        border: '1px solid var(--sb-btn-soft-border)',
+                        borderRadius: 6,
+                        padding: '4px 11px',
+                        cursor: 'pointer',
+                        fontSize: 11,
+                        color: 'var(--sb-text-2)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {copiato ? '✓ Copiato' : '📋 Copia'}
+                    </button>
+                    <button
+                      type="button"
                       onClick={function () {
                         setConfermaElimina(false);
                         $.runCardAI(c, $.cards, null);
@@ -102,7 +157,7 @@ function AIPanel({ $, c }: any) {
                       style={{
                         background: 'var(--sb-primary-soft-bg)',
                         border: '1px solid var(--sb-primary-soft-border)',
-                        borderRadius: 999,
+                        borderRadius: 6,
                         padding: '4px 11px',
                         cursor: 'pointer',
                         fontSize: 11,
@@ -124,7 +179,7 @@ function AIPanel({ $, c }: any) {
                           style={{
                             background: 'var(--sb-danger-soft-bg)',
                             border: '1px solid var(--sb-danger-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '4px 11px',
                             cursor: 'pointer',
                             fontSize: 11,
@@ -143,7 +198,7 @@ function AIPanel({ $, c }: any) {
                           style={{
                             background: 'var(--sb-btn-soft-bg)',
                             border: '1px solid var(--sb-btn-soft-border)',
-                            borderRadius: 999,
+                            borderRadius: 6,
                             padding: '4px 10px',
                             cursor: 'pointer',
                             fontSize: 11,
@@ -165,7 +220,7 @@ function AIPanel({ $, c }: any) {
                         style={{
                           background: 'var(--sb-danger-soft-bg)',
                           border: '1px solid var(--sb-danger-soft-border)',
-                          borderRadius: 999,
+                          borderRadius: 6,
                           padding: '4px 11px',
                           cursor: 'pointer',
                           fontSize: 11,
@@ -200,7 +255,7 @@ function AIPanel({ $, c }: any) {
                 <div
                   style={{
                     background: 'var(--sb-success-soft-bg)',
-                    borderRadius: 12,
+                    borderRadius: 8,
                     padding: '9px 12px',
                     border: '1px solid var(--sb-success-soft-border)',
                     marginBottom: 10,

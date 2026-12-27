@@ -7,6 +7,8 @@ var SCORCIATOIE: Array<{ tasti: string[]; descrizione: string; soloProf?: boolea
   { tasti: ['N'], descrizione: 'Crea una nuova card (fuori dai campi di testo)', soloProf: true },
   { tasti: ['?'], descrizione: 'Apri o chiudi questa guida scorciatoie' },
   { tasti: ['↑', '↓'], descrizione: 'Spostati tra azioni e risultati nella Command Palette' },
+  { tasti: ['←', '→'], descrizione: 'Passa alla card precedente o successiva nel dettaglio' },
+  { tasti: ['Spazio'], descrizione: 'Metti in pausa o riprendi il timer aula in modalità LIM', soloProf: true },
   { tasti: ['Invio'], descrizione: 'Apri la card o esegui il comando selezionato' },
   { tasti: ['Esc'], descrizione: 'Chiudi la finestra o il menu aperto' },
 ];
@@ -66,7 +68,7 @@ function ScorciatoieModal(props: any) {
           style={{
             marginBottom: 16,
             padding: '10px 12px',
-            borderRadius: 14,
+            borderRadius: 8,
             background: 'var(--sb-primary-soft-bg)',
             border: '1px solid var(--sb-primary-soft-border)',
             color: 'var(--sb-text-2)',
@@ -75,9 +77,12 @@ function ScorciatoieModal(props: any) {
           }}
         >
           💡 Suggerimento docente: con <kbd className="sb-kbd">Ctrl</kbd> <kbd className="sb-kbd">K</kbd> puoi creare
-          subito una nuova card, cambiare vista (Bacheca, Analisi AI, Studenti), attivare la Modalità Aula o
-          cambiare tema. In barra trovi anche il Timer da Aula (⏱️) con vista LIM fullscreen, l&apos;ordinamento
-          rapido in Bacheca, il sorteggio in Studenti e l&apos;export CSV dei risultati quiz.
+          subito una nuova card, filtrare per tipo (<kbd className="sb-kbd">#nota</kbd>,{' '}
+          <kbd className="sb-kbd">#domanda</kbd>, <kbd className="sb-kbd">#sondaggio</kbd>,{' '}
+          <kbd className="sb-kbd">#quiz</kbd>, <kbd className="sb-kbd">#scadenza</kbd>), cambiare vista (Bacheca,
+          Analisi AI, Studenti), attivare la Modalità Aula o cambiare tema. In barra trovi anche il Timer da Aula
+          (⏱️) con vista LIM fullscreen, l&apos;ordinamento rapido in Bacheca, il sorteggio in Studenti e
+          l&apos;export CSV dei risultati quiz.
         </div>
       )}
 
@@ -91,7 +96,7 @@ function ScorciatoieModal(props: any) {
             background: 'var(--sb-accent-grad)',
             color: '#fff',
             border: 'none',
-            borderRadius: 999,
+            borderRadius: 8,
             fontSize: 13.5,
             fontWeight: 800,
             cursor: 'pointer',

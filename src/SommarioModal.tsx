@@ -4,6 +4,19 @@ import BadgeAi from './BadgeAi.tsx';
 import ModalShell from './modals/ModalShell.tsx';
 import { plurale } from './utils/format.ts';
 import { useCopyFeedback } from './hooks/useCopyFeedback.ts';
+import { scaricaFileTesto } from './utils/backup-anno.ts';
+
+export function formatSommarioMarkdown(titolo: string, testo: string): string {
+  var pulito = String(testo || '').trim();
+  if (!pulito) return '';
+  return (
+    '# Riassunto discussione: ' +
+    (titolo || 'Card') +
+    '\n\n' +
+    pulito +
+    '\n\n---\n_🤖 Supporto IA – revisionato dal docente_'
+  );
+}
 
 function SommarioModal__({ $ }: any) {
   var [expanded, setExpanded] = useState(false);
@@ -53,25 +66,61 @@ function SommarioModal__({ $ }: any) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           {!loading && res && (
-            <button
-              type="button"
-              aria-label="Copia riassunto"
-              onClick={function () {
-                copia(String(res));
-              }}
-              style={{
-                background: 'var(--sb-btn-soft-bg)',
-                border: '1px solid var(--sb-btn-soft-border)',
-                borderRadius: 999,
-                padding: '5px 12px',
-                cursor: 'pointer',
-                fontSize: 11,
-                color: 'var(--sb-text-2)',
-                fontWeight: 700,
-              }}
-            >
-              {copiato ? '✓ Copiato' : '📋 Copia'}
-            </button>
+            <>
+              <button
+                type="button"
+                aria-label="Copia riassunto"
+                onClick={function () {
+                  var ok = copia(String(res));
+                  if (!ok && $.showToast) {
+                    $.showToast('Appunti non disponibili in questo browser', 'warn');
+                  }
+                }}
+                style={{
+                  background: 'var(--sb-btn-soft-bg)',
+                  border: '1px solid var(--sb-btn-soft-border)',
+                  borderRadius: 6,
+                  padding: '5px 12px',
+                  cursor: 'pointer',
+                  fontSize: 11,
+                  color: 'var(--sb-text-2)',
+                  fontWeight: 700,
+                }}
+              >
+                {copiato ? '✓ Copiato' : '📋 Copia'}
+              </button>
+              <button
+                type="button"
+                aria-label="Esporta riassunto in Markdown"
+                onClick={function () {
+                  var md = formatSommarioMarkdown(card.titolo || '', String(res));
+                  if (!md) return;
+                  var slug =
+                    String(card.titolo || 'riassunto')
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, '') || 'riassunto';
+                  if (
+                    !scaricaFileTesto(md, 'riassunto-' + slug + '.md', 'text/markdown;charset=utf-8') &&
+                    $.showToast
+                  ) {
+                    $.showToast('Esportazione non riuscita in questo browser', 'err');
+                  }
+                }}
+                style={{
+                  background: 'var(--sb-btn-soft-bg)',
+                  border: '1px solid var(--sb-btn-soft-border)',
+                  borderRadius: 6,
+                  padding: '5px 10px',
+                  cursor: 'pointer',
+                  fontSize: 11,
+                  color: 'var(--sb-text-2)',
+                  fontWeight: 700,
+                }}
+              >
+                {'📄 .md'}
+              </button>
+            </>
           )}
           <button
             type="button"
@@ -84,7 +133,7 @@ function SommarioModal__({ $ }: any) {
             style={{
               background: 'var(--sb-success-soft-bg)',
               border: '1px solid var(--sb-success-soft-border)',
-              borderRadius: 999,
+              borderRadius: 6,
               padding: '5px 12px',
               cursor: loading ? 'not-allowed' : 'pointer',
               fontSize: 11,
@@ -98,7 +147,11 @@ function SommarioModal__({ $ }: any) {
         </div>
       </div>
       {loading && (
-        <div style={{ textAlign: 'center', padding: 30, color: 'var(--sb-text-2)' }}>
+        <div
+          role="status"
+          aria-live="polite"
+          style={{ textAlign: 'center', padding: 30, color: 'var(--sb-text-2)' }}
+        >
           <div style={{ fontSize: 28, animation: 'spin 1.5s linear infinite', display: 'inline-block' }}>⚙️</div>
           <div style={{ marginTop: 8, fontSize: 12 }}>Analisi in corso…</div>
         </div>
@@ -109,7 +162,7 @@ function SommarioModal__({ $ }: any) {
             style={{
               background: 'var(--sb-surface-2)',
               border: '1px solid var(--sb-success-soft-border)',
-              borderRadius: 16,
+              borderRadius: 10,
               padding: '14px 16px',
               fontSize: 13,
               color: 'var(--sb-text-1)',
@@ -131,7 +184,7 @@ function SommarioModal__({ $ }: any) {
                 marginTop: 8,
                 background: 'var(--sb-success-soft-bg)',
                 border: '1px solid var(--sb-success-soft-border)',
-                borderRadius: 999,
+                borderRadius: 6,
                 padding: '6px 14px',
                 fontSize: 12,
                 color: 'var(--sb-success-fg)',
@@ -162,7 +215,7 @@ function SommarioModal__({ $ }: any) {
           background: 'var(--sb-btn-soft-bg)',
           color: 'var(--sb-text-2)',
           border: '1px solid var(--sb-btn-soft-border)',
-          borderRadius: 999,
+          borderRadius: 8,
           fontSize: 13,
           fontWeight: 700,
           cursor: 'pointer',

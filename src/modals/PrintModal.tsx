@@ -2,16 +2,11 @@
 // Mostra un'anteprima "foglio" delle card VISIBILI (la griglia applica già i
 // filtri classe/anno) e stampa con window.print(). I pulsanti e il backdrop
 // sono nascosti alla stampa dalla regola @media print (classe .print-area).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { etichettaClassi } from '../card-classi.ts';
-import {
-  buildBackupMarkdown,
-  buildBackupJson,
-  parseBackupJson,
-  scaricaFileTesto,
-  type BackupImportCard,
-} from '../utils/backup-anno.ts';
+import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from '../utils/backup-anno.ts';
 import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
+import { useBackupImport } from '../hooks/useBackupImport.ts';
 
 function fmtData(d: any) {
   try {
@@ -25,23 +20,24 @@ function PrintModal(props: any) {
   // ATTENZIONE: nessun early-return prima degli hook (regola React: stesso
   // numero di hook a ogni render). Il return null arriva DOPO tutti gli hook.
   var { copiato, copia, resetCopiato } = useCopyFeedback(2000);
-  var [importPreview, setImportPreview] = useState<{
-    cards: BackupImportCard[];
-    annoOrigine: string;
-    nomeFile: string;
-  } | null>(null);
-  var [importErr, setImportErr] = useState<string | null>(null);
-  var [importing, setImporting] = useState(false);
-  var fileInputRef = useRef<HTMLInputElement | null>(null);
+  var {
+    importPreview,
+    importErr,
+    importing,
+    fileInputRef,
+    resetImport,
+    annullaPreview,
+    apriPicker,
+    gestisciFileBackup,
+    confermaImportazione,
+  } = useBackupImport(props.importaBackupCards);
 
   // Blocca lo scroll di sfondo e consente la chiusura con Escape mentre l'anteprima è aperta.
   useEffect(
     function () {
       if (!props.showStampa) {
         resetCopiato();
-        setImportPreview(null);
-        setImportErr(null);
-        setImporting(false);
+        resetImport();
         return;
       }
       var prev = document.body.style.overflow;
@@ -103,61 +99,20 @@ function PrintModal(props: any) {
   function esportaMarkdown() {
     if (!cards.length) return;
     var md = buildBackupMarkdown(cards, { anno: props.annoScolastico, ambito: filtri.join(', ') });
-    scaricaFileTesto(md, 'scuolaboard-' + annoSlug() + '.md', 'text/markdown;charset=utf-8');
+    if (!scaricaFileTesto(md, 'scuolaboard-' + annoSlug() + '.md', 'text/markdown;charset=utf-8') && props.showToast) {
+      props.showToast('Esportazione non riuscita in questo browser', 'err');
+    }
   }
 
   function esportaBackupJson() {
     if (!cards.length) return;
     var json = buildBackupJson(cards, { anno: props.annoScolastico, ambito: filtri.join(', ') });
-    scaricaFileTesto(json, 'scuolaboard-backup-' + annoSlug() + '.json', 'application/json;charset=utf-8');
-  }
-
-  function gestisciFileBackup(e: any) {
-    var file = e && e.target && e.target.files ? e.target.files[0] : null;
-    if (e && e.target) e.target.value = '';
-    if (!file) return;
-    setImportErr(null);
-    setImportPreview(null);
-    var leggi: Promise<string> =
-      typeof file.text === 'function'
-        ? file.text()
-        : new Promise(function (resolve, reject) {
-            var reader = new FileReader();
-            reader.onload = function () {
-              resolve(String(reader.result || ''));
-            };
-            reader.onerror = function () {
-              reject(new Error('Errore lettura file'));
-            };
-            reader.readAsText(file);
-          });
-    leggi
-      .then(function (txt) {
-        var res = parseBackupJson(txt);
-        if (!res.ok) {
-          setImportErr(res.errore);
-          return;
-        }
-        setImportPreview({ cards: res.cards, annoOrigine: res.annoOrigine, nomeFile: String(file.name || 'backup.json') });
-      })
-      .catch(function () {
-        setImportErr('Impossibile leggere il file selezionato.');
-      });
-  }
-
-  function confermaImportazione() {
-    if (!importPreview || typeof props.importaBackupCards !== 'function' || importing) return;
-    setImporting(true);
-    Promise.resolve(props.importaBackupCards(importPreview.cards))
-      .then(function () {
-        setImportPreview(null);
-      })
-      .catch(function () {
-        setImportErr('Importazione non riuscita.');
-      })
-      .finally(function () {
-        setImporting(false);
-      });
+    if (
+      !scaricaFileTesto(json, 'scuolaboard-backup-' + annoSlug() + '.json', 'application/json;charset=utf-8') &&
+      props.showToast
+    ) {
+      props.showToast('Esportazione non riuscita in questo browser', 'err');
+    }
   }
 
   return (
@@ -222,7 +177,7 @@ function PrintModal(props: any) {
             color: '#0f172a',
             maxWidth: 800,
             margin: '0 auto',
-            borderRadius: 14,
+            borderRadius: 8,
             padding: '36px 40px',
             boxShadow: '0 12px 40px rgba(0,0,0,.4)',
           }}
@@ -273,7 +228,7 @@ function PrintModal(props: any) {
                 className="print-card"
                 style={{
                   border: '1px solid #cbd5e1',
-                  borderRadius: 10,
+                  borderRadius: 6,
                   padding: '12px 16px',
                   marginBottom: 12,
                   breakInside: 'avoid',
@@ -338,7 +293,7 @@ function PrintModal(props: any) {
             padding: '10px 20px',
             background: 'var(--sb-btn-soft-bg)',
             border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 11,
+            borderRadius: 6,
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 700,
@@ -357,7 +312,7 @@ function PrintModal(props: any) {
             padding: '10px 18px',
             background: 'var(--sb-btn-soft-bg)',
             border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 11,
+            borderRadius: 6,
             cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
             fontSize: 13,
             fontWeight: 700,
@@ -377,7 +332,7 @@ function PrintModal(props: any) {
             padding: '10px 18px',
             background: 'var(--sb-btn-soft-bg)',
             border: '1px solid var(--sb-btn-soft-border)',
-            borderRadius: 11,
+            borderRadius: 6,
             cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
             fontSize: 13,
             fontWeight: 700,
@@ -398,7 +353,7 @@ function PrintModal(props: any) {
               padding: '10px 18px',
               background: 'var(--sb-btn-soft-bg)',
               border: '1px solid var(--sb-btn-soft-border)',
-              borderRadius: 11,
+              borderRadius: 6,
               cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
               fontSize: 13,
               fontWeight: 700,
@@ -422,15 +377,13 @@ function PrintModal(props: any) {
             <button
               type="button"
               aria-label="Importa backup bacheca da JSON"
-              onClick={function () {
-                if (fileInputRef.current) fileInputRef.current.click();
-              }}
+              onClick={apriPicker}
               className="print-hide"
               style={{
                 padding: '10px 18px',
                 background: 'var(--sb-btn-soft-bg)',
                 border: '1px solid var(--sb-btn-soft-border)',
-                borderRadius: 11,
+                borderRadius: 6,
                 cursor: 'pointer',
                 fontSize: 13,
                 fontWeight: 700,
@@ -450,7 +403,7 @@ function PrintModal(props: any) {
               background: 'var(--sb-danger-soft-bg)',
               border: '1px solid var(--sb-danger-soft-border)',
               color: 'var(--sb-danger-fg)',
-              borderRadius: 10,
+              borderRadius: 8,
               padding: '8px 12px',
               fontSize: 12,
               fontWeight: 700,
@@ -473,7 +426,7 @@ function PrintModal(props: any) {
               background: 'var(--sb-primary-soft-bg)',
               border: '1px solid var(--sb-primary-soft-border)',
               color: 'var(--sb-primary-fg)',
-              borderRadius: 10,
+              borderRadius: 8,
               padding: '8px 12px',
               fontSize: 12,
               fontWeight: 700,
@@ -495,7 +448,7 @@ function PrintModal(props: any) {
                   background: 'var(--sb-accent-grad)',
                   border: 'none',
                   color: '#fff',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   padding: '5px 12px',
                   fontSize: 11.5,
                   fontWeight: 800,
@@ -507,14 +460,12 @@ function PrintModal(props: any) {
               <button
                 type="button"
                 disabled={importing}
-                onClick={function () {
-                  setImportPreview(null);
-                }}
+                onClick={annullaPreview}
                 style={{
                   background: 'var(--sb-btn-soft-bg)',
                   border: '1px solid var(--sb-btn-soft-border)',
                   color: 'var(--sb-text-2)',
-                  borderRadius: 999,
+                  borderRadius: 6,
                   padding: '5px 12px',
                   fontSize: 11.5,
                   fontWeight: 700,
@@ -537,7 +488,7 @@ function PrintModal(props: any) {
             padding: '10px 22px',
             background: 'var(--sb-accent-grad)',
             border: 'none',
-            borderRadius: 11,
+            borderRadius: 6,
             cursor: cards.length === 0 ? 'not-allowed' : 'pointer',
             fontSize: 13,
             fontWeight: 800,

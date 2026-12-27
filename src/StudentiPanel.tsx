@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { compareStudenti, sanitizeCsvCell } from './utils/format.ts';
 import { scaricaFileTesto } from './utils/backup-anno.ts';
 import { chiaveStudente, estraiStudenteCasuale } from './utils/sorteggio.ts';
+import { useCopyFeedback } from './hooks/useCopyFeedback.ts';
 
 export const STUDENTI_PAGE_SIZE = 80;
 
@@ -13,6 +14,7 @@ function StudentiPanel(props: any) {
   var [limiteStudenti, setLimiteStudenti] = useState(STUDENTI_PAGE_SIZE);
   var [estratto, setEstratto] = useState<any>(null);
   var [giaEstratti, setGiaEstratti] = useState<string[]>([]);
+  var copyEmail = useCopyFeedback(2000);
   var studenti = $.studenti || [];
 
   var stats = useMemo(
@@ -108,6 +110,22 @@ function StudentiPanel(props: any) {
     [candidatiFiltrati, giaEstratti]
   );
 
+  // Disambigua le aria-label delle select solo in presenza di omonimi per nome.
+  var nomiDuplicati = useMemo(
+    function () {
+      var conteggi: Record<string, number> = {};
+      var dup = new Set<string>();
+      studenti.forEach(function (s: any) {
+        var key = String((s && s.nome) || '').trim().toLowerCase();
+        if (!key) return;
+        conteggi[key] = (conteggi[key] || 0) + 1;
+        if (conteggi[key] === 2) dup.add(key);
+      });
+      return dup;
+    },
+    [studenti]
+  );
+
   var gruppiVisibili = useMemo(
     function () {
       if (candidatiFiltrati.length <= limiteStudenti) {
@@ -136,7 +154,6 @@ function StudentiPanel(props: any) {
         <div
           className="surface-card"
           style={{
-            borderRadius: 18,
             padding: '20px 22px',
             marginBottom: 14,
             display: 'flex',
@@ -187,7 +204,7 @@ function StudentiPanel(props: any) {
                 $.loadStudenti();
               }}
               className="btn btn-primary"
-              style={{ padding: '9px 18px', fontWeight: 800, cursor: 'pointer', borderRadius: 999 }}
+              style={{ padding: '9px 18px', fontWeight: 800, cursor: 'pointer' }}
             >
               🔄 Carica studenti
             </button>
@@ -195,6 +212,7 @@ function StudentiPanel(props: any) {
               <>
                 <button
                   type="button"
+                  disabled={candidatiFiltrati.length === 0}
                   onClick={function () {
                     var seen = new Set<string>();
                     var emails: string[] = [];
@@ -210,27 +228,21 @@ function StudentiPanel(props: any) {
                       return;
                     }
                     var testo = emails.join(', ');
-                    if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-                      navigator.clipboard
-                        .writeText(testo)
-                        .then(function () {
-                          if ($.showToast) $.showToast('✉️ ' + emails.length + ' email copiate negli appunti');
-                        })
-                        .catch(function () {
-                          if ($.showToast) $.showToast('Copia negli appunti non riuscita', 'err');
-                        });
+                    if (copyEmail.copia(testo)) {
+                      if ($.showToast) $.showToast('✉️ ' + emails.length + ' email copiate negli appunti');
                     } else if ($.showToast) {
                       $.showToast('Appunti non disponibili in questo browser', 'err');
                     }
                   }}
                   title="Copia gli indirizzi email degli studenti filtrati"
                   className="btn btn-ghost"
-                  style={{ padding: '9px 14px', fontWeight: 700, borderRadius: 999 }}
+                  style={{ padding: '9px 14px', fontWeight: 700 }}
                 >
-                  ✉️ Copia email
+                  {copyEmail.copiato ? '✓ Email copiate' : '✉️ Copia email'}
                 </button>
                 <button
                   type="button"
+                  disabled={candidatiFiltrati.length === 0}
                   onClick={function () {
                     // Esporta gli studenti visibili (tutti o filtrati) in CSV con separatore ';' e BOM UTF-8.
                     var daEsportare = candidatiFiltrati;
@@ -263,7 +275,7 @@ function StudentiPanel(props: any) {
                       : 'Esporta tutti gli studenti in CSV'
                   }
                   className="btn btn-ghost"
-                  style={{ padding: '9px 16px', fontWeight: 700, borderRadius: 999 }}
+                  style={{ padding: '9px 16px', fontWeight: 700 }}
                 >
                   {'📥 Esporta CSV' + (candidatiFiltrati.length > 0 ? ' (' + candidatiFiltrati.length + ')' : '')}
                 </button>
@@ -714,7 +726,15 @@ function StudentiPanel(props: any) {
                             </div>
                             {$.isProf && (
                               <select
-                                aria-label={'Assegna classe a ' + (s.nome || 'studente')}
+                                aria-label={
+                                  'Assegna classe a ' +
+                                  (function () {
+                                    var nk = String(s.nome || '').trim().toLowerCase();
+                                    return nk && nomiDuplicati.has(nk) && s.cognome
+                                      ? String(s.nome).trim() + ' ' + String(s.cognome).trim()
+                                      : s.nome || 'studente';
+                                  })()
+                                }
                                 value={s.classe || ''}
                                 onChange={function (e: any) {
                                   $.aggiornaClasseStudente(s.uid, e.target.value || null);
