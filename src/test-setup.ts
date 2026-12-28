@@ -1,6 +1,6 @@
 // test-setup.js — Set up React globals and mocks for Vitest
 import React from 'react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { configure } from '@testing-library/dom';
 
 // Isolamento `localStorage` in-memory per-worker su Node >= 25 (workaround per

@@ -2,7 +2,7 @@
 // Copre: risoluzione preferenza (salvata → sistema → default), applicazione
 // data-theme su html/body + colorScheme, e toggle. Nessuna dipendenza da
 // jsdom: getInitialTheme accetta storage/matchMedia come parametri.
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { THEME_KEY, THEME_LIGHT, THEME_DARK, getInitialTheme, applyTheme, nextTheme, type Theme } from './theme.ts';
 
 function fakeStorage(initial: Record<string, string>): Pick<Storage, 'getItem'> {
@@ -31,7 +31,15 @@ describe('getInitialTheme', () => {
   });
 
   it('default scuro senza storage né matchMedia', () => {
-    expect(getInitialTheme()).toBe('dark');
+    // jsdom 31+ implementa window.matchMedia nativamente: azzeriamo temporaneamente
+    // i globali per esercitare il vero fallback default scuro.
+    vi.stubGlobal('localStorage', undefined);
+    vi.stubGlobal('matchMedia', undefined);
+    try {
+      expect(getInitialTheme()).toBe('dark');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('non crasha se localStorage/matcMedia lanciano (privacy mode)', () => {

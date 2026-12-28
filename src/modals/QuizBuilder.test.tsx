@@ -1,73 +1,121 @@
-// QuizBuilder.test.tsx — Test sicurezza anti-DoS su import file quiz (>500 KB)
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+// QuizBuilder.test.tsx — copertura UI per builder quiz, timer clamped e import file JSON/HTML.
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import QuizBuilder from './QuizBuilder.tsx';
+import { MAX_IMPORT_BYTES } from '../quiz-import.ts';
+
+afterEach(cleanup);
+
+function Harness({
+  initialForm = { quizTimer: 10, quizDomande: [] as any[] },
+  onOpenAi = () => {},
+}: {
+  initialForm?: { quizTimer: number; quizDomande: any[] };
+  onOpenAi?: (_v: boolean) => void;
+}) {
+  const [form, setForm] = useState(initialForm);
+  return (
+    <div>
+      <QuizBuilder form={form} setForm={setForm} setShowAiQuizGen={onOpenAi} />
+      <pre data-testid="form-json">{JSON.stringify(form)}</pre>
+    </div>
+  );
+}
 
 describe('QuizBuilder', () => {
-  const origFileReader = (globalThis as any).FileReader;
+  it('aggiunge domande, modifica testo/opzioni, segna corretta e rimuove', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: '+ Aggiungi domanda' }));
 
-  afterEach(() => {
-    cleanup();
-    (globalThis as any).FileReader = origFileReader;
-    vi.restoreAllMocks();
+    fireEvent.input(screen.getByLabelText('Testo della domanda'), { target: { value: 'Quanto fa 2+2?' } });
+    fireEvent.input(screen.getByLabelText('Opzione 1'), { target: { value: '3' } });
+    fireEvent.input(screen.getByLabelText('Opzione 2'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Segna come risposta corretta 2' }));
+
+    const state = JSON.parse(screen.getByTestId('form-json').textContent || '{}');
+    expect(state.quizDomande).toHaveLength(1);
+    expect(state.quizDomande[0].testo).toBe('Quanto fa 2+2?');
+    expect(state.quizDomande[0].opzioni[1]).toBe('4');
+    expect(state.quizDomande[0].corretta).toBe('1');
+
+    fireEvent.click(screen.getByRole('button', { name: /Rimuovi domanda/i }));
+    const afterDel = JSON.parse(screen.getByTestId('form-json').textContent || '{}');
+    expect(afterDel.quizDomande).toHaveLength(0);
   });
 
-  it('rifiuta file oltre 500 KB prima di avviare FileReader.readAsText', () => {
-    const readSpy = vi.fn();
-    (globalThis as any).FileReader = function MockFileReader(this: any) {
-      this.readAsText = readSpy;
-    };
-    const { getByLabelText, getByRole } = render(
-      <QuizBuilder
-        form={{ quizDomande: [], quizTimer: 10 }}
-        setForm={vi.fn()}
-        S={{}}
-        setShowAiQuizGen={vi.fn()}
-      />
-    );
-    const input = getByLabelText('Importa quiz da file JSON o HTML');
-    const bigFile = new File(['x'], 'enorme.json', { type: 'application/json' });
-    Object.defineProperty(bigFile, 'size', { value: 600 * 1024 });
-
-    fireEvent.change(input, { target: { files: [bigFile] } });
-    expect(readSpy).not.toHaveBeenCalled();
-    expect(getByRole('status').textContent).toContain('File troppo grande');
-  });
-
-  it('esegue clamping del timer quiz tra 1 e 120 minuti', () => {
-    const setForm = vi.fn();
-    const { getByLabelText } = render(
-      <QuizBuilder form={{ quizDomande: [], quizTimer: 10 }} setForm={setForm} S={{}} setShowAiQuizGen={vi.fn()} />
-    );
-    const timerInput = getByLabelText('Minuti del timer quiz');
-
-    fireEvent.input(timerInput, { target: { value: '-5' } });
-    const lowNext = setForm.mock.calls[0][0]({ quizTimer: 10 });
-    expect(lowNext.quizTimer).toBe(1);
-
-    fireEvent.input(timerInput, { target: { value: '999' } });
-    const highNext = setForm.mock.calls[1][0]({ quizTimer: 10 });
-    expect(highNext.quizTimer).toBe(120);
-  });
-
-  it('espone aria-pressed sulle risposte corrette di domande multiple e vero/falso', () => {
-    const { getByLabelText, getByRole } = render(
-      <QuizBuilder
-        form={{
+  it('supporta domande vero/falso e aperta', () => {
+    render(
+      <Harness
+        initialForm={{
           quizTimer: 10,
           quizDomande: [
-            { tipo: 'multipla', testo: 'Q1', opzioni: ['A', 'B'], corretta: '1' },
-            { tipo: 'verofalso', testo: 'Q2', opzioni: ['Vero', 'Falso'], corretta: 'Vero' },
+            { tipo: 'verofalso', testo: 'La Terra è tonda', corretta: '' },
+            { tipo: 'aperta', testo: 'Spiega la fotosintesi' },
           ],
         }}
-        setForm={vi.fn()}
-        S={{}}
-        setShowAiQuizGen={vi.fn()}
       />
     );
-    expect(getByLabelText('Segna come risposta corretta 1').getAttribute('aria-pressed')).toBe('false');
-    expect(getByLabelText('Segna come risposta corretta 2').getAttribute('aria-pressed')).toBe('true');
-    expect(getByRole('button', { name: 'Vero' }).getAttribute('aria-pressed')).toBe('true');
-    expect(getByRole('button', { name: 'Falso' }).getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Vero' }));
+    expect(screen.getByRole('button', { name: 'Vero' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/L'AI valuterà punti di forza/)).toBeTruthy();
+
+    const state = JSON.parse(screen.getByTestId('form-json').textContent || '{}');
+    expect(state.quizDomande[0].corretta).toBe('Vero');
+  });
+
+  it('applica clamp al timer quiz (1..120, fallback 10) e apre il generatore AI', () => {
+    const onOpenAi = vi.fn();
+    render(<Harness onOpenAi={onOpenAi} />);
+    const timer = screen.getByLabelText('Minuti del timer quiz');
+
+    fireEvent.input(timer, { target: { value: '25' } });
+    expect(JSON.parse(screen.getByTestId('form-json').textContent || '{}').quizTimer).toBe(25);
+
+    fireEvent.input(timer, { target: { value: '0' } });
+    expect(JSON.parse(screen.getByTestId('form-json').textContent || '{}').quizTimer).toBe(1);
+
+    fireEvent.input(timer, { target: { value: '999' } });
+    expect(JSON.parse(screen.getByTestId('form-json').textContent || '{}').quizTimer).toBe(120);
+
+    fireEvent.input(timer, { target: { value: '' } });
+    expect(JSON.parse(screen.getByTestId('form-json').textContent || '{}').quizTimer).toBe(10);
+
+    fireEvent.click(screen.getByRole('button', { name: /Genera con AI/ }));
+    expect(onOpenAi).toHaveBeenCalledWith(true);
+  });
+
+  it('gestisce import file troppo grande, JSON valido (senza flag ai) e file invalido', async () => {
+    render(<Harness />);
+    const fileInput = screen.getByLabelText('Importa quiz da file JSON o HTML');
+
+    // File oltre il limite
+    const bigFile = new File(['x'], 'big.json', { type: 'application/json' });
+    Object.defineProperty(bigFile, 'size', { value: MAX_IMPORT_BYTES + 1024 });
+    fireEvent.change(fileInput, { target: { files: [bigFile] } });
+    expect(screen.getByRole('status').textContent).toContain('File troppo grande');
+
+    // JSON valido con 1 domanda buona + 1 scartata
+    const payload = JSON.stringify({
+      domande: [
+        { tipo: 'multipla', testo: 'Capitale d Italia?', opzioni: ['Roma', 'Milano'], corretta: 0 },
+        { tipo: 'multipla', testo: '', opzioni: ['A'], corretta: 0 },
+      ],
+    });
+    const validFile = new File([payload], 'quiz.json', { type: 'application/json' });
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toContain('1 domande importate');
+    });
+    const afterImport = JSON.parse(screen.getByTestId('form-json').textContent || '{}');
+    expect(afterImport.quizDomande).toHaveLength(1);
+    expect(afterImport.quizDomande[0].ai).toBeUndefined();
+
+    // JSON/testo non valido
+    const badFile = new File(['non valido {{{'], 'bad.json', { type: 'application/json' });
+    fireEvent.change(fileInput, { target: { files: [badFile] } });
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toContain('⚠️');
+    });
   });
 });

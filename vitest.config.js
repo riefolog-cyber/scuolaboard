@@ -19,6 +19,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    pool: 'vmThreads',
     setupFiles: ['./src/test-setup.js'],
     globals: true,
     include: ['src/**/*.test.{ts,tsx}'],
@@ -41,9 +42,9 @@ export default defineConfig({
       // ogni modulo nuovo, e un commento con un numero vecchio è peggio di
       // nessun numero.
       thresholds: {
-        lines: 82,
-        statements: 80,
-        functions: 75,
+        lines: 83,
+        statements: 81,
+        functions: 77,
         branches: 72,
       },
     },
