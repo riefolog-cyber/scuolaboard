@@ -117,7 +117,7 @@ function LightboxModal(props: any) {
       )}
       {
         <img
-          src={imgSrc}
+          src={imgSrc || undefined}
           alt={lb.didascalia || ''}
           onClick={function (e: any) {
             e.stopPropagation();

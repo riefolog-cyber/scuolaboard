@@ -42,7 +42,7 @@ export default defineConfig({
       // ogni modulo nuovo, e un commento con un numero vecchio è peggio di
       // nessun numero.
       thresholds: {
-        lines: 83,
+        lines: 84,
         statements: 81,
         functions: 77,
         branches: 72,

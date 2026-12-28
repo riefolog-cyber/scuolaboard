@@ -247,4 +247,54 @@ describe('PrintModal', () => {
     });
     expect(screen.getByRole('status')).toHaveTextContent(/Pronte 1 card da importare/);
   });
+
+  it('nasconde il Piano della settimana se non ci sono scadenze imminenti', () => {
+    renderModal();
+    expect(screen.queryByRole('region', { name: 'Piano della settimana' })).toBeNull();
+  });
+
+  it('mostra il Piano della settimana, supporta lo switch 7/14 giorni e copia per registro', () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    const now = Date.now();
+    const cards = [
+      {
+        id: 's1',
+        titolo: 'Verifica algebra',
+        tipo: 'compito',
+        classi: ['3A'],
+        scadenza: new Date(now + 2 * 24 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: 's2',
+        titolo: 'Consegna lab',
+        tipo: 'nota',
+        classi: ['TUTTE'],
+        classiEscluse: ['3AO'],
+        scadenza: new Date(now + 10 * 24 * 3600 * 1000).toISOString(),
+      },
+    ];
+    renderModal({ visibleSorted: cards, filterClasse: 'tutte' });
+
+    const region = screen.getByRole('region', { name: 'Piano della settimana' });
+    expect(region).toHaveTextContent('PIANO DELLA SETTIMANA');
+    expect(region).toHaveTextContent('1 in scadenza');
+    expect(region).toHaveTextContent('Verifica algebra');
+    expect(region).not.toHaveTextContent('Consegna lab');
+
+    fireEvent.click(screen.getByRole('button', { name: '14 giorni' }));
+    expect(region).toHaveTextContent('2 in scadenza');
+    expect(region).toHaveTextContent('Consegna lab');
+    expect(region).toHaveTextContent('Tutte le classi tranne 3AO');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copia piano della settimana per registro' }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copied = writeText.mock.calls[0][0];
+    expect(copied).toContain('PIANO DELLA SETTIMANA — prossimi 14 giorni');
+    expect(copied).toContain('Verifica algebra [COMPITO · 3A]');
+    expect(copied).toContain('Consegna lab [NOTA · Tutte le classi tranne 3AO]');
+  });
 });

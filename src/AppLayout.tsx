@@ -19,6 +19,7 @@ import FAB from './FAB.tsx';
 import Toasts from './Toasts.tsx';
 import ScrollToTop from './ScrollToTop.tsx';
 import { ordinaBacheca, type OrdineBacheca } from './utils/ordina-bacheca.ts';
+import { leggiSalvate, toggleSalvata, unioneSalvate } from './utils/salvate.ts';
 import FocusTrap from './modals/focusTrap.tsx';
 import Modals from './Modals.tsx';
 
@@ -133,6 +134,25 @@ function AppLayout(props: any) {
   var [qfTipo, setQfTipo] = useState('tutti');
   var [qfStato, setQfStato] = useState('tutti');
   var [qfExtra, setQfExtra] = useState('tutti');
+  var userUid = $base.user && $base.user.uid ? String($base.user.uid) : '';
+  var [salvateLocali, setSalvateLocali] = useState<string[]>(function () {
+    return leggiSalvate(userUid);
+  });
+  useEffect(
+    function () {
+      setSalvateLocali(leggiSalvate(userUid));
+    },
+    [userUid]
+  );
+  function toggleSalvataCard(cardId: string | number) {
+    setSalvateLocali(toggleSalvata(userUid, cardId));
+  }
+  var salvateSet = useMemo(
+    function () {
+      return unioneSalvate(salvateLocali, $base.preferiti);
+    },
+    [salvateLocali, $base.preferiti]
+  );
   // Filtri avanzati chiusi di default: la bacheca resta pulita su una riga sola.
   var [showFiltriToolbar, setShowFiltriToolbar] = useState(function () {
     try {
@@ -330,12 +350,13 @@ function AppLayout(props: any) {
           if (!nonLetta && !inScadenza7g) return false;
         }
         if (qfStato === 'avviso' && !($base.isProf && sospesiSet.has(String(c.id)))) return false;
+        if (qfStato === 'salvate' && !salvateSet.has(String(c.id))) return false;
         if (qfExtra === 'allegati' && !(c.allegati && c.allegati.length)) return false;
         if (qfExtra === 'quiz' && !(c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length))) return false;
         return true;
       });
     },
-    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, qfTipo, qfStato, qfExtra, $base.isProf, sospesiSet]
+    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, qfTipo, qfStato, qfExtra, $base.isProf, sospesiSet, salvateSet]
   );
 
   var overview = useMemo(
@@ -363,6 +384,7 @@ function AppLayout(props: any) {
         scadenza: 0,
         dafare: 0,
         avviso: 0,
+        salvate: 0,
         allegati: 0,
         quizc: 0,
       };
@@ -374,6 +396,7 @@ function AppLayout(props: any) {
         var nonLettaC = !!(seen && !seen.has(String(c.id)));
         if (nonLettaC) out.nuove++;
         if (c.pinned) out.fissate++;
+        if (salvateSet.has(String(c.id))) out.salvate++;
         var inScadenza7gC = false;
         if (c.scadenza) {
           var ts = new Date(c.scadenza).getTime();
@@ -387,7 +410,7 @@ function AppLayout(props: any) {
       }
       return out;
     },
-    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.isProf, sospesiSet]
+    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.isProf, sospesiSet, salvateSet]
   );
 
   var sortedFiltered = useMemo(
@@ -410,6 +433,8 @@ function AppLayout(props: any) {
     quickFilterActive: quickFilterActive,
     showScorciatoie: showScorciatoie,
     setShowScorciatoie: setShowScorciatoie,
+    salvateSet: salvateSet,
+    toggleSalvataCard: toggleSalvataCard,
   });
 
   if (typeof $.authLoad === 'undefined') $.authLoad = true;
@@ -600,6 +625,31 @@ function AppLayout(props: any) {
                       <span>✨ Nuove</span>
                       <span style={{ opacity: 0.72, marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>
                         {counts.nuove}
+                      </span>
+                    </button>
+                  )}
+
+                  {(counts.salvate > 0 || qfStato === 'salvate') && (
+                    <button
+                      type="button"
+                      className={'view-toggle-btn' + (qfStato === 'salvate' ? ' active' : '')}
+                      aria-pressed={qfStato === 'salvate'}
+                      aria-label="Filtra card da rileggere"
+                      title="Mostra solo i segnalibri personali da rileggere"
+                      onClick={function () {
+                        setQfStato(qfStato === 'salvate' ? 'tutti' : 'salvate');
+                      }}
+                      style={{
+                        padding: '4px 11px',
+                        fontSize: 11.5,
+                        borderRadius: 6,
+                        minHeight: 28,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <span>🔖 Da rileggere</span>
+                      <span style={{ opacity: 0.72, marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>
+                        {counts.salvate}
                       </span>
                     </button>
                   )}

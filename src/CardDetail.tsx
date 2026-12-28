@@ -940,6 +940,30 @@ function CardDetail__({ $: props$ }: any) {
               );
             })}
             <span style={{ flex: 1 }} />
+            {(function () {
+              var isSalvata = !!($.salvateSet && typeof $.salvateSet.has === 'function' && $.salvateSet.has(String(c.id)));
+              return (
+                <button
+                  type="button"
+                  aria-pressed={isSalvata}
+                  aria-label={isSalvata ? 'Rimuovi da rileggere' : 'Segna da rileggere'}
+                  title={isSalvata ? 'Rimuovi dai segnalibri personali' : 'Salva tra le card da rileggere'}
+                  onClick={function (e: any) {
+                    e.stopPropagation();
+                    if (typeof $.toggleSalvataCard === 'function') $.toggleSalvataCard(c.id);
+                    else if (typeof $.togglePreferito === 'function') $.togglePreferito(c.id);
+                  }}
+                  className="cd-pill"
+                  style={{
+                    background: isSalvata ? 'var(--sb-warn-soft-bg)' : 'var(--sb-btn-soft-bg)',
+                    border: '1px solid ' + (isSalvata ? 'var(--sb-warn-soft-border)' : 'var(--sb-btn-soft-border)'),
+                    color: isSalvata ? 'var(--sb-warn-fg)' : 'var(--sb-text-2)',
+                  }}
+                >
+                  {isSalvata ? '🔖 Salvata' : '🔖 Da rileggere'}
+                </button>
+              );
+            })()}
             {$.isProf && !$.simulaSt && (
               <button
                 type="button"

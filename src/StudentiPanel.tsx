@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { compareStudenti, sanitizeCsvCell } from './utils/format.ts';
 import { scaricaFileTesto } from './utils/backup-anno.ts';
 import { chiaveStudente, estraiStudenteCasuale } from './utils/sorteggio.ts';
+import { generaGruppiCasuali, formatGruppiTesto } from './utils/gruppi.ts';
 import { useCopyFeedback } from './hooks/useCopyFeedback.ts';
 
 export const STUDENTI_PAGE_SIZE = 80;
@@ -14,7 +15,11 @@ function StudentiPanel(props: any) {
   var [limiteStudenti, setLimiteStudenti] = useState(STUDENTI_PAGE_SIZE);
   var [estratto, setEstratto] = useState<any>(null);
   var [giaEstratti, setGiaEstratti] = useState<string[]>([]);
+  var [gruppiModo, setGruppiModo] = useState<'numero' | 'dimensione'>('numero');
+  var [gruppiVal, setGruppiVal] = useState(3);
+  var [gruppiGenerati, setGruppiGenerati] = useState<any[][] | null>(null);
   var copyEmail = useCopyFeedback(2000);
+  var copyGruppi = useCopyFeedback(2000);
   var studenti = $.studenti || [];
 
   var stats = useMemo(
@@ -54,6 +59,8 @@ function StudentiPanel(props: any) {
   useEffect(
     function () {
       setLimiteStudenti(STUDENTI_PAGE_SIZE);
+      setGruppiGenerati(null);
+      copyGruppi.resetCopiato();
     },
     [filtro, classeEffettiva]
   );
@@ -603,6 +610,158 @@ function StudentiPanel(props: any) {
                     🎲 Estrai
                   </button>
                 </div>
+              </div>
+            )}
+
+            {candidatiFiltrati.length >= 2 && (
+              <div
+                style={{
+                  background: 'var(--sb-surface)',
+                  border: '1px solid var(--sb-line)',
+                  borderRadius: 10,
+                  padding: '10px 14px',
+                  marginBottom: 14,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <span style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--sb-text-2)', letterSpacing: 0.6 }}>
+                    👥 GRUPPI DI LAVORO
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <select
+                      aria-label="Modalità gruppi"
+                      value={gruppiModo}
+                      onChange={function (e: any) {
+                        setGruppiModo(e.target.value === 'dimensione' ? 'dimensione' : 'numero');
+                      }}
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: 6,
+                        border: '1px solid var(--sb-line-strong)',
+                        background: 'var(--sb-input-bg)',
+                        color: 'var(--sb-text-1)',
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <option value="numero">N gruppi</option>
+                      <option value="dimensione">Max per gruppo</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={2}
+                      max={12}
+                      aria-label="Valore gruppi"
+                      value={gruppiVal}
+                      onChange={function (e: any) {
+                        var v = parseInt(e.target.value, 10);
+                        setGruppiVal(isNaN(v) ? 2 : Math.max(2, Math.min(12, v)));
+                      }}
+                      style={{
+                        width: 52,
+                        padding: '4px 6px',
+                        borderRadius: 6,
+                        border: '1px solid var(--sb-line-strong)',
+                        background: 'var(--sb-input-bg)',
+                        color: 'var(--sb-text-1)',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        textAlign: 'center',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      aria-label="Genera gruppi casuali"
+                      onClick={function () {
+                        setGruppiGenerati(
+                          generaGruppiCasuali(candidatiFiltrati, { modo: gruppiModo, valore: gruppiVal })
+                        );
+                      }}
+                      style={{ minHeight: 30, padding: '4px 12px' }}
+                    >
+                      🔀 Genera gruppi
+                    </button>
+                    {gruppiGenerati && gruppiGenerati.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          aria-label="Copia gruppi negli appunti"
+                          onClick={function () {
+                            var labelClasse = classeAttiva !== 'tutte' ? classeAttiva : '';
+                            copyGruppi.copia(formatGruppiTesto(gruppiGenerati || [], labelClasse));
+                          }}
+                          style={{ minHeight: 30, padding: '4px 10px' }}
+                        >
+                          {copyGruppi.copiato ? '✓ Copiati' : '📋 Copia'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          aria-label="Chiudi gruppi generati"
+                          onClick={function () {
+                            setGruppiGenerati(null);
+                          }}
+                          style={{ minHeight: 30, padding: '4px 8px' }}
+                        >
+                          ✕
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+                {gruppiGenerati && gruppiGenerati.length > 0 && (
+                  <div
+                    data-testid="gruppi-generati"
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
+                      gap: 8,
+                      marginTop: 10,
+                    }}
+                  >
+                    {gruppiGenerati.map(function (gr, gi) {
+                      return (
+                        <div
+                          key={gi}
+                          style={{
+                            background: 'var(--sb-bubble)',
+                            border: '1px solid var(--sb-line-strong)',
+                            borderRadius: 6,
+                            padding: '8px 10px',
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: 800,
+                              color: 'var(--sb-primary-fg)',
+                              marginBottom: 4,
+                            }}
+                          >
+                            {'Gruppo ' + (gi + 1) + ' (' + gr.length + ')'}
+                          </div>
+                          <div style={{ fontSize: 12, color: 'var(--sb-text-1)', lineHeight: 1.5 }}>
+                            {gr
+                              .map(function (s: any) {
+                                return (((s && s.cognome) || '') + ' ' + ((s && s.nome) || '')).trim() || 'Studente';
+                              })
+                              .join(', ')}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 

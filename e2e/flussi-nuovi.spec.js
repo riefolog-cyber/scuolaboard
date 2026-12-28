@@ -157,6 +157,11 @@ test.describe('Flussi nuovi (verifica Chrome reale)', () => {
     await page.getByRole('button', { name: 'Reset giro sorteggio' }).click();
     await expect(page.getByText('Estratti 0/2')).toBeVisible();
 
+    await page.getByRole('button', { name: 'Genera gruppi casuali' }).click();
+    await expect(page.getByTestId('gruppi-generati')).toBeVisible();
+    await expect(page.getByText(/Gruppo 1/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copia gruppi negli appunti' })).toBeVisible();
+
     await page.getByLabel('Filtra studenti').fill('nessun-risultato-xyz');
     await expect(page.getByRole('button', { name: /Copia email/ })).toBeDisabled();
     await expect(page.getByRole('button', { name: /Esporta CSV/ })).toBeDisabled();
@@ -320,6 +325,65 @@ test.describe('Flussi nuovi (verifica Chrome reale)', () => {
     await expect(page.getByRole('button', { name: 'Proietta card su LIM' })).toBeVisible();
 
     await page.keyboard.press('Escape');
+    expectNoFatalErrors(consoleErrors);
+  });
+
+  test('Segnalibri personali Da rileggere: salvataggio da CardDetail, filtro rapido e reset', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Quiz sulle frazioni').first()).toBeVisible({ timeout: 5000 });
+
+    await page.getByText('Lezione su X').first().click();
+    const detail = page.getByRole('dialog');
+    await expect(detail).toBeVisible({ timeout: 5000 });
+    await detail.getByRole('button', { name: 'Segna da rileggere' }).click();
+    await expect(detail.getByRole('button', { name: 'Rimuovi da rileggere' })).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(detail).toBeHidden({ timeout: 5000 });
+
+    const btnSalvate = page.getByRole('button', { name: 'Filtra card da rileggere' });
+    await expect(btnSalvate).toBeVisible();
+    await expect(btnSalvate).toContainText('1');
+    await btnSalvate.click();
+    await expect(btnSalvate).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Lezione su X').first()).toBeVisible();
+    await expect(page.getByText('Quiz sulle frazioni')).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Pulisci/ }).click();
+    await expect(btnSalvate).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('Quiz sulle frazioni').first()).toBeVisible();
+
+    expectNoFatalErrors(consoleErrors);
+  });
+
+  test('Piano della settimana in PrintModal: switch 7/14 giorni e copia per registro', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS + '?a11y=1', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Card con scadenza').first()).toBeVisible({ timeout: 10000 });
+
+    await page.getByRole('button', { name: /Stampa/i }).click();
+    const dialog = page.getByRole('dialog', { name: 'Anteprima stampa' });
+    await expect(dialog).toBeVisible({ timeout: 5000 });
+
+    const piano = dialog.getByRole('region', { name: 'Piano della settimana' });
+    await expect(piano).toBeVisible();
+    await expect(piano).toContainText('PIANO DELLA SETTIMANA');
+    await expect(piano).toContainText('Card con scadenza');
+
+    const btn14 = piano.getByRole('button', { name: '14 giorni' });
+    const btn7 = piano.getByRole('button', { name: '7 giorni' });
+    await btn14.click();
+    await expect(btn14).toHaveAttribute('aria-pressed', 'true');
+    await btn7.click();
+    await expect(btn7).toHaveAttribute('aria-pressed', 'true');
+
+    await expect(piano.getByRole('button', { name: 'Copia piano della settimana per registro' })).toBeEnabled();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden({ timeout: 5000 });
     expectNoFatalErrors(consoleErrors);
   });
 });

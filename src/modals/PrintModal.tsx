@@ -2,9 +2,10 @@
 // Mostra un'anteprima "foglio" delle card VISIBILI (la griglia applica già i
 // filtri classe/anno) e stampa con window.print(). I pulsanti e il backdrop
 // sono nascosti alla stampa dalla regola @media print (classe .print-area).
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { etichettaClassi } from '../card-classi.ts';
 import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from '../utils/backup-anno.ts';
+import { selezionaPianoSettimana, formatPianoSettimanaTesto } from '../utils/piano-settimana.ts';
 import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 import { useBackupImport } from '../hooks/useBackupImport.ts';
 
@@ -20,6 +21,8 @@ function PrintModal(props: any) {
   // ATTENZIONE: nessun early-return prima degli hook (regola React: stesso
   // numero di hook a ogni render). Il return null arriva DOPO tutti gli hook.
   var { copiato, copia, resetCopiato } = useCopyFeedback(2000);
+  var copyPiano = useCopyFeedback(2000);
+  var [giorniPiano, setGiorniPiano] = useState<7 | 14>(7);
   var {
     importPreview,
     importErr,
@@ -37,6 +40,8 @@ function PrintModal(props: any) {
     function () {
       if (!props.showStampa) {
         resetCopiato();
+        copyPiano.resetCopiato();
+        setGiorniPiano(7);
         resetImport();
         return;
       }
@@ -72,6 +77,20 @@ function PrintModal(props: any) {
   if (fc === '_solo') filtri.push('solo prof');
   else if (fc && fc !== 'tutte') filtri.push('classe ' + fc);
   if (props.isProf && !props.simulaSt && filtri.length === 0) filtri.push('tutte le classi');
+
+  var pianoNowMs = Date.now();
+  var piano14 = selezionaPianoSettimana(cards, pianoNowMs, 14);
+  var pianoVoci = giorniPiano === 14 ? piano14 : selezionaPianoSettimana(cards, pianoNowMs, 7);
+
+  function copiaPianoSettimana() {
+    var testo = formatPianoSettimanaTesto(pianoVoci, {
+      anno: props.annoScolastico,
+      ambito: filtri.join(', '),
+      giorni: giorniPiano,
+    });
+    if (!testo) return;
+    copyPiano.copia(testo);
+  }
 
   function copiaTestoBacheca() {
     if (!cards.length) return;
@@ -210,6 +229,140 @@ function PrintModal(props: any) {
             >
               {fuori + ' card fuori dal foglio (proposte non approvate o nascoste).'}
             </div>
+          )}
+
+          {piano14.length > 0 && (
+            <section
+              aria-label="Piano della settimana"
+              style={{
+                border: '1px solid #cbd5e1',
+                background: '#f8fafc',
+                borderRadius: 6,
+                padding: '12px 14px',
+                marginBottom: 16,
+                breakInside: 'avoid',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  flexWrap: 'wrap',
+                  marginBottom: 8,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 12, fontWeight: 900, letterSpacing: 0.4, color: '#0f172a' }}>
+                    📅 PIANO DELLA SETTIMANA
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: '#3730a3',
+                      background: '#e0e7ff',
+                      borderRadius: 6,
+                      padding: '2px 8px',
+                    }}
+                  >
+                    {pianoVoci.length + ' in scadenza'}
+                  </span>
+                </div>
+                <div className="print-hide" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    aria-pressed={giorniPiano === 7}
+                    onClick={function () {
+                      setGiorniPiano(7);
+                    }}
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      border: '1px solid ' + (giorniPiano === 7 ? '#3730a3' : '#cbd5e1'),
+                      background: giorniPiano === 7 ? '#3730a3' : '#fff',
+                      color: giorniPiano === 7 ? '#fff' : '#334155',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    7 giorni
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={giorniPiano === 14}
+                    onClick={function () {
+                      setGiorniPiano(14);
+                    }}
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      border: '1px solid ' + (giorniPiano === 14 ? '#3730a3' : '#cbd5e1'),
+                      background: giorniPiano === 14 ? '#3730a3' : '#fff',
+                      color: giorniPiano === 14 ? '#fff' : '#334155',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    14 giorni
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Copia piano della settimana per registro"
+                    disabled={pianoVoci.length === 0}
+                    onClick={copiaPianoSettimana}
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      border: '1px solid #cbd5e1',
+                      background: '#fff',
+                      color: '#0f172a',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: pianoVoci.length === 0 ? 'not-allowed' : 'pointer',
+                      opacity: pianoVoci.length === 0 ? 0.5 : 1,
+                    }}
+                  >
+                    {copyPiano.copiato ? '✓ Copiato' : '📋 Copia per registro'}
+                  </button>
+                </div>
+              </div>
+              {pianoVoci.length === 0 ? (
+                <div style={{ fontSize: 11.5, color: '#475569' }}>
+                  Nessuna scadenza nei prossimi 7 giorni (usa &quot;14 giorni&quot; per ampliare).
+                </div>
+              ) : (
+                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 11.5, color: '#1e293b', lineHeight: 1.55 }}>
+                  {pianoVoci.map(function (v) {
+                    var oraTxt: string;
+                    try {
+                      oraTxt = new Date(v.scadenzaMs).toLocaleString('it-IT', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      });
+                    } catch (e) {
+                      oraTxt = fmtData(v.scadenzaIso);
+                    }
+                    return (
+                      <li key={v.id} style={{ marginBottom: 2 }}>
+                        <span style={{ color: '#475569', fontWeight: 700 }}>{oraTxt}</span>
+                        {' · '}
+                        <strong style={{ color: '#0f172a' }}>{v.titolo}</strong>
+                        <span style={{ color: '#475569' }}>
+                          {' [' + (v.tipo ? v.tipo.toUpperCase() : 'CARD') + ' · ' + v.classiLabel + ']'}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
           )}
 
           {cards.length === 0 && (
