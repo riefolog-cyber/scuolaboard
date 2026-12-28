@@ -74,4 +74,9 @@ describe('AulaTimer', () => {
     fireEvent.keyDown(document, { key: ' ', code: 'Space' });
     expect(screen.getAllByRole('button', { name: /Riprendi|Avvia/i }).length).toBeGreaterThanOrEqual(1);
   });
+
+  it('supporta initialOpen={true} per il caricamento lazy dal trigger in Header', () => {
+    render(<AulaTimer initialOpen={true} />);
+    expect(screen.getByRole('region', { name: 'Controlli timer da aula' })).toBeTruthy();
+  });
 });

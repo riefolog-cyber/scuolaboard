@@ -39,8 +39,8 @@ function suonaCampanella() {
   } catch (e) {}
 }
 
-function AulaTimer() {
-  var [aperto, setAperto] = useState(false);
+function AulaTimer(props?: { initialOpen?: boolean }) {
+  var [aperto, setAperto] = useState(Boolean(props && props.initialOpen));
   var [totaleSec, setTotaleSec] = useState(10 * 60);
   var [rimanenti, setRimanenti] = useState(10 * 60);
   var [attivo, setAttivo] = useState(false);

@@ -1,5 +1,5 @@
 // AppProvider.jsx · ScuolaBoard · Provider combinato per tutti i Context
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import AuthContext from './AuthContext.tsx';
 import CardsContext from './CardsContext.tsx';
 import ModalsContext from './ModalsContext.tsx';
@@ -24,8 +24,64 @@ import { useAuth } from '../auth.ts';
 import { segna } from '../diagnostica.ts';
 import { leggiConsensoEntro } from '../consensi-servizio.ts';
 import { useCards } from '../cards.ts';
-import { useAI } from '../ai-services.ts';
 import { useModals } from '../modals.ts';
+
+// Code-splitting on-demand di ai-services.ts (+ quiz-import.ts): gli studenti
+// non scaricano mai questi moduli nel chunk iniziale.
+var LazyProfAIBridge = lazy(function () {
+  return import('./ProfAIBridge.tsx');
+});
+var AI_NOOP = function () {};
+var AI_EMPTY_AQG0 = {
+  testo: '',
+  loading: false,
+  err: '',
+  numDom: 4,
+  tipo: 'multipla',
+  anteprima: null,
+  regenIdx: null,
+  scartate: [] as any[],
+};
+var AI_EMPTY_FALLBACK: any = {
+  aiRunning: false,
+  aiResult: null,
+  setAiResult: AI_NOOP,
+  aiErr: '',
+  setAiErr: AI_NOOP,
+  aiTarget: 'tutte',
+  setAiTarget: AI_NOOP,
+  aiMap: {},
+  setAiMap: AI_NOOP,
+  AQG0: AI_EMPTY_AQG0,
+  aqg: AI_EMPTY_AQG0,
+  setAqg: AI_NOOP,
+  showAiQuizGen: false,
+  setShowAiQuizGen: AI_NOOP,
+  cardAiLoad: null,
+  cardAiOpen: null,
+  setCardAiOpen: AI_NOOP,
+  cardAiErr: null,
+  cardQ: '',
+  setCardQ: AI_NOOP,
+  cardQLoad: false,
+  cardQErr: '',
+  cardQOpen: {},
+  setCardQOpen: AI_NOOP,
+  showSommario: null,
+  setShowSommario: AI_NOOP,
+  sommarioResult: {},
+  sommarioLoading: null,
+  sondaggioAiResult: {},
+  sondaggioAiLoading: null,
+  runAI: AI_NOOP,
+  runCardAI: AI_NOOP,
+  runCardQ: AI_NOOP,
+  aiGenerateQuiz: AI_NOOP,
+  aiRigenDomanda: AI_NOOP,
+  aiConfirmaQuiz: AI_NOOP,
+  riassuntiCommentiRun: AI_NOOP,
+  aiAnalisiSondaggio: AI_NOOP,
+};
 import { createAppHandlers } from '../app-handlers.ts';
 import { visibileAClasse } from '../card-classi.ts';
 import { listaCommenti } from '../commenti-classe.ts';
@@ -102,9 +158,25 @@ function AppProvider({ children }: any) {
   // ── HOOKS ──
   var auth = useAuth(annoScolastico);
   var cardsHook = useCards(auth.user, annoScolastico);
-  // Fase 4c: passa l'utente a useAI perché il caricamento di ai_results sia
-  // reattivo (parte solo quando il prof è autenticato, non al mount con null).
-  var ai = useAI(auth.user);
+  // Code-splitting docente: il modulo AI si carica in lazy tramite ProfAIBridge
+  // solo quando l'utente autenticato ha ruolo `prof`. Per gli studenti il
+  // toggle di apertura del pannello `aiAnalisi` già salvato sulla card resta
+  // comunque funzionante via stato locale leggero.
+  var [profAi, setProfAi] = useState<any>(null);
+  var [studentCardAiOpen, setStudentCardAiOpen] = useState<any>(null);
+  var isProfAuth = !!(auth.user && auth.user.role === 'prof');
+  useEffect(
+    function () {
+      if (!isProfAuth) setProfAi(null);
+    },
+    [isProfAuth]
+  );
+  var ai =
+    (isProfAuth && profAi) ||
+    Object.assign({}, AI_EMPTY_FALLBACK, {
+      cardAiOpen: studentCardAiOpen,
+      setCardAiOpen: setStudentCardAiOpen,
+    });
   var modals = useModals();
 
   var isProf = auth.isProf;
@@ -1810,7 +1882,14 @@ var cardsValue = useMemo(
         <AuthContext.Provider value={authValue as any}>
           <CardsContext.Provider value={cardsValue as any}>
             <ModalsContext.Provider value={modalsValue as any}>
-              <AIContext.Provider value={aiValue as any}>{children}</AIContext.Provider>
+              <AIContext.Provider value={aiValue as any}>
+                {children}
+                {isProfAuth && (
+                  <Suspense fallback={null}>
+                    <LazyProfAIBridge user={auth.user} onSync={setProfAi} />
+                  </Suspense>
+                )}
+              </AIContext.Provider>
             </ModalsContext.Provider>
           </CardsContext.Provider>
         </AuthContext.Provider>

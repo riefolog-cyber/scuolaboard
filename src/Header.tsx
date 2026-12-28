@@ -1,8 +1,35 @@
 // Header.tsx · ScuolaBoard
-import { useEffect, useState } from 'react';
-import AulaTimer from './AulaTimer.tsx';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { urlImmagineSicura } from './utils/format.ts';
 var SB = window.SB || {};
+var LazyAulaTimer = lazy(function () {
+  return import('./AulaTimer.tsx');
+});
+
+function TimerTriggerBtn({ onClick }: { onClick?: (_e: any) => void }) {
+  return (
+    <button
+      type="button"
+      className="sb-icon-btn"
+      aria-label="Timer da aula"
+      aria-expanded={false}
+      title="Timer da aula"
+      onClick={onClick}
+      style={{
+        background: 'transparent',
+        border: 'none',
+        color: 'var(--sb-text-2)',
+        gap: 5,
+        fontVariantNumeric: 'tabular-nums',
+        fontWeight: 600,
+        fontSize: 14,
+        padding: '0 8px',
+      }}
+    >
+      <span>⏱️</span>
+    </button>
+  );
+}
 
 function Header__({ $ }: any) {
   var isLight = !!$.isLight;
@@ -11,6 +38,7 @@ function Header__({ $ }: any) {
   var toggleTheme = $.toggleTheme || function () {};
   var safePhotoUrl = urlImmagineSicura($.user && $.user.photoURL);
   var [confermaPulisciNotif, setConfermaPulisciNotif] = useState(false);
+  var [timerMontato, setTimerMontato] = useState(false);
 
   useEffect(
     function () {
@@ -684,7 +712,19 @@ function Header__({ $ }: any) {
           {prossimoTema === 'scuro' ? '🌙' : '☀️'}
         </button>
 
-        {$.isProf && !$.simulaSt && <AulaTimer />}
+        {$.isProf && !$.simulaSt &&
+          (timerMontato ? (
+            <Suspense fallback={<TimerTriggerBtn />}>
+              <LazyAulaTimer initialOpen={true} />
+            </Suspense>
+          ) : (
+            <TimerTriggerBtn
+              onClick={function (e: any) {
+                e.stopPropagation();
+                setTimerMontato(true);
+              }}
+            />
+          ))}
 
         {$.isProf && !$.simulaSt && (
           <button
