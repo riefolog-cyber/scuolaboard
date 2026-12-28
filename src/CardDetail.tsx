@@ -22,6 +22,9 @@ import { haVotato, totaleVoti, votiDi } from './sondaggi.ts';
 var LazyQuizPanel = lazy(function () {
   return import('./carddetail/QuizPanel.tsx');
 });
+var LazyCardLimOverlay = lazy(function () {
+  return import('./carddetail/CardLimOverlay.tsx');
+});
 import AIPanel from './carddetail/AIPanel.tsx';
 import AttachmentsSection from './carddetail/AttachmentsSection.tsx';
 import PartecipazionePanel from './carddetail/PartecipazionePanel.tsx';
@@ -95,6 +98,7 @@ function CardDetail__({ $: props$ }: any) {
   var $ = Object.assign({}, props$, useContext(FormContext));
   var c = $.showCard;
   var [activeSection, setActiveSection] = useState('cd-testo');
+  var [limOpen, setLimOpen] = useState(false);
   var scrollRef = useRef<any>(null);
   var scrollRafRef = useRef<number | null>(null);
   useEffect(function () {
@@ -213,6 +217,13 @@ function CardDetail__({ $: props$ }: any) {
       if (c) segnaCardPronta();
     },
     [c && c.id]
+  );
+
+  useEffect(
+    function () {
+      if (!c || !$.isProf || $.simulaSt) setLimOpen(false);
+    },
+    [c && c.id, $.isProf, $.simulaSt]
   );
 
   var cardLinks = useMemo(
@@ -932,6 +943,25 @@ function CardDetail__({ $: props$ }: any) {
             {$.isProf && !$.simulaSt && (
               <button
                 type="button"
+                aria-label="Proietta card su LIM"
+                title="Proietta in aula (nasconde commenti, nomi e soluzioni)"
+                onClick={function (e: any) {
+                  e.stopPropagation();
+                  setLimOpen(true);
+                }}
+                className="cd-pill"
+                style={{
+                  background: 'var(--sb-success-soft-bg)',
+                  border: '1px solid var(--sb-success-soft-border)',
+                  color: 'var(--sb-success-fg)',
+                }}
+              >
+                📺 Proietta LIM
+              </button>
+            )}
+            {$.isProf && !$.simulaSt && (
+              <button
+                type="button"
                 onClick={function (e: any) {
                   e.stopPropagation();
                   $.editCard(c);
@@ -1026,6 +1056,30 @@ function CardDetail__({ $: props$ }: any) {
           </button>
         </div>
       </div>
+      {limOpen && $.isProf && !$.simulaSt && (
+        <Suspense fallback={null}>
+          <LazyCardLimOverlay
+            card={c}
+            tema={tema}
+            cardLinks={cardLinks}
+            scadenzaLabel={c.scadenza ? countdownStr(c.scadenza, Date.now()).str : undefined}
+            isLight={isLight}
+            onToggleTheme={$.toggleTheme}
+            hasNav={Boolean(listaNav.length > 1 && idxCorrente >= 0)}
+            idxCorrente={idxCorrente}
+            totNav={listaNav.length}
+            onPrev={function () {
+              if (prevCard && typeof $.openCard === 'function') $.openCard(prevCard);
+            }}
+            onNext={function () {
+              if (nextCard && typeof $.openCard === 'function') $.openCard(nextCard);
+            }}
+            onClose={function () {
+              setLimOpen(false);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

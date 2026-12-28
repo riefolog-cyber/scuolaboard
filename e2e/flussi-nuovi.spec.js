@@ -287,4 +287,39 @@ test.describe('Flussi nuovi (verifica Chrome reale)', () => {
 
     expectNoFatalErrors(consoleErrors);
   });
+
+  test('Modalità Proiezione LIM GDPR-safe: nasconde commenti/nomi, A+, ←/→ ed Escape', async ({ page }) => {
+    const consoleErrors = collectConsoleErrors(page);
+
+    await page.goto(HARNESS, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Lezione su X').first()).toBeVisible({ timeout: 10000 });
+
+    await page.getByText('Lezione su X').first().click();
+    const detailDialog = page.getByRole('dialog');
+    await expect(detailDialog).toBeVisible({ timeout: 5000 });
+    await expect(detailDialog).toContainText('Luca Bianchi');
+
+    await detailDialog.getByRole('button', { name: 'Proietta card su LIM' }).click();
+    const limDialog = page.getByRole('dialog', { name: /Proiezione LIM:/ });
+    await expect(limDialog).toBeVisible({ timeout: 5000 });
+    await expect(limDialog).toContainText('MODALITÀ LIM · PRIVACY ATTIVA');
+    await expect(limDialog).not.toContainText('Luca Bianchi');
+    await expect(limDialog).not.toContainText('Non ho capito il punto 2');
+
+    await limDialog.getByRole('button', { name: 'Ingrandisci testo LIM' }).click();
+    await expect(limDialog.getByTestId('lim-scale-pct')).toHaveText('120%');
+
+    const counter = limDialog.getByTestId('lim-counter');
+    await expect(counter).toHaveText('1/3');
+    await page.keyboard.press('ArrowRight');
+    await expect(counter).toHaveText('2/3');
+
+    // Escape chiude solo l'overlay LIM lasciando aperta la CardDetail sottostante
+    await page.keyboard.press('Escape');
+    await expect(limDialog).toBeHidden({ timeout: 5000 });
+    await expect(page.getByRole('button', { name: 'Proietta card su LIM' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    expectNoFatalErrors(consoleErrors);
+  });
 });
