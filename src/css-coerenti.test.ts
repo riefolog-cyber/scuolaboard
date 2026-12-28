@@ -188,3 +188,34 @@ describe('css: top bar mobile non copre il viewport', () => {
     }
   });
 });
+
+function elencaSorgentiNonTest(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...elencaSorgentiNonTest(full));
+    } else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.includes('.test.')) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+describe('geometria Bauhaus: nessun residuo borderRadius: 999 nei sorgenti TSX/TS', () => {
+  it('nessun file non-test in src/ usa borderRadius: 999 (sono ammessi i cerchi 50%)', () => {
+    const trovati: string[] = [];
+    for (const file of elencaSorgentiNonTest(__dirname)) {
+      const contenuto = fs.readFileSync(file, 'utf8');
+      if (/\bborderRadius\s*:\s*999\b/.test(contenuto)) {
+        trovati.push(path.relative(__dirname, file));
+      }
+    }
+    expect(trovati, `file con borderRadius: 999 residuo: ${trovati.join(', ')}`).toEqual([]);
+  });
+
+  it('.sb-modal-card e .sb-modal-close usano geometria Bauhaus in styles.css', () => {
+    expect(corpoDi('.sb-modal-card', CSS)).toMatch(/border-radius:\s*10px\b/);
+    expect(corpoDi('.sb-modal-close', CSS)).not.toMatch(/border-radius:\s*999px\b/);
+  });
+});

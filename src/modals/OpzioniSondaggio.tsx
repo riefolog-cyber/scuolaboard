@@ -40,7 +40,7 @@ function OpzioniSondaggio(props: any) {
                   });
                 }}
                 className="icon-del"
-                style={{ borderRadius: 999 }}
+                style={{ borderRadius: 6 }}
               >
                 ×
               </button>
@@ -59,7 +59,7 @@ function OpzioniSondaggio(props: any) {
           style={{
             background: 'var(--sb-surface)',
             border: '1px dashed var(--sb-line-strong)',
-            borderRadius: 999,
+            borderRadius: 6,
             padding: '7px 14px',
             cursor: 'pointer',
             fontSize: 12,

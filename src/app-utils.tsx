@@ -621,7 +621,7 @@ export var ErrorBoundary = (function () {
               padding: '10px 24px',
               background: 'var(--sb-accent-solid)',
               border: 'none',
-              borderRadius: 999,
+              borderRadius: 6,
               color: 'white',
               cursor: 'pointer',
               fontSize: 15,

@@ -106,7 +106,7 @@ function AllegatiPanel(props: any) {
                     background: 'var(--sb-danger-soft-bg)',
                     color: 'var(--sb-danger-fg)',
                     border: 'none',
-                    borderRadius: 999,
+                    borderRadius: 6,
                     width: 24,
                     height: 24,
                     cursor: 'pointer',

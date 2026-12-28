@@ -33,7 +33,7 @@ export default function ScrollToTop() {
         zIndex: 890,
         width: 44,
         height: 44,
-        borderRadius: 999,
+        borderRadius: 6,
         border: '1px solid var(--sb-line-strong)',
         background: 'var(--sb-dialog-bg)',
         backdropFilter: 'blur(12px)',

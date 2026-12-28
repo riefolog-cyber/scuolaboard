@@ -480,7 +480,7 @@ function CardDetail__({ $: props$ }: any) {
               top: 10,
               width: 38,
               height: 38,
-              borderRadius: '50%',
+              borderRadius: 6,
               border: '1px solid var(--sb-line-strong)',
               background: 'var(--sb-btn-bg)',
               color: 'var(--sb-text-1)',

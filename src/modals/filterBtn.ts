@@ -2,7 +2,7 @@
 function filterBtn(active: boolean) {
   return {
     border: '1px solid ' + (active ? 'var(--sb-primary-soft-border)' : 'var(--sb-line-strong)'),
-    borderRadius: 999,
+    borderRadius: 6,
     background: active ? 'var(--sb-primary-soft-bg)' : 'var(--sb-btn-soft-bg)',
     color: active ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
     cursor: 'pointer',

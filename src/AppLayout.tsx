@@ -47,7 +47,7 @@ function Chip(props: any) {
       style={{
         padding: '4px 10px',
         fontSize: 11.5,
-        borderRadius: 999,
+        borderRadius: 6,
         whiteSpace: 'nowrap',
         minHeight: 28,
         lineHeight: 1.2,
@@ -771,7 +771,7 @@ function AppLayout(props: any) {
                           });
                         }}
                         title="Personalizza vista, modalità Aula e colore accento"
-                        style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 999, minHeight: 28 }}
+                        style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 6, minHeight: 28 }}
                       >
                         ⚙ Aspetto
                       </button>

@@ -3,6 +3,45 @@ import React from 'react';
 import '@testing-library/jest-dom';
 import { configure } from '@testing-library/dom';
 
+// Isolamento `localStorage` in-memory per-worker su Node >= 25 (workaround per
+// `--localstorage-file=...sqlite` condiviso tra worker paralleli di Vitest,
+// dove un `localStorage.clear()` in un worker cancellava le chiavi in uso da un
+// altro worker). Su Node 20/22 (CI) resta intatto il jsdom nativo.
+function creaMemoryStorage(): Storage {
+  const mappa = new Map<string, string>();
+  return {
+    get length() {
+      return mappa.size;
+    },
+    clear() {
+      mappa.clear();
+    },
+    getItem(k: string) {
+      const val = mappa.get(String(k));
+      return val === undefined ? null : val;
+    },
+    key(i: number) {
+      const keys = Array.from(mappa.keys());
+      return i >= 0 && i < keys.length ? keys[i] : null;
+    },
+    removeItem(k: string) {
+      mappa.delete(String(k));
+    },
+    setItem(k: string, v: string) {
+      mappa.set(String(k), String(v));
+    },
+  };
+}
+
+const nodeMajor = Number((((globalThis as any).process && (globalThis as any).process.versions && (globalThis as any).process.versions.node) || '0').split('.')[0]);
+if (nodeMajor >= 25) {
+  const memStorage = creaMemoryStorage();
+  Object.defineProperty(globalThis, 'localStorage', { value: memStorage, configurable: true, writable: true });
+  if (typeof window !== 'undefined') {
+    Object.defineProperty(window, 'localStorage', { value: memStorage, configurable: true, writable: true });
+  }
+}
+
 // I test di INTEGRAZIONE montano l'app VERA (lazy CardDetail + moduli) e,
 // sotto coverage, lo strumento v8 rallenta il rendering: il default di 1s
 // per findBy/waitFor diventava flaky (fallimenti sporadici in CI).

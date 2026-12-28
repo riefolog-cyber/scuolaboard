@@ -40,7 +40,7 @@ function LoginScreen__({ $ }: any) {
             top: 18,
             right: 18,
             zIndex: 10,
-            borderRadius: 999,
+            borderRadius: 6,
             backdropFilter: 'blur(12px)',
           }}
         >

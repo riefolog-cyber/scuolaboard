@@ -98,7 +98,7 @@ export default function Diagnostica(props: any) {
           zIndex: 900,
           width: 40,
           height: 40,
-          borderRadius: 999,
+          borderRadius: 6,
           border: '1px solid var(--sb-line-strong)',
           background: 'var(--sb-dialog-bg)',
           backdropFilter: 'blur(6px)',
