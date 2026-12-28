@@ -68,7 +68,9 @@ describe('LightboxModal', () => {
     var r1 = render(<LightboxModal lightbox={{ url: 'javascript:alert(1)', didascalia: '' }} setLightbox={vi.fn()} />);
     var img1 = r1.container.querySelector('img');
     expect(img1).not.toBeNull();
-    expect(img1?.getAttribute('src')).toBe('');
+    // React 19 omette direttamente l'attributo src quando riceve stringa vuota
+    // (evitando fetch spuri verso la pagina corrente): null o '' sono entrambi sicuri.
+    expect(img1?.getAttribute('src') || '').toBe('');
     cleanup();
 
     var r2 = render(
