@@ -78,4 +78,36 @@ describe('TimerModal', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(setShowTimerModal).toHaveBeenCalledWith(false);
   });
+
+  it('non renderizza nulla quando showCard è null', () => {
+    const { container } = renderTimer({ showCard: null });
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('aggiorna timerInput tramite onChange e mantiene Imposta disabilitato se vuoto', () => {
+    const setTimerInput = vi.fn();
+    renderTimer({ timerInput: '', setTimerInput });
+    expect(screen.getByRole('button', { name: '⏰ Imposta' })).toBeDisabled();
+
+    const input = screen.getByLabelText('Data e ora di scadenza');
+    fireEvent.change(input, { target: { value: '2026-12-25T18:30' } });
+    expect(setTimerInput).toHaveBeenCalledWith('2026-12-25T18:30');
+  });
+
+  it('mostra il pulsante Rimuovi quando la card ha già una scadenza e invoca Annulla', () => {
+    const setCardTimer = vi.fn();
+    const setShowTimerModal = vi.fn();
+    renderTimer({
+      showCard: { id: 'c1', scadenza: '2026-12-25T18:30:00.000Z' },
+      setCardTimer,
+      setShowTimerModal,
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Rimuovi/ }));
+    expect(setCardTimer).toHaveBeenCalledWith('c1', null);
+    expect(setShowTimerModal).toHaveBeenCalledWith(false);
+
+    setShowTimerModal.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla' }));
+    expect(setShowTimerModal).toHaveBeenCalledWith(false);
+  });
 });

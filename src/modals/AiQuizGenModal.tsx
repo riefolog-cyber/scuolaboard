@@ -116,7 +116,7 @@ function AiQuizGenModal(props: any) {
                 <textarea
                   value={aqg.testo}
                   aria-label="Testo sorgente per generare il quiz"
-                  onInput={function (e: any) {
+                  onChange={function (e: any) {
                     saqg({ testo: e.target.value });
                   }}
                   rows={7}
@@ -192,7 +192,7 @@ function AiQuizGenModal(props: any) {
                           max={10}
                           aria-label="Numero di domande"
                           value={aqg.numDom}
-                          onInput={function (e: any) {
+                          onChange={function (e: any) {
                             var v = Math.max(1, Math.min(10, parseInt(e.target.value) || 4));
                             saqg({ numDom: v });
                           }}
@@ -255,7 +255,7 @@ function AiQuizGenModal(props: any) {
                 </button>
                 <button
                   type="button"
-                  onClick={props.aiGeneraQuiz}
+                  onClick={props.aiGenerateQuiz}
                   disabled={aqg.loading || !aqg.testo.trim()}
                   style={{
                     flex: 2,

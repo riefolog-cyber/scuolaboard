@@ -127,8 +127,6 @@ jobs:
           node-version: 24.22.1
           cache: npm
       - run: npm ci
-      - name: Rigenera docs/ (build di produzione)
-        run: npm run build
       # Race-safe: docs/ è rigenerata, quindi due run concorrenti (o un push
       # diretto nel frattempo) producono entrambi modifiche a docs/index.html
       # e il `git pull --rebase` andava in CONFLICT insanabile in automatico.

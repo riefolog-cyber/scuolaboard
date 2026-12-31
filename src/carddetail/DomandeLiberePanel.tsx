@@ -86,7 +86,7 @@ function DomandeLiberePanel({ $, c }: any) {
             aria-label="Fai una domanda all'AI su questa lezione"
             maxLength={1000}
             value={$.cardQ}
-            onInput={function (e: any) {
+            onChange={function (e: any) {
               $.setCardQ(e.target.value);
             }}
             onKeyDown={function (e: any) {

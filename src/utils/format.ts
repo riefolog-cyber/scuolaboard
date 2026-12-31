@@ -115,12 +115,13 @@ export function sbSafeUrl(s: string) {
   }
 }
 
-// Allowlist URL immagini: consente https/http, data:image/* e blob:, neutralizzando altri schemi.
+// Allowlist URL immagini: consente https/http, blob: e solo data:image/* raster
+// (esclude SVG inline per coerenza con la policy anti-SVG di allegati.ts).
 export function urlImmagineSicura(u: any): string {
   if (typeof u !== 'string') return '';
   var trimmed = u.trim();
   if (!trimmed) return '';
-  if (trimmed.indexOf('data:image/') === 0 || trimmed.indexOf('blob:') === 0) return trimmed;
+  if (/^data:image\/(?:png|jpe?g|gif|webp|avif);/i.test(trimmed) || trimmed.indexOf('blob:') === 0) return trimmed;
   return sbSafeUrl(trimmed) ? trimmed : '';
 }
 

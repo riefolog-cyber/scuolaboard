@@ -53,6 +53,11 @@ function compatDocSnap(d: any) {
 function compatQuerySnap(s: any) {
   return {
     docs: s.docs.map(compatDocSnap),
+    docChanges() {
+      return typeof s.docChanges === 'function'
+        ? s.docChanges().map((ch: any) => ({ type: ch.type, doc: compatDocSnap(ch.doc) }))
+        : [];
+    },
     forEach(cb: (_d: any) => void) {
       s.docs.forEach((d: any) => cb(compatDocSnap(d)));
     },

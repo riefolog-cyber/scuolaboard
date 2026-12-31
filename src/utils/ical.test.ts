@@ -1,6 +1,6 @@
 // ical.test.ts — Test unitari per esportazione scadenze RFC 5545 GDPR-safe
-import { describe, it, expect } from 'vitest';
-import { buildIcsCalendar, escapeIcsText, formatIcsDateUtc } from './ical.ts';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { buildIcsCalendar, escapeIcsText, formatIcsDateUtc, scaricaScadenzeIcs } from './ical.ts';
 
 describe('ical (RFC 5545)', () => {
   it('escapeIcsText fa escaping di backslash, punto e virgola, virgola e newline e rimuove caratteri di controllo', () => {
@@ -72,5 +72,52 @@ describe('ical (RFC 5545)', () => {
     expect(righe.filter((l) => l.startsWith('BEGIN:VALARM'))).toEqual([]);
     expect(righe.filter((l) => l.startsWith('TRIGGER:'))).toEqual([]);
     expect(righe.filter((l) => l.startsWith('URL:'))).toEqual([]);
+  });
+
+  describe('scaricaScadenzeIcs', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('ritorna false se non ci sono scadenze valide', () => {
+      expect(scaricaScadenzeIcs([], 'vuoto.ics')).toBe(false);
+    });
+
+    it('crea un Blob text/calendar e avvia il download su card valide', () => {
+      vi.useFakeTimers();
+      const origCreate = URL.createObjectURL;
+      const origRevoke = URL.revokeObjectURL;
+      const createSpy = vi.fn(() => 'blob:mock-ics');
+      const revokeSpy = vi.fn();
+      URL.createObjectURL = createSpy;
+      URL.revokeObjectURL = revokeSpy;
+      const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+      try {
+        const ok = scaricaScadenzeIcs(
+          [
+            {
+              id: 'k1',
+              titolo: 'Verifica mate',
+              classi: ['3AO'],
+              scadenza: '2026-12-22T09:00:00.000Z',
+            },
+          ],
+          'piano.ics'
+        );
+        expect(ok).toBe(true);
+        expect(createSpy).toHaveBeenCalledTimes(1);
+        const blobArg = (createSpy.mock.calls as any[][])[0][0] as Blob;
+        expect(blobArg).toBeInstanceOf(Blob);
+        expect(blobArg.type).toBe('text/calendar;charset=utf-8');
+        expect(clickSpy).toHaveBeenCalledTimes(1);
+        vi.advanceTimersByTime(1000);
+        expect(revokeSpy).toHaveBeenCalledWith('blob:mock-ics');
+      } finally {
+        URL.createObjectURL = origCreate;
+        URL.revokeObjectURL = origRevoke;
+        vi.useRealTimers();
+      }
+    });
   });
 });

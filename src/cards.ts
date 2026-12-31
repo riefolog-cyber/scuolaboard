@@ -55,15 +55,7 @@ export function compareCards(a: any, b: any, aperti?: Record<string, number>): n
 
 export function useCards(user: any, annoScolastico: string) {
   // ── STORE (useSyncExternalStore) ──────────────────────────────────────
-  // any: lo store è `empty` (locale) o quello di createCombinedStore (compat,
-  // non tipizzato) — la superficie comune è subscribe/getSnapshot/destroy.
-  var storeRef = useRef<any>(null);
-
   // Ricrea lo store combinato quando user o anno cambiano.
-  // NIENTE destroy qui: distruggere durante il render (useMemo) è un side
-  // effect illegale — con StrictMode il doppio render può distruggere lo
-  // store appena creato. Il destroy del vecchio store avviene nell'effect
-  // qui sotto (prevStoreRef), dove React garantisce l'ordine cleanup→setup.
   var store = useMemo(
     function () {
       if (!user) {
@@ -78,7 +70,7 @@ export function useCards(user: any, annoScolastico: string) {
           classiNascoste: [] as any[],
           preferiti: [] as any[],
         };
-        var empty = {
+        return {
           subscribe: function (_cb: any) {
             return function () {};
           },
@@ -87,30 +79,20 @@ export function useCards(user: any, annoScolastico: string) {
           },
           destroy: function () {},
         };
-        storeRef.current = empty;
-        return empty;
       }
 
-      var s = window.__firestoreSync.createCombinedStore(user, annoScolastico);
-      storeRef.current = s;
-      return s;
+      return window.__firestoreSync.createCombinedStore(user, annoScolastico);
     },
     [!!user, annoScolastico]
   );
 
-  // Destroy dello store PRECEDENTE al cambio (user/anno) e all'unmount.
-  // Mai durante render: il cleanup di questo effect gira prima del setup del
-  // nuovo, quindi il vecchio store (prevStoreRef) viene distrutto solo dopo
-  // che il nuovo è stato creato e renderizzato — niente listener appesi.
-  var prevStoreRef = useRef<any>(null);
+  // Destroy dello store al cambio (user/anno) e all'unmount.
+  // Gestire cleanup e setup sullo stesso `store` evita il doppio destroy
+  // al cambio anno e resta compatibile con il double-invoke di StrictMode.
   useEffect(
     function () {
-      if (prevStoreRef.current && prevStoreRef.current !== store) {
-        prevStoreRef.current.destroy();
-      }
-      prevStoreRef.current = store;
       return function () {
-        if (prevStoreRef.current) prevStoreRef.current.destroy();
+        store.destroy();
       };
     },
     [store]
@@ -135,7 +117,6 @@ export function useCards(user: any, annoScolastico: string) {
   var [view, setView] = useState('bacheca');
   var [viewStudenti, setViewStudenti] = useState(false);
   var [studenti, setStudenti] = useState([]);
-  var [confirmRimuovi, setConfirmRimuovi] = useState(null);
 
   // ── STATI MANCANTI REINTEGRATI ──
   var [addingClasse, setAddingClasse] = useState(false);
@@ -170,7 +151,6 @@ export function useCards(user: any, annoScolastico: string) {
   );
 
   var nextOrd = useRef(100);
-  var dragId = useRef(null);
   var seenRef = useRef(new Set());
 
   var isProf = user && user.role === 'prof';
@@ -259,10 +239,9 @@ export function useCards(user: any, annoScolastico: string) {
       if (!user || user.role !== 'studente' || !rawAllCards.length) return;
       // Skip first load (evita banner su mount iniziale)
       if (wasEmpty.current) {
-        wasEmpty.current = rawAllCards.length === 0;
+        wasEmpty.current = false;
         return;
       }
-      wasEmpty.current = false;
 
       var nuove = rawAllCards.filter(function (c: any) {
         if (c.proposta || c.visibile === false) return false;
@@ -414,7 +393,6 @@ export function useCards(user: any, annoScolastico: string) {
     erroreSync: erroreSync,
     applyOptimistic: applyOptimistic,
     nextOrd: nextOrd,
-    dragId: dragId,
     previewSt: previewSt,
     setPreviewSt: setPreviewSt,
     previewClasse: previewClasse,
@@ -437,8 +415,6 @@ export function useCards(user: any, annoScolastico: string) {
     setViewStudenti: setViewStudenti,
     studenti: studenti,
     setStudenti: setStudenti,
-    confirmRimuovi: confirmRimuovi,
-    setConfirmRimuovi: setConfirmRimuovi,
     seenRef: seenRef,
     markAperto: markAperto,
     clearAperti: clearAperti,

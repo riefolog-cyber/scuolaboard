@@ -1,4 +1,4 @@
-// test-setup.js — Set up React globals and mocks for Vitest
+// test-setup.ts — Set up React globals and mocks for Vitest
 import React from 'react';
 import '@testing-library/jest-dom/vitest';
 import { configure } from '@testing-library/dom';

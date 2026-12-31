@@ -96,14 +96,8 @@ function CardItem__({ $, c, idx }: any) {
     <div
       id={'card-' + c.id}
       key={c.id}
-      className={
-        'card-wrap ' +
-        (CARD_TIPO_CLASS[c.tipo] || 'card-tipo-nota') +
-        ($.bulkMode && $.isProf ? ' bulk-card' : '') +
-        ($.bulkMode && $.isProf && $.bulkSelected.indexOf(String(c.id)) >= 0 ? ' bulk-selected' : '') +
-        (c.pinned ? ' card-pinned' : '')
-      }
-      draggable={!$.bulkMode && $.isProf && !$.simulaSt}
+      className={'card-wrap ' + (CARD_TIPO_CLASS[c.tipo] || 'card-tipo-nota') + (c.pinned ? ' card-pinned' : '')}
+      draggable={$.isProf && !$.simulaSt}
       onDragStart={function (e: any) {
         $.onDragStart(e, c.id);
       }}
@@ -141,7 +135,7 @@ function CardItem__({ $, c, idx }: any) {
             }}
             onClick={function (e: any) {
               e.stopPropagation();
-              $.setLightbox({ url: c.copertina, didascalia: c.titolo });
+              $.setLightbox({ url: urlImmagineSicura(c.copertina) || copertinaSrc, didascalia: c.titolo });
             }}
           >
             <img
@@ -773,7 +767,10 @@ function CardItem__({ $, c, idx }: any) {
             className="pill-btn"
             onClick={function (e: any) {
               e.stopPropagation();
-              var url = window.location.href.split('#')[0] + '#card-' + c.id;
+              var u = new URL(window.location.href);
+              u.hash = '';
+              u.searchParams.set('card', String(c.id));
+              var url = u.toString();
               navigator.clipboard &&
                 navigator.clipboard
                   .writeText(url)
@@ -893,8 +890,6 @@ export var CAMPI_CARD_ITEM: string[] = [
   'segnaleAnnunci',
   'isProf',
   'simulaSt',
-  'bulkMode',
-  'bulkSelected',
   'likeHoverCard',
   'likeAnimCard',
   'myLikes',

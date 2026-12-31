@@ -54,9 +54,9 @@ function AllegatiPanel(props: any) {
         📄{allegatiUploading ? 'Caricamento…' : '+ Aggiungi file'}
         <input
           type="file"
+          className="sr-only"
           accept={ACCETTA_ALLEGATI}
           multiple={true}
-          style={{ display: 'none' }}
           disabled={allegatiUploading}
           onChange={function (e: any) {
             handleAllegatiUpload(e);

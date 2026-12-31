@@ -75,7 +75,6 @@ describe('firestore-services', () => {
     delete sb.fbSave;
     delete sb.fbDel;
     delete sb.services;
-    sb.aiCacheSetAll = vi.fn();
   });
 
   it('saveCard scrive il doc cards/{id} con set', async () => {
@@ -96,12 +95,6 @@ describe('firestore-services', () => {
     expect(fbSave).toHaveBeenCalledWith(card);
     expect(dbg.calls.set).toHaveLength(0);
     expect(out).toBe(true);
-  });
-
-  it('delCard elimina il doc con delete', async () => {
-    const services: any = await loadServices();
-    await services.delCard('c9');
-    expect(dbg.calls.delete).toEqual(['c9']);
   });
 
   it('updateCard applica update con fallback a fbSave su errore', async () => {
@@ -126,21 +119,6 @@ describe('firestore-services', () => {
     await expect(services.updateCard('c3', { a: 1 }, null)).rejects.toThrow(
       'updateCard fallback failed'
     );
-  });
-
-  it('refreshAiMap popola la mappa e notifica SB.aiCacheSetAll', async () => {
-    const docs = [
-      { id: 'c1', data: () => ({ analisi: 'ok' }) },
-      { id: 'c2', data: () => ({ sommario: 'riassunto' }) },
-    ];
-    dbg.db.collection = () => ({
-      get: () => Promise.resolve({ forEach: (cb: any) => docs.forEach(cb) }),
-    });
-    const services: any = await loadServices();
-    const m = await services.refreshAiMap();
-    expect(m.c1.analisi).toBe('ok');
-    expect(m.c2.sommario).toBe('riassunto');
-    expect(sb.aiCacheSetAll).toHaveBeenCalledWith(m);
   });
 
   it('addAmmonizione usa arrayUnion su ammonizioni/{autore} con merge', async () => {

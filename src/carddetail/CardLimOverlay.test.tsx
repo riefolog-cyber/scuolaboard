@@ -117,4 +117,43 @@ describe('CardLimOverlay', () => {
       document.removeEventListener('keydown', parentEsc);
     }
   });
+
+  it('mostra la copertina da card.copertina e disabilita ← / → agli estremi', () => {
+    const onPrev = vi.fn();
+    const onNext = vi.fn();
+    const { rerender } = render(
+      <CardLimOverlay
+        card={{ id: 'c1', tipo: 'nota', titolo: 'Con copertina', copertina: 'https://example.com/c.png' }}
+        tema={TEMA}
+        cardLinks={[]}
+        isLight={false}
+        hasNav={true}
+        idxCorrente={0}
+        totNav={2}
+        onPrev={onPrev}
+        onNext={onNext}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Card precedente in LIM' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Card successiva in LIM' })).not.toBeDisabled();
+    expect(document.querySelector('img[src="https://example.com/c.png"]')).toBeTruthy();
+
+    rerender(
+      <CardLimOverlay
+        card={{ id: 'c2', tipo: 'nota', titolo: 'Ultima' }}
+        tema={TEMA}
+        cardLinks={[]}
+        isLight={false}
+        hasNav={true}
+        idxCorrente={1}
+        totNav={2}
+        onPrev={onPrev}
+        onNext={onNext}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Card precedente in LIM' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Card successiva in LIM' })).toBeDisabled();
+  });
 });

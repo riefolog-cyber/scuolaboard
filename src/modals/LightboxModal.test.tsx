@@ -71,6 +71,7 @@ describe('LightboxModal', () => {
     // React 19 omette direttamente l'attributo src quando riceve stringa vuota
     // (evitando fetch spuri verso la pagina corrente): null o '' sono entrambi sicuri.
     expect(img1?.getAttribute('src') || '').toBe('');
+    expect(r1.getByRole('status')).toHaveTextContent(/Immagine non disponibile/);
     cleanup();
 
     var r2 = render(
@@ -91,5 +92,50 @@ describe('LightboxModal', () => {
     unmount();
     expect(document.body.style.overflow).toBe('auto');
     document.body.style.overflow = '';
+  });
+
+  it('click sul pulsante × chiude esattamente una volta senza bubbling sul backdrop', () => {
+    var setLightbox = vi.fn();
+    var { getByRole } = render(
+      <LightboxModal lightbox={{ url: 'https://example.com/foto.jpg', didascalia: 'Lavagna' }} setLightbox={setLightbox} />
+    );
+    fireEvent.click(getByRole('button', { name: 'Chiudi immagine' }));
+    expect(setLightbox).toHaveBeenCalledTimes(1);
+    expect(setLightbox).toHaveBeenCalledWith(null);
+  });
+
+  it('click sul backdrop chiude mentre click sull immagine non chiude', () => {
+    var setLightbox = vi.fn();
+    var { getByRole } = render(
+      <LightboxModal lightbox={{ url: 'https://example.com/foto.jpg', didascalia: 'Lavagna' }} setLightbox={setLightbox} />
+    );
+    fireEvent.click(getByRole('img'));
+    expect(setLightbox).not.toHaveBeenCalled();
+
+    fireEvent.click(getByRole('dialog'));
+    expect(setLightbox).toHaveBeenCalledTimes(1);
+    expect(setLightbox).toHaveBeenCalledWith(null);
+  });
+
+  it('naviga con i pulsanti ‹ e › e mostra il contatore della galleria', () => {
+    var tutti = [
+      { url: 'https://example.com/1.jpg', didascalia: 'Uno' },
+      { url: 'https://example.com/2.jpg', didascalia: 'Due' },
+      { url: 'https://example.com/3.jpg', didascalia: 'Tre' },
+    ];
+    var setLightbox = vi.fn();
+    var { getByRole, getByText } = render(
+      <LightboxModal
+        lightbox={{ url: tutti[0].url, didascalia: 'Uno', tutti: tutti, idx: 0 }}
+        setLightbox={setLightbox}
+      />
+    );
+    expect(getByText('1 / 3')).toBeInTheDocument();
+
+    fireEvent.click(getByRole('button', { name: 'Immagine precedente' }));
+    expect(setLightbox).toHaveBeenLastCalledWith({ url: tutti[2].url, didascalia: 'Tre', tutti: tutti, idx: 2 });
+
+    fireEvent.click(getByRole('button', { name: 'Immagine successiva' }));
+    expect(setLightbox).toHaveBeenLastCalledWith({ url: tutti[1].url, didascalia: 'Due', tutti: tutti, idx: 1 });
   });
 });

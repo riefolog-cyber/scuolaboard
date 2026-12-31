@@ -39,8 +39,6 @@ describe('CardGrid', () => {
         seenRef: { current: new Set() },
         aiMap: {},
         preferiti: [],
-        bulkMode: false,
-        bulkSelected: [],
         setEditMode: () => {},
         setForm: () => {},
         setShowModal: () => {},

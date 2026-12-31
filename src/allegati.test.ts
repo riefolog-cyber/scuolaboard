@@ -14,11 +14,16 @@ import {
   isHtmlAllegato,
   mimeConsentito,
   ospitiDiRisorse,
-  ospitiEsterniHtml,
   risorseEsterneHtml,
   urlAllegatoSicuro,
   verificaRisorseEsterne,
 } from './allegati.ts';
+
+// La composizione che fa la preview (AllegatoHtmlPreview): URL del file → host.
+// Era un export di produzione usato solo qui; ora resta una funzione del test.
+function ospitiEsterniHtml(html: any) {
+  return ospitiDiRisorse(risorseEsterneHtml(html));
+}
 
 function dataUrl(testo: string) {
   return 'data:text/html;base64,' + btoa(String.fromCharCode(...new TextEncoder().encode(testo)));

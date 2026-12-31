@@ -47,7 +47,7 @@ function RifiutaModal(props: any) {
         maxLength={500}
         value={rifiutaInput}
         aria-label="Motivazione del rifiuto"
-        onInput={function (e: any) {
+        onChange={function (e: any) {
           setRifiutaInput(e.target.value);
         }}
         rows={3}
@@ -76,7 +76,9 @@ function RifiutaModal(props: any) {
         <button
           type="button"
           onClick={function () {
-            props.rifiutaConMot(showRifiutaModal.id, rifiutaInput);
+            if (typeof props.rifiutaConMot === 'function') {
+              props.rifiutaConMot(showRifiutaModal.id, rifiutaInput);
+            }
           }}
           style={{
             flex: 2,

@@ -97,7 +97,6 @@ import {
   badgeBg,
   tipoIcon,
   normalizeLinks,
-  renderLinks,
   CLASSI_DEFAULT,
   classeColor,
   buildWordCloud,
@@ -239,8 +238,9 @@ function AppProvider({ children }: any) {
   var setToasts = toastHook.setToasts;
   var showToast = toastHook.showToast;
   var [undoDelete, setUndoDelete] = useState<any>(null);
-  var [bulkMode, setBulkMode] = useState(false);
-  var [bulkSelected, setBulkSelected] = useState<any>([]);
+  // Contatore reattivo per `seenRef` (mutato in-place): consente a quickFiltered
+  // e counts in AppLayout di aggiornarsi subito su "Segna lette" / "Visto".
+  var [seenVersion, setSeenVersion] = useState(0);
 
   // ── REFS ──
   var myLikes = useRef(new Set());
@@ -256,7 +256,7 @@ function AppProvider({ children }: any) {
   // Il 3° argomento azzera la memoria delle aperture: dopo un trascinamento
   // vince l'ordine manuale scelto dal prof (priorità: fissate > trascinamento >
   // aperture recenti).
-  var { dragId, onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop, onGridDragOver, onGridDrop } = useDragDrop(
+  var { onDragStart, onDragEnd, onDragOver, onDragLeave, onDrop, onGridDragOver, onGridDrop } = useDragDrop(
     cardsHook.cards,
     fbSave,
     cardsHook.clearAperti
@@ -338,6 +338,9 @@ function AppProvider({ children }: any) {
       try {
         SB.LS.seen.set(seenRef.current);
       } catch (e) {}
+      setSeenVersion(function (v) {
+        return v + 1;
+      });
     }
   }
 
@@ -802,7 +805,9 @@ function AppProvider({ children }: any) {
           // Annuncio alla classe: unico punto in avvisi-classe.ts. Il toast di
           // esito arriva quando il fan-out è concluso (o fallito); se fallisce,
           // il controllore programma da solo i ritentativi.
-          if (isProf) ritentativi.esegui(finale).then(mostraEsitoAnnuncio);
+          // ritentativi.esegui non rigetta, ma chiudiamo comunque la catena con .catch
+          // per regola AGENTS (nessun .then scoperto).
+          if (isProf) ritentativi.esegui(finale).then(mostraEsitoAnnuncio).catch(function () {});
           // La modale si chiude SOLO a salvataggio riuscito: se gli allegati o la
           // card non si scrivono, il lavoro del docente resta dov'è.
           modals.setShowModal(false);
@@ -904,36 +909,6 @@ function AppProvider({ children }: any) {
       .catch(function () {});
   }
 
-  function toggleReaction(cardId: any, cmId: any, emoji: any) {
-    var card = cardsHook.cards.find(function (c: any) {
-      return String(c.id) === String(cardId);
-    });
-    if (!card) return;
-    var vn = myName(user);
-    function upd(lista: any) {
-      return lista.map(function (item: any) {
-        if (String(item.id) === String(cmId)) {
-          var reaz = item.reazioni || {};
-          var chi = reaz[emoji] || [];
-          var hasMine = chi.indexOf(vn) >= 0;
-          var next = hasMine
-            ? chi.filter(function (x: any) {
-                return x !== vn;
-              })
-            : chi.concat([vn]);
-          var newR = Object.assign({}, reaz);
-          newR[emoji] = next;
-          return Object.assign({}, item, { reazioni: newR });
-        }
-        if (item.risposte && item.risposte.length) return Object.assign({}, item, { risposte: upd(item.risposte) });
-        return item;
-      });
-    }
-    // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
-    var p: any = fbSave(Object.assign({}, card, { commenti: upd(listaCommenti(card)) }));
-    if (p && typeof p.catch === 'function') p.catch(function () {});
-  }
-
   function setCardTimer(cardId: any, isoDeadline: any) {
     var card = cardsHook.cards.find(function (c: any) {
       return String(c.id) === String(cardId);
@@ -943,49 +918,6 @@ function AppProvider({ children }: any) {
     // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
     var p: any = fbSave(Object.assign({}, card, { scadenza: isoDeadline || null }));
     if (p && typeof p.catch === 'function') p.catch(function () {});
-  }
-
-  function toggleBulkSelect(id: any) {
-    var sid = String(id);
-    setBulkSelected(function (p: any) {
-      return p.indexOf(sid) >= 0
-        ? p.filter(function (x: any) {
-            return x !== sid;
-          })
-        : p.concat([sid]);
-    });
-  }
-
-  function bulkHide(vis: any) {
-    var ids = bulkSelected.slice();
-    var ops = ids.map(function (id: any) {
-      return db
-        .collection('cards')
-        .doc(id)
-        .update({ visibile: vis })
-        .catch(function () {
-          // Fallback: se l'update diretto fallisce, salva l'intera card
-          var card = cardsHook.cards.find(function (c: any) {
-            return String(c.id) === id;
-          });
-          if (card) return fbSave(Object.assign({}, card, { visibile: vis }));
-          return Promise.resolve();
-        });
-    });
-    // Toast di conferma SOLO quando tutte le scritture sono concluse
-    Promise.all(ops)
-      .then(function () {
-        showToast(ids.length + ' card modificate', 'ok');
-      })
-      // Se una sola card è negata dalle Rules, `Promise.all` rigetta: senza
-      // questo `.catch` è una unhandled rejection (la CI esce con codice 1 anche
-      // con tutti i test verdi) e resta aperta la domanda "quante sono state
-      // modificate?". fbSave ha già mostrato il toast d'errore per ogni card, e
-      // il successo NON deve comparire: qui basta marcare la promise come
-      // gestita, senza un secondo messaggio.
-      .catch(function () {});
-    setBulkSelected([]);
-    setBulkMode(false);
   }
 
   // ── EFFECTS ──
@@ -1030,16 +962,15 @@ function AppProvider({ children }: any) {
   // ri-renderizza l'app. Gira solo finché esiste almeno una card con scadenza;
   // al primo tick in cui una scadenza è appena scaduta (finestra 2s) suona
   // l'allarme una sola volta (alarmFiredRef).
+  var hasScadenze = cardsHook.cards.some(function (c: any) {
+    return !!c.scadenza;
+  });
   useEffect(
     function () {
-      var cards = cardsHook.cards;
-      if (!cards.length) return;
-      var hasScadenze = cards.some(function (c: any) {
-        return c.scadenza;
-      });
       if (!hasScadenze) return;
       var t = setInterval(function () {
         var n = Date.now();
+        var cards = cardsHookRef.current.cards || [];
         cards.forEach(function (c: any) {
           if (!c.scadenza) return;
           var key = String(c.id);
@@ -1055,7 +986,7 @@ function AppProvider({ children }: any) {
         clearInterval(t);
       };
     },
-    [cardsHook.cards]
+    [hasScadenze]
   );
 
   // Chiusura automatica menu anno
@@ -1322,7 +1253,6 @@ var cardsValue = useMemo(
         cardsLoaded: cardsHook.cardsLoaded,
         erroreSync: cardsHook.erroreSync,
         nextOrd: cardsHook.nextOrd,
-        dragId: cardsHook.dragId,
         previewSt: cardsHook.previewSt,
         setPreviewSt: cardsHook.setPreviewSt,
         previewClasse: cardsHook.previewClasse,
@@ -1347,9 +1277,8 @@ var cardsValue = useMemo(
         setViewStudenti: cardsHook.setViewStudenti,
         studenti: cardsHook.studenti,
         setStudenti: cardsHook.setStudenti,
-        confirmRimuovi: cardsHook.confirmRimuovi,
-        setConfirmRimuovi: cardsHook.setConfirmRimuovi,
         seenRef: cardsHook.seenRef,
+        seenVersion: seenVersion,
         addingClasse: cardsHook.addingClasse,
         setAddingClasse: cardsHook.setAddingClasse,
         newClasseInput: cardsHook.newClasseInput,
@@ -1357,7 +1286,10 @@ var cardsValue = useMemo(
       };
     },
     [
+      cardsHook.allCards,
       cardsHook.cards,
+      cardsHook.cardsLoaded,
+      cardsHook.erroreSync,
       // visibleSorted è memoizzato su [visible, aperti]: cambia anche quando
       // cambia SOLO l'ordine di apertura (memoria locale), senza che cambi la
       // lista `cards`. Senza questa dep la griglia resterebbe nell'ordine
@@ -1375,7 +1307,7 @@ var cardsValue = useMemo(
       cardsHook.view,
       cardsHook.viewStudenti,
       cardsHook.studenti,
-      cardsHook.confirmRimuovi,
+      seenVersion,
       cardsHook.addingClasse,
       cardsHook.newClasseInput,
     ]
@@ -1660,6 +1592,8 @@ var cardsValue = useMemo(
       timerInput,
       qRisposte,
       qInviato,
+      qInviati,
+      qSecondi,
       qBozzaRipristinata,
       qLoading,
       quizRisposte,
@@ -1709,16 +1643,12 @@ var cardsValue = useMemo(
         // Card detail
         showCard: showCard,
         setShowCard: setShowCard,
-        // Toast / Undo / Bulk
+        // Toast / Undo
         toasts: toasts,
         setToasts: setToasts,
         chiudiToast: chiudiToast,
         undoDelete: undoDelete,
         setUndoDelete: setUndoDelete,
-        bulkMode: bulkMode,
-        setBulkMode: setBulkMode,
-        bulkSelected: bulkSelected,
-        setBulkSelected: setBulkSelected,
         // Ammonizioni
         ammonizioni: ammonizioni,
         setAmmonizioni: setAmmonizioni,
@@ -1737,7 +1667,6 @@ var cardsValue = useMemo(
         prevProposteCount: prevProposteCount,
         quizUnsubRef: quizUnsubRef,
         quizTimerRef: quizTimerRef,
-        dragId: dragId,
         // Computed
         simulaSt: simulaSt,
         CLASSI_LIST: CLASSI_LIST,
@@ -1776,7 +1705,6 @@ var cardsValue = useMemo(
         eliminaDomandeAI: eliminaDomandeAI,
         pubblicaDomandaAI: pubblicaDomandaAI,
         nascondiDomandaAI: nascondiDomandaAI,
-        toggleReaction: toggleReaction,
         setCardTimer: setCardTimer,
         saveClasse: saveClasse,
         loadStudenti: loadStudenti,
@@ -1789,8 +1717,6 @@ var cardsValue = useMemo(
         onDrop: onDrop,
         onGridDragOver: onGridDragOver,
         onGridDrop: onGridDrop,
-        toggleBulkSelect: toggleBulkSelect,
-        bulkHide: bulkHide,
         toggleVisibile: toggleVisibile,
         togglePin: togglePin,
         riprovaAnnuncio: riprovaAnnuncio,
@@ -1822,9 +1748,6 @@ var cardsValue = useMemo(
         timeAgo: timeAgo,
         badgeBg: badgeBg,
         tipoIcon: tipoIcon,
-        renderLinks: function (card: any) {
-          return renderLinks(card, setShowCard);
-        },
         ValutazioneApertaAI: ValutazioneApertaAI,
         CLASSI_DEFAULT: CLASSI_DEFAULT,
         buildWordCloud: buildWordCloud,
@@ -1856,8 +1779,9 @@ var cardsValue = useMemo(
       showCard,
       toasts,
       undoDelete,
-      bulkMode,
-      bulkSelected,
+      bozzaAttiva,
+      ai.setAiMap,
+      ai.setCardAiOpen,
       ammonizioni,
       ammonizioniMap,
       notificheHook.notifiche,

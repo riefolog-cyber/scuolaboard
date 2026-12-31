@@ -33,7 +33,7 @@ describe('Modals', () => {
       setShowAiQuizGen: () => {},
       aqg: { testo: '', loading: false, err: '', numDom: 4, tipo: 'multipla', anteprima: null, regenIdx: null },
       setAqg: () => {},
-      aiGeneraQuiz: () => {},
+      aiGenerateQuiz: () => {},
       aiRigenDomanda: () => {},
       aiConfirmaQuiz: () => {},
       showAmm: null,
@@ -99,9 +99,9 @@ describe('Modals', () => {
   it('renders nothing when all modals are hidden', () => {
     var $ = make$();
     var container = render(React.createElement(Modals, { $ })).container;
-    // Fase 8b: l'aggregatore è avvolto in un contenitore INVISIBILE
-    // (FocusTrap, display:contents) → 1 figlio non visivo, nessuna modale.
-    expect(container.children.length).toBe(1);
+    // Con FocusTrap spostato dentro ModalShell (e sui dialog standalone),
+    // quando tutte le modali sono chiuse l'aggregatore non monta alcun nodo.
+    expect(container.children.length).toBe(0);
     expect(container.querySelector(".modal-inner, [role='dialog']")).toBeNull();
   });
 

@@ -19,12 +19,7 @@ export function useTheme() {
 
   var toggleTheme = useCallback(function () {
     setTheme(function (prev: Theme) {
-      var next = nextTheme(prev);
-      applyTheme(next);
-      try {
-        if (typeof localStorage !== 'undefined') localStorage.setItem(THEME_KEY, next);
-      } catch (e) {}
-      return next;
+      return nextTheme(prev);
     });
   }, []);
 

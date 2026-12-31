@@ -79,7 +79,6 @@ function ProfiloModal(props: any) {
         .sort(function (a: any, b: any) {
           return a.ts - b.ts;
         })
-        .slice(0, 3)
         .map(function (x: any) {
           return x.cd;
         });
@@ -102,12 +101,10 @@ function ProfiloModal(props: any) {
           return String(r.cardId);
         })
       );
-      var quizDaCompletare = cardClasse
-        .filter(function (cd: any) {
-          var isQuiz = cd.tipo === 'quiz' || (Array.isArray(cd.quizDomande) && cd.quizDomande.length > 0);
-          return isQuiz && !quizSvoltiIds.has(String(cd.id));
-        })
-        .slice(0, 3);
+      var quizDaCompletare = cardClasse.filter(function (cd: any) {
+        var isQuiz = cd.tipo === 'quiz' || (Array.isArray(cd.quizDomande) && cd.quizDomande.length > 0);
+        return isQuiz && !quizSvoltiIds.has(String(cd.id));
+      });
       var quizSvolti = mieRisposteQuiz.length;
       var mediaQuizPct =
         quizSvolti > 0
@@ -288,7 +285,7 @@ function ProfiloModal(props: any) {
                 {'🧩 Quiz da completare (' + quizDaCompletare.length + ')'}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {quizDaCompletare.map(function (cd: any) {
+                {quizDaCompletare.slice(0, 3).map(function (cd: any) {
                   return (
                     <button
                       type="button"
@@ -376,7 +373,7 @@ function ProfiloModal(props: any) {
                 </button>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {prossimeScadenze.map(function (cd: any) {
+                {prossimeScadenze.slice(0, 3).map(function (cd: any) {
                   var dataBreve = '';
                   try {
                     dataBreve = new Date(cd.scadenza).toLocaleDateString('it-IT', {

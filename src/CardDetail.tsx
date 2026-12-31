@@ -12,6 +12,11 @@ import FormContext from './contexts/FormContext.tsx';
 import { useCountdown, countdownStr } from './Countdown.tsx';
 import { temaTipo, etichettaTipo } from './card-tipo-tema.ts';
 import { classiDi, etichettaEsclusioni } from './card-classi.ts';
+import {
+  classeContestoCommenti,
+  commentiVisibili,
+  mostraTuttiCommenti,
+} from './commenti-classe.ts';
 import { haVotato, totaleVoti, votiDi } from './sondaggi.ts';
 
 // Import STATICI di proposito: il `lazy` è stato provato e scartato. Questi
@@ -93,9 +98,16 @@ var DETAIL_TIPO_CLASS: Record<string, string> = {
 };
 
 function CardDetail__({ $: props$ }: any) {
-  // Merge del FormContext (split di UIContext): i pannelli (commenti, quiz,
-  // rifiuta) leggono editingCm/replyTesto/nc/qRisposte… che ora vivono qui.
-  var $ = Object.assign({}, props$, useContext(FormContext));
+  // Merge del FormContext (split di UIContext): memoizzato così i pannelli
+  // figli in memo (CommentsSection, PartecipazionePanel) non si ri-renderizzano
+  // a ogni cambio di `activeSection` durante lo scroll.
+  var formCtx = useContext(FormContext);
+  var $ = useMemo(
+    function () {
+      return Object.assign({}, props$, formCtx);
+    },
+    [props$, formCtx]
+  );
   var c = $.showCard;
   var [activeSection, setActiveSection] = useState('cd-testo');
   var [limOpen, setLimOpen] = useState(false);
@@ -669,7 +681,7 @@ function CardDetail__({ $: props$ }: any) {
             {c.allegati && c.allegati.length ? <button type="button" className={activeSection === 'cd-allegati' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-allegati'); if(el) scrollInVista(el); }}>{'Allegati (' + c.allegati.length + ')'}</button> : null}
             {(c.tipo === 'sondaggio' || c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length)) ? <button type="button" className={activeSection === 'cd-interattivo' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-interattivo'); if(el) scrollInVista(el); }}>{c.tipo === 'sondaggio' ? 'Sondaggio' : 'Quiz'}</button> : null}
             {$.isProf && !$.simulaSt ? <button type="button" className={activeSection === 'cd-ai' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-ai'); if(el) scrollInVista(el); }}>Strumenti AI</button> : null}
-            <button type="button" className={activeSection === 'cd-commenti' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-commenti'); if(el) scrollInVista(el); }}>{'Commenti' + ((c.commenti || []).length > 0 ? ' (' + c.commenti.length + ')' : '')}</button>
+            <button type="button" className={activeSection === 'cd-commenti' ? 'active' : ''} onClick={function(){ var r=scrollRef.current; var el=r && r.querySelector('#cd-commenti'); if(el) scrollInVista(el); }}>{(function(){ var nComm = commentiVisibili(c.commenti, classeContestoCommenti($), mostraTuttiCommenti($)).length; return 'Commenti' + (nComm > 0 ? ' (' + nComm + ')' : ''); })()}</button>
           </nav>
 
           {/* Testo */}
@@ -688,60 +700,59 @@ function CardDetail__({ $: props$ }: any) {
           )}
 
           {/* Images gallery */}
-          {c.immagini && c.immagini.length > 0 && (
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 18 }}>
-              {c.immagini.map(function (img: any, i: any) {
-                // Le immagini galleria sono oggetti { id, url, didascalia } (con
-                // retro-compatibilità per vecchie card con url stringa).
-                var url = urlImmagineSicura(img && img.url ? img.url : img);
-                if (!url) return null;
-                var dida = img && img.didascalia ? img.didascalia : '';
-                var tutti = (c.immagini || []).map(function (x: any) {
-                  return {
-                    url: x && x.url ? x.url : x,
-                    didascalia: (x && x.didascalia) || '',
-                  };
-                });
-                return (
-                  <div key={i} style={{ width: 80, flexShrink: 0 }}>
-                    <img
-                      src={url}
-                      alt={dida}
-                      loading="lazy"
-                      decoding="async"
-                      style={{
-                        width: 80,
-                        height: 80,
-                        objectFit: 'cover',
-                        borderRadius: 10,
-                        border: '1px solid var(--sb-line)',
-                        cursor: 'pointer',
-                        display: 'block',
-                      }}
-                      onClick={function () {
-                        $.setLightbox({ url: url, didascalia: dida, tutti: tutti, idx: i });
-                      }}
-                    />
-                    {dida && (
-                      <div
+          {c.immagini && c.immagini.length > 0 && (function () {
+            var tutteValide: Array<{ url: string; didascalia: string }> = [];
+            (c.immagini || []).forEach(function (x: any) {
+              var u = urlImmagineSicura(x && x.url ? x.url : x);
+              if (u) tutteValide.push({ url: u, didascalia: (x && x.didascalia) || '' });
+            });
+            if (!tutteValide.length) return null;
+            return (
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 18 }}>
+                {tutteValide.map(function (img, i) {
+                  var url = img.url;
+                  var dida = img.didascalia;
+                  return (
+                    <div key={i} style={{ width: 80, flexShrink: 0 }}>
+                      <img
+                        src={url}
+                        alt={dida}
+                        loading="lazy"
+                        decoding="async"
                         style={{
-                          fontSize: 10,
-                          color: 'var(--sb-text-3)',
-                          marginTop: 3,
-                          textAlign: 'center',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
+                          width: 80,
+                          height: 80,
+                          objectFit: 'cover',
+                          borderRadius: 10,
+                          border: '1px solid var(--sb-line)',
+                          cursor: 'pointer',
+                          display: 'block',
                         }}
-                      >
-                        {dida}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                        onClick={function () {
+                          $.setLightbox({ url: url, didascalia: dida, tutti: tutteValide, idx: i });
+                        }}
+                      />
+                      {dida && (
+                        <div
+                          style={{
+                            fontSize: 10,
+                            color: 'var(--sb-text-3)',
+                            marginTop: 3,
+                            textAlign: 'center',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {dida}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
 
           {/* File attachments & links */}
           <AttachmentsSection
@@ -1041,7 +1052,7 @@ function CardDetail__({ $: props$ }: any) {
               🤖 Analizza sondaggio
             </button>
           )}
-          {$.isProf && c.tipo === 'sondaggio' && $.sondaggioAiResult[c.id] && (
+          {$.isProf && !$.simulaSt && c.tipo === 'sondaggio' && $.sondaggioAiResult && $.sondaggioAiResult[c.id] && (
             <div
               style={{
                 background: 'var(--sb-primary-soft-bg)',

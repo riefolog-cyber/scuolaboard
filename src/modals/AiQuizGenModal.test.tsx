@@ -26,7 +26,7 @@ function Harness({
       setShowAiQuizGen={onClose}
       aqg={aqg}
       setAqg={setAqg}
-      aiGeneraQuiz={onGenerate}
+      aiGenerateQuiz={onGenerate}
       aiRigenDomanda={onRegen}
       aiConfirmaQuiz={onConfirm}
     />

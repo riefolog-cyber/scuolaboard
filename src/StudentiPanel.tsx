@@ -697,8 +697,16 @@ function StudentiPanel(props: any) {
                           className="btn btn-ghost btn-sm"
                           aria-label="Copia gruppi negli appunti"
                           onClick={function () {
-                            var labelClasse = classeAttiva !== 'tutte' ? classeAttiva : '';
-                            copyGruppi.copia(formatGruppiTesto(gruppiGenerati || [], labelClasse));
+                            var labelClasse =
+                              classeEffettiva === 'tutte'
+                                ? ''
+                                : classeEffettiva === '_senza'
+                                  ? 'Senza classe'
+                                  : classeEffettiva;
+                            var ok = copyGruppi.copia(formatGruppiTesto(gruppiGenerati || [], labelClasse));
+                            if (!ok && $.showToast) {
+                              $.showToast('Copia non riuscita in questo browser', 'err');
+                            }
                           }}
                           style={{ minHeight: 30, padding: '4px 10px' }}
                         >

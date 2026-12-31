@@ -4,11 +4,14 @@
 // gli errori console. Stampa un report JSON a fine esecuzione.
 // Uso: node scripts/verify-upload.mjs  (richiede il dev server su :5173)
 import { chromium } from 'playwright';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const HARNESS = 'http://localhost:5173/scuolaboard/e2e/harness.html';
+const TEST_IMAGES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'test-images');
 const IMGS = {
-  'TEST img 5MB': 'C:/Users/Gianni/Desktop/scuolaboard/test-images/img-5mb.png',
-  'TEST img 2MB': 'C:/Users/Gianni/Desktop/scuolaboard/test-images/img-2mb.png',
+  'TEST img 5MB': join(TEST_IMAGES_DIR, 'img-5mb.png'),
+  'TEST img 2MB': join(TEST_IMAGES_DIR, 'img-2mb.png'),
 };
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -33,9 +36,6 @@ try {
 
     // Input file della galleria (accept image/* + multiple)
     const inputs = page.locator('input[type="file"]');
-    const gallery = inputs.filter({ has: page.locator('[multiple]') }).filter({
-      has: page.locator('[accept*="image/"]'),
-    });
     const count = await inputs.count();
     let galleryIdx = -1;
     for (let i = 0; i < count; i++) {
@@ -78,7 +78,7 @@ try {
         page.evaluate((t) => {
           const c = window.__db._all('cards').find(([, x]) => x.titolo === t);
           const url = c[1].immagini[0].url;
-          const kb = Math.round((url.length * 0.75) / 1024);
+          const kb = Math.round(url.length / 1024);
           return new Promise((resolve) => {
             const img = new Image();
             img.onload = () =>

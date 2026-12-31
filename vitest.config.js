@@ -20,7 +20,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     pool: 'vmThreads',
-    setupFiles: ['./src/test-setup.js'],
+    setupFiles: ['./src/test-setup.ts'],
     globals: true,
     include: ['src/**/*.test.{ts,tsx}'],
     // I test di INTEGRAZIONE caricano l'app VERA (lazy CardDetail + 16 moduli modal)
@@ -42,10 +42,10 @@ export default defineConfig({
       // ogni modulo nuovo, e un commento con un numero vecchio è peggio di
       // nessun numero.
       thresholds: {
-        lines: 84,
-        statements: 81,
-        functions: 77,
-        branches: 72,
+        lines: 86,
+        statements: 83,
+        functions: 80,
+        branches: 74,
       },
     },
   },

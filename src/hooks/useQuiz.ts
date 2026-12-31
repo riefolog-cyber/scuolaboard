@@ -115,7 +115,7 @@ function useQuiz(deps: QuizDeps) {
         }
       };
     },
-    [showCard ? String(showCard.id) : null]
+    [showCard ? String(showCard.id) : null, showCard ? showCard.tipo : null, user ? user.uid : null]
   );
 
   // ── TIMER DEL QUIZ ──────────────────────────────────────────────────────
@@ -353,7 +353,7 @@ async function valutaAperteProfAI(card: any, ris: any[]) {
       // altre fallivano e il documento veniva comunque marcato come valutato. In
       // parallelo si perdeva (quasi) tutta la valutazione, senza avviso.
       async function evalOne(r: any) {
-        var aiScores = r.aiScores || {};
+        var aiScores = Object.assign({}, r.aiScores || {});
         var aiErrori: number[] = (r.aiErrori || []).slice();
         var falliti: number[] = [];
         for (var k = 0; k < domAI.length; k++) {

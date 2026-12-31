@@ -8,6 +8,8 @@ import { norm, hilite } from '../utils/search.ts';
 import { classiDi, etichettaClassi, visibileAClasse } from '../card-classi.ts';
 import { commentiVisibili } from '../commenti-classe.ts';
 import { scaricaScadenzeIcs } from '../utils/ical.ts';
+import { FORM0 } from '../app-utils.tsx';
+import FocusTrap from './focusTrap.tsx';
 
 var FILTRI_TIPO_PALETTE: Array<{ k: 'nota' | 'domanda' | 'sondaggio' | 'quiz' | 'scadenza'; label: string }> = [
   { k: 'nota', label: '#nota' },
@@ -295,7 +297,7 @@ function CercaModalInner(props: any) {
             }
             props.setEditMode(null);
             props.setForm(
-              Object.assign({}, props.EMPTY_FORM || {}, {
+              Object.assign({}, FORM0, {
                 classi:
                   props.filterClasse && props.filterClasse !== 'tutte' && props.filterClasse !== '_solo'
                     ? [props.filterClasse]
@@ -642,6 +644,7 @@ function CercaModalInner(props: any) {
         setShowCerca(false);
       }}
     >
+      <FocusTrap>
       <div
         role="dialog"
         aria-modal="true"
@@ -861,7 +864,7 @@ function CercaModalInner(props: any) {
             <input
               aria-label="Cerca card"
               value={q}
-              onInput={function (e: any) {
+              onChange={function (e: any) {
                 setQ(e.target.value);
               }}
               placeholder="Cerca card, commenti o comandi rapidi…"
@@ -1194,6 +1197,7 @@ function CercaModalInner(props: any) {
           )}
         </div>
       </div>
+      </FocusTrap>
     </div>
   );
 }

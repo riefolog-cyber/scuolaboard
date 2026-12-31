@@ -162,32 +162,44 @@ export function useCardLifecycle(deps: UseCardLifecycleDeps): UseCardLifecycleRe
           notifyProposalAuthor(db, c, 'Proposta approvata: ' + c.titolo);
           // eseguiAnnuncio non rigetta (gestisce gli esiti interni): il catch marca la catena come gestita.
           eseguiAnnuncio(approvata).then(mostraEsitoAnnuncio).catch(function () {});
+          showToast('Proposta approvata ✓', 'ok');
         })
+        // fbSave ha già mostrato il toast d'errore; niente falso successo.
         .catch(function () {});
-      showToast('Proposta approvata ✓', 'ok');
     }
   }
 
   function appCards(ids: any[]) {
     if (!Array.isArray(ids) || !ids.length) return;
-    var approvateCount = 0;
+    var ops: Promise<boolean>[] = [];
     ids.forEach(function (id: any) {
       var c = cards.find(function (x: any) {
         return x.id === id && x.proposta === true;
       });
       if (!c) return;
-      approvateCount++;
       var approvata = conAnnuncioInCoda(Object.assign({}, c, { proposta: false, visibile: true }));
-      fbSave(approvata)
+      var p = fbSave(approvata)
         .then(function () {
           notifyProposalAuthor(db, c, 'Proposta approvata: ' + c.titolo);
           // eseguiAnnuncio non rigetta (gestisce gli esiti interni): il catch marca la catena come gestita.
           eseguiAnnuncio(approvata).then(mostraEsitoAnnuncio).catch(function () {});
+          return true;
+        })
+        // fbSave ha già mostrato il toast d'errore; il conteggio finale esclude le fallite.
+        .catch(function () {
+          return false;
+        });
+      ops.push(p);
+    });
+    if (ops.length > 0) {
+      Promise.all(ops)
+        .then(function (esiti) {
+          var ok = esiti.filter(Boolean).length;
+          if (ok > 0) {
+            showToast(ok === 1 ? 'Proposta approvata ✓' : ok + ' proposte approvate ✓', 'ok');
+          }
         })
         .catch(function () {});
-    });
-    if (approvateCount > 0) {
-      showToast(approvateCount === 1 ? 'Proposta approvata ✓' : approvateCount + ' proposte approvate ✓', 'ok');
     }
   }
 
@@ -195,15 +207,20 @@ export function useCardLifecycle(deps: UseCardLifecycleDeps): UseCardLifecycleRe
     var c = cards.find(function (x: any) {
       return x.id === id;
     });
-    if (c)
-      fbSave(Object.assign({}, c, { proposta: 'rifiutata', motivazioneRifiuto: mot || '' }))
-        .then(function () {
-          notifyProposalAuthor(db, c, 'Proposta rifiutata: ' + c.titolo + (mot ? ' (' + mot + ')' : ''));
-        })
-        .catch(function () {});
-    modals.setShowRifiutaModal(null);
-    setRifiutaInput('');
-    showToast('Proposta rifiutata', 'warn');
+    if (!c) {
+      modals.setShowRifiutaModal(null);
+      setRifiutaInput('');
+      return;
+    }
+    fbSave(Object.assign({}, c, { proposta: 'rifiutata', motivazioneRifiuto: mot || '' }))
+      .then(function () {
+        notifyProposalAuthor(db, c, 'Proposta rifiutata: ' + c.titolo + (mot ? ' (' + mot + ')' : ''));
+        modals.setShowRifiutaModal(null);
+        setRifiutaInput('');
+        showToast('Proposta rifiutata', 'warn');
+      })
+      // fbSave ha già mostrato il toast d'errore: la modale resta aperta per non perdere la motivazione.
+      .catch(function () {});
   }
 
   async function importaBackupCards(items: BackupImportCard[]): Promise<{ importate: number; errori: number }> {

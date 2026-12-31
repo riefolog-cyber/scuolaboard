@@ -178,7 +178,7 @@ function CommentsSection({ $, c }: any) {
             <div>
               <textarea
                 value={$.editingCm.testo}
-                onInput={function (e: any) {
+                onChange={function (e: any) {
                   $.setEditingCm(function (p: any) {
                     return Object.assign({}, p, { testo: e.target.value });
                   });
@@ -289,7 +289,7 @@ function CommentsSection({ $, c }: any) {
               </div>
               <textarea
                 value={$.replyTesto}
-                onInput={function (e: any) {
+                onChange={function (e: any) {
                   $.setReplyTesto(e.target.value);
                   try {
                     e.target.style.height = 'auto';
@@ -468,7 +468,7 @@ function CommentsSection({ $, c }: any) {
         <textarea
           id="cm-textarea"
           value={$.nc.testo || ''}
-          onInput={function (e: any) {
+          onChange={function (e: any) {
             $.setNc({ testo: e.target.value });
             try {
               e.target.style.height = 'auto';

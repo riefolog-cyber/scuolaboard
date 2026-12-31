@@ -1,5 +1,6 @@
-// ModalShell.tsx  ·  contenitore condiviso per le modali (backdrop, Escape, ruoli ARIA)
+// ModalShell.tsx  ·  contenitore condiviso per le modali (backdrop, Escape, FocusTrap, ruoli ARIA)
 import { useLayoutEffect, useRef } from 'react';
+import FocusTrap from './focusTrap.tsx';
 
 var TONE_BORDER: Record<string, string> = {
   danger: 'var(--sb-danger-soft-border)',
@@ -33,16 +34,19 @@ function ModalShell(props: ModalShellProps) {
 
   useLayoutEffect(
     function () {
-      if (!isOpen || !hasOnClose) return;
+      if (!isOpen) return;
       function onKeyDown(e: KeyboardEvent) {
         if (e.key === 'Escape') {
+          // Capture + stopImmediatePropagation: chiude SOLO la modale più in alto
+          // e consuma Escape anche quando onClose manca (modali obbligatorie).
+          e.stopImmediatePropagation();
           e.stopPropagation();
-          onCloseRef.current && onCloseRef.current();
+          if (hasOnClose && onCloseRef.current) onCloseRef.current();
         }
       }
-      document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('keydown', onKeyDown, true);
       return function () {
-        document.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('keydown', onKeyDown, true);
       };
     },
     [isOpen, hasOnClose]
@@ -65,19 +69,21 @@ function ModalShell(props: ModalShellProps) {
         onClose && onClose();
       }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={props.labelledBy}
-        aria-label={props.ariaLabel}
-        className={'sb-modal-card' + (props.className ? ' ' + props.className : '')}
-        style={panelStyle}
-        onClick={function (e: any) {
-          e.stopPropagation();
-        }}
-      >
-        {props.children}
-      </div>
+      <FocusTrap>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={props.labelledBy}
+          aria-label={props.ariaLabel}
+          className={'sb-modal-card' + (props.className ? ' ' + props.className : '')}
+          style={panelStyle}
+          onClick={function (e: any) {
+            e.stopPropagation();
+          }}
+        >
+          {props.children}
+        </div>
+      </FocusTrap>
     </div>
   );
 }

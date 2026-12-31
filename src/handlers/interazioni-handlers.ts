@@ -88,19 +88,22 @@ export function createInterazioniHandlers(core: HandlerCore) {
       window.setTimeout(function () {
         if (ctx.setLikeAnimCard) ctx.setLikeAnimCard(null);
       }, 400);
-      var key = String(cardId),
-        liked = ctx.myLikes && ctx.myLikes.current && ctx.myLikes.current.has(key);
+      var key = String(cardId);
+      var vn = getMyName()(getUser());
+      var inLikesBy = Array.isArray(card.likesBy) && card.likesBy.indexOf(vn) >= 0;
+      var liked = Boolean(
+        (ctx.myLikes && ctx.myLikes.current && ctx.myLikes.current.has(key)) || inLikesBy
+      );
       if (liked) {
         if (ctx.myLikes && ctx.myLikes.current) ctx.myLikes.current.delete(key);
       } else {
         if (ctx.myLikes && ctx.myLikes.current) ctx.myLikes.current.add(key);
       }
-      var vn = getMyName()(getUser());
       var likesBy = (card.likesBy || []).filter(function (n: any) {
         return n !== vn;
       });
       if (!liked) likesBy = likesBy.concat([vn]);
-      var ottimo = Object.assign({}, card, { likes: (card.likes || 0) + (liked ? -1 : 1), likesBy: likesBy });
+      var ottimo = Object.assign({}, card, { likes: Math.max(0, likesBy.length), likesBy: likesBy });
       if (ctx.onOptimistic) ctx.onOptimistic(cardId, ottimo, ['likes', 'likesBy']);
       return esitoOttimistico(
         function () {

@@ -185,4 +185,19 @@ describe('ProposalsPanel', () => {
     expect(appCard).toHaveBeenNthCalledWith(1, 'p1');
     expect(appCard).toHaveBeenNthCalledWith(2, 'p2');
   });
+
+  it('studente: "Ho capito" archivia la proposta rifiutata in localStorage senza chiamare fbDel', () => {
+    localStorage.removeItem('sb_rifiutate_lette_u1');
+    var $ = make$({
+      isProf: false,
+      user: { uid: 'u1', displayName: 'Studente Test', role: 'studente' },
+      cards: [{ id: 'rif1', titolo: 'Idea scartata', autore: 'Studente Test', proposta: 'rifiutata', motivazioneRifiuto: 'Fuori tema' }],
+    });
+    render(React.createElement(ProposalsPanel, { $ }));
+    expect(screen.getByText('Idea scartata')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Ho capito/ }));
+    expect(screen.queryByText('Idea scartata')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('sb_rifiutate_lette_u1') || '[]')).toContain('rif1');
+    localStorage.removeItem('sb_rifiutate_lette_u1');
+  });
 });

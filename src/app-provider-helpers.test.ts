@@ -23,6 +23,7 @@ import {
   classeCorrenteOf,
   ANNO_LEGACY,
   buildEditForm,
+  buildDuplicaCopia,
   buildEditCard,
 } from './app-provider-helpers.ts';
 
@@ -366,6 +367,25 @@ describe('edit: le esclusioni di classe sono reversibili', () => {
     const salvata = buildEditCard(cardEsclusa, form, [], [], null, null);
     expect(salvata.classi).toEqual(['3AO']);
     expect(salvata.classiEscluse).toEqual([]);
+  });
+});
+
+describe('buildDuplicaCopia — reset interazioni', () => {
+  it('azzera likes, likesBy, reazioni e commenti nella copia', () => {
+    const src: any = {
+      id: 'c1',
+      titolo: 'Lezione',
+      classi: ['3A'],
+      likes: 4,
+      likesBy: ['Mario', 'Anna'],
+      reazioni: { '👍': ['Mario'] },
+      commenti: [{ id: 'm1', testo: 'Ciao' }],
+    };
+    const copia = buildDuplicaCopia(src, '3B', 'c2', 10);
+    expect(copia.likes).toBe(0);
+    expect(copia.likesBy).toEqual([]);
+    expect(copia.reazioni).toEqual({});
+    expect(copia.commenti).toEqual([]);
   });
 });
 

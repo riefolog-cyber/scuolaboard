@@ -1,12 +1,40 @@
 // ProposalsPanel.tsx · ScuolaBoard
 import { memo, useEffect, useMemo, useState } from 'react';
-import { fbDel } from './app-utils.tsx';
 import { etichettaClassi } from './card-classi.ts';
+
+function leggiRifiutateLette(uid: string): string[] {
+  if (!uid || typeof localStorage === 'undefined') return [];
+  try {
+    var raw = localStorage.getItem('sb_rifiutate_lette_' + uid);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.map(String) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function salvaRifiutateLette(uid: string, ids: string[]) {
+  if (!uid || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem('sb_rifiutate_lette_' + uid, JSON.stringify(ids));
+  } catch (e) {}
+}
 
 function ProposalsPanel__({ $ }: any) {
   var isStudente = !$.isProf && !$.simulaSt;
+  var userUid = $.user && $.user.uid ? String($.user.uid) : '';
   var [filtroClasseProp, setFiltroClasseProp] = useState('tutte');
   var [confermaApprovaTutte, setConfermaApprovaTutte] = useState(false);
+  var [rifiutateLette, setRifiutateLette] = useState<string[]>(function () {
+    return leggiRifiutateLette(userUid);
+  });
+
+  useEffect(
+    function () {
+      setRifiutateLette(leggiRifiutateLette(userUid));
+    },
+    [userUid]
+  );
 
   var gruppiClasseProp = useMemo(
     function () {
@@ -73,10 +101,10 @@ function ProposalsPanel__({ $ }: any) {
     function () {
       if (!isStudente) return [];
       return ($.cards || []).filter(function (c: any) {
-        return c.proposta === 'rifiutata' && c.autore === myName;
+        return c.proposta === 'rifiutata' && c.autore === myName && rifiutateLette.indexOf(String(c.id)) < 0;
       });
     },
-    [isStudente, $.cards, myName]
+    [isStudente, $.cards, myName, rifiutateLette]
   );
   var prefCards = useMemo(
     function () {
@@ -205,9 +233,14 @@ function ProposalsPanel__({ $ }: any) {
                           <button
                             type="button"
                             onClick={function () {
-                              // fbDel mostra già il toast d'errore; il catch evita unhandled rejection.
-                              var p = fbDel(c.id);
-                              if (p && typeof p.catch === 'function') p.catch(function () {});
+                              // Archivia lato client: le Firestore Rules vietano allo studente la
+                              // delete del documento `cards`, quindi `fbDel` fallirebbe sempre.
+                              var sid = String(c.id);
+                              setRifiutateLette(function (prev) {
+                                var next = prev.indexOf(sid) >= 0 ? prev : prev.concat([sid]);
+                                salvaRifiutateLette(userUid, next);
+                                return next;
+                              });
                             }}
                             style={{
                               background: 'var(--sb-danger-soft-bg)',
@@ -609,7 +642,25 @@ function ProposalsPanel__({ $ }: any) {
   );
 }
 
-var MemoProposalsPanel = memo(ProposalsPanel__);
+function proposalsPanelEqual(prev: any, next: any): boolean {
+  var a = prev.$;
+  var b = next.$;
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.isProf === b.isProf &&
+    a.simulaSt === b.simulaSt &&
+    a.user === b.user &&
+    a.cards === b.cards &&
+    a.visible === b.visible &&
+    a.proposte === b.proposte &&
+    a.preferiti === b.preferiti &&
+    a.newCardsBanner === b.newCardsBanner &&
+    a.showBanner === b.showBanner
+  );
+}
+
+var MemoProposalsPanel = memo(ProposalsPanel__, proposalsPanelEqual);
 
 // Wrapper funzionale: preserva sia la memoizzazione interna sia i consumer/smoke test
 // che si aspettano un export default di tipo function.

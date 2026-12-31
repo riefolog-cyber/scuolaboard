@@ -54,34 +54,17 @@ interface Window {
   __firestoreSync: any;
 
   // Functions exposed via window.X = ... (needed for window.X access).
-  // Wave 2/3 UMD→ES: i globali migrati (fbSave, fmt, normalizeLinks, …) sono
-  // ora importati direttamente; restano quelli ancora usati via window.* o
-  // mockati dai test (db, FORM0, compressImage, quizListenRisposte,
-  // ValutazioneApertaAI, ANNI_DISPONIBILI, S, h, hook React, ErrorBoundary, App).
-  callGroqJSON: (...args: any[]) => any;
-  callGroqText: (...args: any[]) => any;
+  callGroqJSON: (..._args: any[]) => any;
+  callGroqText: (..._args: any[]) => any;
   aiLoad: any;
   aiSave: any;
   aiCacheInvalidate: any;
-  aiCacheGet: any;
-  aiCacheSetAll: any;
   ANNI_DISPONIBILI: string[];
   compressImage: any;
   /** Miniatura/immagine da una data URL già in memoria (app-utils compressDataUrl). */
   compressDataUrl: any;
   quizListenRisposte: any;
   ValutazioneApertaAI: any;
-  h: any;
-  useState: any;
-  useEffect: any;
-  useRef: any;
-  useCallback: any;
-  useMemo: any;
-  useReducer: any;
-  useLayoutEffect: any;
-  Fragment: any;
-  ErrorBoundary: any;
-  App: any;
 
   // Audio
   webkitAudioContext?: typeof AudioContext;

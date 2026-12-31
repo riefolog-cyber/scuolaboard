@@ -6,8 +6,10 @@ import { useEffect, useState } from 'react';
 import { etichettaClassi } from '../card-classi.ts';
 import { buildBackupMarkdown, buildBackupJson, scaricaFileTesto } from '../utils/backup-anno.ts';
 import { selezionaPianoSettimana, formatPianoSettimanaTesto } from '../utils/piano-settimana.ts';
+import { scaricaScadenzeIcs } from '../utils/ical.ts';
 import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 import { useBackupImport } from '../hooks/useBackupImport.ts';
+import FocusTrap from './focusTrap.tsx';
 
 function fmtData(d: any) {
   try {
@@ -49,14 +51,15 @@ function PrintModal(props: any) {
       document.body.style.overflow = 'hidden';
       function onKeyDown(e: KeyboardEvent) {
         if (e.key === 'Escape') {
+          e.stopImmediatePropagation();
           e.stopPropagation();
           props.setShowStampa(false);
         }
       }
-      document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('keydown', onKeyDown, true);
       return function () {
         document.body.style.overflow = prev;
-        document.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('keydown', onKeyDown, true);
       };
     },
     [props.showStampa, props.setShowStampa]
@@ -90,6 +93,28 @@ function PrintModal(props: any) {
     });
     if (!testo) return;
     copyPiano.copia(testo);
+  }
+
+  function esportaPianoIcs() {
+    if (!pianoVoci.length) return;
+    var byId = new Map<string, any>();
+    cards.forEach(function (c: any, i: number) {
+      byId.set(String(c.id || i), c);
+    });
+    var cardsPiano: any[] = [];
+    pianoVoci.forEach(function (v) {
+      var match = byId.get(v.id);
+      if (match) cardsPiano.push(match);
+    });
+    var baseUrl =
+      typeof window !== 'undefined' && window.location ? window.location.origin + window.location.pathname : '';
+    var ok = scaricaScadenzeIcs(cardsPiano, 'scuolaboard-piano-' + giorniPiano + 'g-' + annoSlug() + '.ics', {
+      calName: 'ScuolaBoard — Piano ' + giorniPiano + 'g (' + (props.annoScolastico || '') + ')',
+      baseUrl: baseUrl,
+    });
+    if (!ok && props.showToast) {
+      props.showToast('Esportazione calendario non riuscita in questo browser', 'err');
+    }
   }
 
   function copiaTestoBacheca() {
@@ -135,8 +160,9 @@ function PrintModal(props: any) {
   }
 
   return (
-    <div
-      role="dialog"
+    <FocusTrap>
+      <div
+        role="dialog"
       aria-modal="true"
       aria-label="Anteprima stampa"
       style={{
@@ -327,6 +353,25 @@ function PrintModal(props: any) {
                     }}
                   >
                     {copyPiano.copiato ? '✓ Copiato' : '📋 Copia per registro'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Scarica calendario .ics del piano della settimana"
+                    disabled={pianoVoci.length === 0}
+                    onClick={esportaPianoIcs}
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      border: '1px solid #cbd5e1',
+                      background: '#fff',
+                      color: '#0f172a',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: pianoVoci.length === 0 ? 'not-allowed' : 'pointer',
+                      opacity: pianoVoci.length === 0 ? 0.5 : 1,
+                    }}
+                  >
+                    📅 Scarica .ics
                   </button>
                 </div>
               </div>
@@ -654,6 +699,7 @@ function PrintModal(props: any) {
         </button>
       </div>
     </div>
+    </FocusTrap>
   );
 }
 

@@ -17,10 +17,9 @@ ragione accanto. Se una voce non è più valida va cancellata, non spostata.
 
 ## 1. Non c'è più nulla che blocca
 
-### ✅ Regole Firestore — llegati_consegne pubblicata (11/10/2026)
+### ✅ Regole Firestore — `allegati_consegne` pubblicata (11/10/2026)
 
-La raccolta degli allegati completati ha la sua regola in 
-ules firestore.txt ed
+La raccolta degli allegati completati ha la sua regola in `rules firestore.txt` ed
 è stata **pubblicata** in Firebase Console → Firestore → Rules. La consegna
 dell'allegato viene registrata e allo studente non viene più riproposto.
 

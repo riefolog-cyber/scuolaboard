@@ -130,7 +130,11 @@ var MSG_NON_AUTORIZZATO =
 
 function negaAccesso(authInst: any, onErr?: (_msg: string) => void): void {
   try {
-    if (authInst) authInst.signOut();
+    // signOut è best-effort qui: il catch vuoto evita unhandled rejection.
+    if (authInst && typeof authInst.signOut === 'function') {
+      var p = authInst.signOut();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    }
   } catch (e) {}
   if (typeof onErr === 'function') onErr(MSG_NON_AUTORIZZATO);
 }
@@ -631,22 +635,36 @@ export function useAuth(_annoScolastico: string) {
     // Prima del fix una signOut() che falliva bloccava l'esecuzione e il tasto
     // "Esci" non faceva nulla (segnalato sul sito pubblicato con shell PWA stale).
     try {
-      if (auth && typeof auth.signOut === 'function') auth.signOut();
+      // signOut è best-effort: lo stato locale viene comunque azzerato; il catch
+      // evita unhandled rejection (regola AGENTS).
+      if (auth && typeof auth.signOut === 'function') {
+        var pSignOut = auth.signOut();
+        if (pSignOut && typeof pSignOut.catch === 'function') pSignOut.catch(function () {});
+      }
     } catch (e) {}
     setUser(null);
     setIsProf(false);
     setAuthErr(null);
-    // Pulisci le chiavi per-utente: bozza della card e card aperte resterebbero nel
-    // localStorage di un PC scolastico condiviso, e chi si siede dopo legge il testo
-    // di quello che aveva scritto il collega.
+    // Invalida anche la cache AI in sessionStorage: su PC condivisi può contenere
+    // analisi/sommari del docente con i nomi reali degli studenti già ripristinati.
+    try {
+      if (typeof window !== 'undefined' && window.SB && typeof window.SB.aiCacheInvalidate === 'function') {
+        window.SB.aiCacheInvalidate();
+      }
+    } catch (e) {}
+    // Pulisci le chiavi per-utente: bozza della card, card aperte, salvate, proposte
+    // archiviate e quiz resterebbero nel localStorage di un PC scolastico condiviso.
     try {
       var daCancellare: string[] = [];
       for (var k = 0; k < localStorage.length; k++) {
         var key = localStorage.key(k) || '';
         if (
+          key === 'seen_cards' ||
           key.indexOf('sb_card_draft_') === 0 ||
           key.indexOf('sb_aperti_') === 0 ||
-          key.indexOf('sb_quiz_') === 0
+          key.indexOf('sb_quiz_') === 0 ||
+          key.indexOf('sb_salvate_') === 0 ||
+          key.indexOf('sb_rifiutate_lette_') === 0
         ) {
           daCancellare.push(key);
         }

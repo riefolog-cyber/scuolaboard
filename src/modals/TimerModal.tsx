@@ -73,7 +73,7 @@ function TimerModal(props: any) {
         type="datetime-local"
         aria-label="Data e ora di scadenza"
         value={timerInput}
-        onInput={function (e: any) {
+        onChange={function (e: any) {
           setTimerInput(e.target.value);
         }}
         style={Object.assign({}, S.input, {

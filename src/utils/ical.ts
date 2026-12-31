@@ -1,7 +1,7 @@
 // ical.ts · ScuolaBoard · Esportazione scadenze in formato iCalendar (RFC 5545), GDPR-safe.
 // Non include MAI commenti, nomi di studenti, voti o avvisiMancanti.
 import { etichettaClassi } from '../card-classi.ts';
-import { sbSafeUrl } from './format.ts';
+import { normalizeLinks, sbSafeUrl } from './format.ts';
 import { scaricaFileTesto } from './backup-anno.ts';
 
 function stripControlChars(s: string): string {
@@ -73,7 +73,7 @@ export function buildIcsCalendar(cards: any[], opts?: { calName?: string; baseUr
 
     var descParts: string[] = ['Classi: ' + etichettaClassi(c)];
     if (c.testo) descParts.push(String(c.testo).trim());
-    var links = Array.isArray(c.links) ? c.links : [];
+    var links = normalizeLinks(c);
     var linkLines: string[] = [];
     links.forEach(function (l: any) {
       if (!l || typeof l !== 'object') return;

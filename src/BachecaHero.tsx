@@ -211,7 +211,7 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
               </button>
             )}
 
-            {$.isProf && !$.simulaSt && counts.avviso > 0 ? (
+            {$.isProf && !$.simulaSt && (counts.avviso > 0 || qfStato === 'avviso') ? (
               <button
                 type="button"
                 className={'sb-kpi-tile kpi-avviso' + (qfStato === 'avviso' ? ' active' : '')}

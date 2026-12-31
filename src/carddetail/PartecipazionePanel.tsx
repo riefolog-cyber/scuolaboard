@@ -77,19 +77,17 @@ function PartecipazionePanel({ $, c }: any) {
   var { commentiV, commentatori, votanti, likers, totPart } = useMemo(
     function () {
       var commV = commentiVisibili(c.commenti, contestoCommenti, tuttiCommentiFlag);
-      var comm = [
-        ...new Set(
-          commV.flatMap(function (cm: any) {
-            return [cm.autore].concat(
-              (cm.risposte || []).map(function (r: any) {
-                return r.autore;
-              })
-            );
-          })
-        ),
-      ].filter(function (n) {
-        return n && n !== 'Prof';
-      });
+      var autoriSet = new Set<string>();
+      function raccogliAutori(lista: any[]) {
+        (lista || []).forEach(function (item: any) {
+          if (item && item.autore && item.autore !== 'Prof') autoriSet.add(item.autore);
+          if (item && Array.isArray(item.risposte) && item.risposte.length > 0) {
+            raccogliAutori(item.risposte);
+          }
+        });
+      }
+      raccogliAutori(commV);
+      var comm = [...autoriSet];
       var vot = votantiDi(c);
       var lik = c.likesBy || [];
       return {

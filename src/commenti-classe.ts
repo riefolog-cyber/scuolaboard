@@ -58,7 +58,7 @@ export function commentiVisibili(commenti: any, contesto: string | null, mostraT
     // altrove) vede solo i commenti globali/legacy: non appartiene a nessuna
     // discussione di classe.
     return commenti.filter(function (cm: any) {
-      return !cm || !cm.classe;
+      return Boolean(cm) && !cm.classe;
     });
   }
   return commenti.filter(function (cm: any) {

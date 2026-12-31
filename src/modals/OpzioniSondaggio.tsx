@@ -15,7 +15,7 @@ function OpzioniSondaggio(props: any) {
           <div key={i} style={{ display: 'flex', gap: 5, marginBottom: 6 }}>
             <input
               value={o}
-              onInput={function (e: any) {
+              onChange={function (e: any) {
                 setForm(function (p: any) {
                   var ops = p.opzioni.slice();
                   ops[i] = e.target.value;

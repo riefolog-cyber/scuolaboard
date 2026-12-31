@@ -180,6 +180,7 @@ function AttachmentsSectionInner({
           {htmlPreview && (
             <Suspense fallback={null}>
               <LazyAllegatoHtmlPreview
+                key={htmlPreview.al.id || htmlPreview.i}
                 al={htmlPreview.al}
                 indice={htmlPreview.i}
                 onChiudi={function () {

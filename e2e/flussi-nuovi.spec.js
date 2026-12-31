@@ -381,6 +381,7 @@ test.describe('Flussi nuovi (verifica Chrome reale)', () => {
     await expect(btn7).toHaveAttribute('aria-pressed', 'true');
 
     await expect(piano.getByRole('button', { name: 'Copia piano della settimana per registro' })).toBeEnabled();
+    await expect(piano.getByRole('button', { name: 'Scarica calendario .ics del piano della settimana' })).toBeEnabled();
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden({ timeout: 5000 });

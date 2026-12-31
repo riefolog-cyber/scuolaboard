@@ -31,9 +31,9 @@ function useAmmonizioni(deps: AmmDep) {
           .doc(myName(user))
           .onSnapshot(
             function (doc: any) {
-              if (active && doc && doc.exists) {
-                setAmmonizioni(doc.data().lista || []);
-              }
+              if (!active) return;
+              if (doc && doc.exists) setAmmonizioni(doc.data().lista || []);
+              else setAmmonizioni([]);
             },
             function () {
               // Evita errori non gestiti in console se la lettura viene negata o offline.

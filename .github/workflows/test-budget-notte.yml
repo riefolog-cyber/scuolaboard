@@ -70,7 +70,7 @@ jobs:
             // pagina, e oltre quella soglia l'issue esistente non verrebbe
             // trovata (una nuova issue identica a ogni notte).
             const trovati = await github.rest.search.issuesAndPullRequests({
-              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue in:title "${titolo}"`,
+              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${titolo}"`,
               per_page: 10,
             });
             const gia = trovati.data.items.find((i) => i.title === titolo);

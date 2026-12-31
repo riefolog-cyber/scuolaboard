@@ -32,15 +32,6 @@ function saveCard(card: any) {
   }
 }
 
-function delCard(id: any) {
-  try {
-    if (SB.fbDel) return SB.fbDel(id);
-    return db.collection('cards').doc(String(id)).delete();
-  } catch (e) {
-    return Promise.reject(e);
-  }
-}
-
 function updateCard(id: any, patch: any, fallbackCard: any) {
   try {
     return db
@@ -54,20 +45,6 @@ function updateCard(id: any, patch: any, fallbackCard: any) {
   } catch (e) {
     return Promise.reject(e);
   }
-}
-
-function refreshAiMap() {
-  var m: any = {};
-  return db
-    .collection('ai_results')
-    .get()
-    .then(function (s: any) {
-      s.forEach(function (d: any) {
-        m[d.id] = d.data();
-      });
-      if (SB.aiCacheSetAll) SB.aiCacheSetAll(m);
-      return m;
-    });
 }
 
 function addAmmonizione(autore: any, nuova: any) {
@@ -89,9 +66,7 @@ function addAmmonizione(autore: any, nuova: any) {
 
 if (!SB.services) SB.services = {};
 SB.services.saveCard = saveCard;
-SB.services.delCard = delCard;
 SB.services.updateCard = updateCard;
-SB.services.refreshAiMap = refreshAiMap;
 SB.services.addAmmonizione = addAmmonizione;
 SB.services.getNewCardOrder = getNewCardOrder;
 SB.services.createCardWithOrder = createCardWithOrder;

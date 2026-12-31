@@ -9,9 +9,10 @@ describe('urlImmagineSicura e cssUrlSicura', () => {
     expect(urlImmagineSicura('blob:http://localhost:5173/1234')).toBe('blob:http://localhost:5173/1234');
   });
 
-  it('blocca schemi pericolosi o valori non stringa', () => {
+  it('blocca schemi pericolosi, SVG inline o valori non stringa', () => {
     expect(urlImmagineSicura('javascript:alert(1)')).toBe('');
     expect(urlImmagineSicura('data:text/html,<script>alert(1)</script>')).toBe('');
+    expect(urlImmagineSicura('data:image/svg+xml,<svg onload=alert(1)></svg>')).toBe('');
     expect(urlImmagineSicura('')).toBe('');
     expect(urlImmagineSicura(null)).toBe('');
   });

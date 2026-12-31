@@ -25,6 +25,16 @@ export function playAlarm() {
     beep(880, 0, 0.18);
     beep(660, 0.22, 0.18);
     beep(440, 0.44, 0.35);
+    // Chiude l'AudioContext al termine dei beep per evitare il leak dei contesti
+    // audio (molti browser pongono un tetto rigido intorno a 6-32 istanze).
+    if (typeof ctx.close === 'function') {
+      setTimeout(function () {
+        try {
+          var p = ctx.close();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (e) {}
+      }, 1000);
+    }
   } catch (e) {}
 }
 
@@ -238,6 +248,8 @@ export function buildDuplicaCopia(src: Card, cl: string, newId: string, ordine: 
     ordine: ordine,
     commenti: [],
     likes: 0,
+    likesBy: [],
+    reazioni: {},
     data: new Date().toISOString().slice(0, 10),
     titolo: src.titolo + ' [' + cl + ']',
   });

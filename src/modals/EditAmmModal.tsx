@@ -52,7 +52,7 @@ function EditAmmModal(props: any) {
         maxLength={300}
         rows={3}
         defaultValue={editAmm.motivazione}
-        onInput={function () {
+        onChange={function () {
           if (errore) setErrore('');
         }}
         onKeyDown={function (e: any) {

@@ -296,5 +296,52 @@ describe('PrintModal', () => {
     expect(copied).toContain('PIANO DELLA SETTIMANA — prossimi 14 giorni');
     expect(copied).toContain('Verifica algebra [COMPITO · 3A]');
     expect(copied).toContain('Consegna lab [NOTA · Tutte le classi tranne 3AO]');
+
+    vi.useFakeTimers();
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    const createSpy = vi.fn(() => 'blob:piano-ics');
+    const revokeSpy = vi.fn();
+    URL.createObjectURL = createSpy;
+    URL.revokeObjectURL = revokeSpy;
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    try {
+      const btnIcs = screen.getByRole('button', { name: 'Scarica calendario .ics del piano della settimana' });
+      expect(btnIcs).toBeEnabled();
+      fireEvent.click(btnIcs);
+      expect(createSpy).toHaveBeenCalledTimes(1);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1000);
+      expect(revokeSpy).toHaveBeenCalledWith('blob:piano-ics');
+    } finally {
+      URL.createObjectURL = origCreate;
+      URL.revokeObjectURL = origRevoke;
+      vi.useRealTimers();
+    }
+  });
+
+  it('disabilita Copia per registro e Scarica .ics quando la finestra a 7 giorni è vuota', () => {
+    const now = Date.now();
+    renderModal({
+      visibleSorted: [
+        {
+          id: 's10',
+          titolo: 'Scadenza tra 10 giorni',
+          tipo: 'compito',
+          classi: ['3A'],
+          scadenza: new Date(now + 10 * 24 * 3600 * 1000).toISOString(),
+        },
+      ],
+      filterClasse: 'tutte',
+    });
+
+    const btnCopia = screen.getByRole('button', { name: 'Copia piano della settimana per registro' });
+    const btnIcs = screen.getByRole('button', { name: 'Scarica calendario .ics del piano della settimana' });
+    expect(btnCopia).toBeDisabled();
+    expect(btnIcs).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: '14 giorni' }));
+    expect(btnCopia).toBeEnabled();
+    expect(btnIcs).toBeEnabled();
   });
 });

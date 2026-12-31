@@ -1,5 +1,6 @@
 // handlers/classi-handlers.ts · ScuolaBoard · Gestione classi custom, nascoste e rinomina.
 import { classeCorrenteOf, ANNO_LEGACY } from '../app-provider-helpers.ts';
+import { escluseCoerenti } from '../card-classi.ts';
 import { rinominaClasseCommenti } from '../commenti-classe.ts';
 import type { HandlerCore } from './shared.ts';
 
@@ -123,12 +124,16 @@ export function createClassiHandlers(core: HandlerCore) {
           } catch (e: any) {}
       } else {
         var newIsDefault = ((window.SB && window.SB.CLASSI_DEFAULT) || []).indexOf(newN) >= 0;
+        var seenCustom: Record<string, boolean> = {};
         var next = (ctx.classiCustom || [])
           .map(function (c: any) {
             return c === oldN ? newN : c;
           })
           .filter(function (c: any) {
-            return !newIsDefault || c !== newN;
+            if (newIsDefault && c === newN) return false;
+            if (seenCustom[c]) return false;
+            seenCustom[c] = true;
+            return true;
           });
         if (ctx.setClassiCustom) ctx.setClassiCustom(next);
         if (fbClassiSave)
@@ -154,9 +159,12 @@ export function createClassiHandlers(core: HandlerCore) {
       }
 
       var rinomina = function (lista: any) {
-        return lista.map(function (x: any) {
-          return x === oldN ? newN : x;
+        var out: any[] = [];
+        lista.forEach(function (x: any) {
+          var v = x === oldN ? newN : x;
+          if (out.indexOf(v) < 0) out.push(v);
         });
+        return out;
       };
       var annoRinomina = ctx.annoScolastico;
       var toUpdate = (getCards() || []).filter(function (c: any) {
@@ -169,9 +177,19 @@ export function createClassiHandlers(core: HandlerCore) {
       });
       toUpdate.forEach(function (c: any) {
         var patch: any = {};
-        if (Array.isArray(c.classi) && c.classi.indexOf(oldN) >= 0) patch.classi = rinomina(c.classi);
-        if (Array.isArray(c.classiEscluse) && c.classiEscluse.indexOf(oldN) >= 0)
-          patch.classiEscluse = rinomina(c.classiEscluse);
+        var nextClassi =
+          Array.isArray(c.classi) && c.classi.indexOf(oldN) >= 0 ? rinomina(c.classi) : c.classi;
+        var nextEscluse =
+          Array.isArray(c.classiEscluse) && c.classiEscluse.indexOf(oldN) >= 0
+            ? rinomina(c.classiEscluse)
+            : c.classiEscluse;
+        var classiCambiate = nextClassi !== c.classi;
+        var escluseCambiate = nextEscluse !== c.classiEscluse;
+        if (classiCambiate) patch.classi = nextClassi;
+        if (Array.isArray(nextEscluse) && (classiCambiate || escluseCambiate)) {
+          // Riallinea esclusioni con classi: evita "[newN] tranne [newN]" (card invisibile a tutti).
+          patch.classiEscluse = escluseCoerenti(nextClassi, nextEscluse);
+        }
         var commenti = rinominaClasseCommenti(c.commenti, oldN, newN);
         if (commenti !== c.commenti) patch.commenti = commenti;
         if (fbSave)

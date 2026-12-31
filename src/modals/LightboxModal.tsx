@@ -1,6 +1,7 @@
 // LightboxModal.tsx  ·  estratto da Modals.tsx (split Fase 2a)
 import { useEffect } from 'react';
 import { urlImmagineSicura } from '../utils/format.ts';
+import FocusTrap from './focusTrap.tsx';
 
 function LightboxModal(props: any) {
   var lb = props.lightbox;
@@ -13,6 +14,7 @@ function LightboxModal(props: any) {
       document.body.style.overflow = 'hidden';
       function onKeyDown(e: KeyboardEvent) {
         if (e.key === 'Escape') {
+          e.stopImmediatePropagation();
           e.stopPropagation();
           setLb(null);
           return;
@@ -31,10 +33,10 @@ function LightboxModal(props: any) {
           }
         }
       }
-      document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('keydown', onKeyDown, true);
       return function () {
         document.body.style.overflow = prevOverflow;
-        document.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('keydown', onKeyDown, true);
       };
     },
     [lb, setLb]
@@ -43,8 +45,9 @@ function LightboxModal(props: any) {
   if (!lb) return null;
   var imgSrc = urlImmagineSicura(lb.url);
   return (
-    <div
-      role="dialog"
+    <FocusTrap>
+      <div
+        role="dialog"
       aria-modal="true"
       aria-label={lb.didascalia ? 'Immagine: ' + lb.didascalia : 'Visualizzatore immagini'}
       style={{
@@ -65,7 +68,8 @@ function LightboxModal(props: any) {
         <button
           type="button"
           aria-label="Chiudi immagine"
-          onClick={function () {
+          onClick={function (e: any) {
+            e.stopPropagation();
             setLb(null);
           }}
           style={{
@@ -131,6 +135,23 @@ function LightboxModal(props: any) {
           }}
         />
       }
+      {!imgSrc && (
+        <div
+          role="status"
+          style={{
+            marginTop: 10,
+            padding: '8px 14px',
+            borderRadius: 6,
+            background: 'rgba(15, 23, 42, .85)',
+            border: '1px solid rgba(148, 163, 184, .4)',
+            color: '#e5e7eb',
+            fontSize: 13,
+            textAlign: 'center',
+          }}
+        >
+          Immagine non disponibile o URL non sicura.
+        </div>
+      )}
       {lb.didascalia && (
         <div
           style={{
@@ -146,7 +167,7 @@ function LightboxModal(props: any) {
         </div>
       )}
       {lb.tutti && lb.tutti.length > 1 && (
-        <div style={{ marginTop: 8, display: 'flex', gap: 6 }}>
+        <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
           {lb.tutti.map(function (_: any, i: number) {
             return (
               <button
@@ -172,6 +193,17 @@ function LightboxModal(props: any) {
               />
             );
           })}
+          <span
+            style={{
+              marginLeft: 6,
+              fontSize: 12,
+              fontWeight: 700,
+              color: '#e5e7eb',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {(lb.idx + 1) + ' / ' + lb.tutti.length}
+          </span>
         </div>
       )}
       {lb.tutti && lb.tutti.length > 1 && (
@@ -204,6 +236,7 @@ function LightboxModal(props: any) {
         </button>
       )}
     </div>
+    </FocusTrap>
   );
 }
 

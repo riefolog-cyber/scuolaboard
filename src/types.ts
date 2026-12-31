@@ -8,14 +8,6 @@ export interface AuthErrorLike {
   message?: string;
 }
 
-export interface FirebaseUserLike {
-  uid: string;
-  email?: string | null;
-  displayName?: string | null;
-  photoURL?: string | null;
-  getIdToken?: (_forceRefresh?: boolean) => Promise<string>;
-}
-
 export interface CardLink {
   url: string;
   label: string;
@@ -72,7 +64,10 @@ export interface UserRef {
 }
 
 export interface AiAnalisiResult {
-  testo?: string;
+  sintesi?: string;
+  riepilogo?: string;
+  punti_chiave?: string[];
+  spunti?: string[];
   data?: string;
   classe?: string;
   [key: string]: any;
@@ -80,8 +75,8 @@ export interface AiAnalisiResult {
 
 export interface AiDomandaEntry {
   id?: string;
-  domanda?: string;
-  risposta?: string;
+  q?: string;
+  a?: string;
   data?: string;
   [key: string]: any;
 }

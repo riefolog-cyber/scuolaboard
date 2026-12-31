@@ -66,12 +66,15 @@ function AllegatoHtmlPreview({ al, indice, onChiudi, onCompletato }: any) {
   useEffect(
     function () {
       var urls = risorseEsterneHtml(doc);
+      // L'allegato aperto può cambiare senza rimontare il componente: azzera lo
+      // stato transitorio del file precedente (bloccati, fullscreen, completamento).
+      setPienoSchermo(false);
+      setCompletato(false);
+      setChiediConferma(false);
       if (!urls.length) {
         setBloccati([]);
         return;
       }
-      // L'allegato aperto può cambiare senza rimontare il componente: si riparte
-      // da "non so" invece di mostrare l'esito del file precedente.
       setBloccati(null);
       var annullato = false;
       verificaRisorseEsterne(urls).then(

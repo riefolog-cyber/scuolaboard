@@ -10,6 +10,12 @@ import { scrollInVista } from './utils/scroll.ts';
 import { testoSecondario } from './grafica-testi.ts';
 import { plurale } from './utils/format.ts';
 import { scaricaScadenzeIcs } from './utils/ical.ts';
+import {
+  classeContestoCommenti,
+  commentiVisibili,
+  mostraTuttiCommenti,
+} from './commenti-classe.ts';
+import { badgeStato } from './stato-card.ts';
 
 export const CARD_PAGE_SIZE = 60;
 
@@ -48,7 +54,13 @@ var ListRow = memo(
   var isLight = !!$.isLight;
   var nuova = !($.seenRef && $.seenRef.current && $.seenRef.current.has(String(c.id)));
   var nascosta = c.visibile === false;
-  var nCommenti = (c.commenti || []).length;
+  var nCommenti = commentiVisibili(c.commenti, classeContestoCommenti($), mostraTuttiCommenti($)).length;
+  var statoBadges = badgeStato({
+    pinned: !!c.pinned,
+    nascosta: nascosta,
+    nuova: nuova,
+    isProf: !!$.isProf && !$.simulaSt,
+  });
   var totV = totaleVoti(c);
   var metaParts: string[] = [];
   if (c.autore) metaParts.push(c.autore);
@@ -123,21 +135,18 @@ var ListRow = memo(
             >
               {etichettaTipo(c.tipo)}
             </span>
-            {c.pinned && (
-              <span className="list-pill" style={{ background: 'rgba(180,120,20,.18)', color: 'var(--sb-pin-fg)' }}>
-                📌 Fissata
-              </span>
-            )}
-            {nascosta && $.isProf && (
-              <span className="list-pill" style={{ background: 'var(--sb-danger-soft-bg)', color: 'var(--sb-danger-fg)' }}>
-                Nascosta
-              </span>
-            )}
-            {nuova && (
-              <span className="list-pill" style={{ background: 'var(--sb-success-soft-bg)', color: 'var(--sb-success-fg)' }}>
-                Nuova
-              </span>
-            )}
+            {statoBadges.map(function (b) {
+              return (
+                <span
+                  key={b.key}
+                  className="list-pill"
+                  title={b.title}
+                  style={{ background: b.bg, color: b.fg, border: b.bd ? '1px solid ' + b.bd : undefined }}
+                >
+                  {b.label}
+                </span>
+              );
+            })}
             <UrgencyBadge scadenza={c.scadenza} isLight={isLight} />
             <span
               style={{
@@ -203,7 +212,9 @@ var ListRow = memo(
       prev.$.isLight === next.$.isLight &&
       prev.$.isProf === next.$.isProf &&
       prev.$.simulaSt === next.$.simulaSt &&
-      prev.$.filterClasse === next.$.filterClasse
+      prev.$.filterClasse === next.$.filterClasse &&
+      prev.$.classeCorrente === next.$.classeCorrente &&
+      prev.$.previewClasse === next.$.previewClasse
     );
   }
 );
@@ -638,8 +649,7 @@ function cardGridEqual(prev: any, next: any): boolean {
     a.isLight === b.isLight &&
     a.isProf === b.isProf &&
     a.simulaSt === b.simulaSt &&
-    a.bulkMode === b.bulkMode &&
-    a.bulkSelected === b.bulkSelected &&
+    a.user === b.user &&
     a.likeHoverCard === b.likeHoverCard &&
     a.likeAnimCard === b.likeAnimCard &&
     a.preferiti === b.preferiti &&

@@ -218,7 +218,7 @@ describe('updateCard: routing (via toggleLike)', () => {
     expect(fbSave).not.toHaveBeenCalled();
   });
 
-  it('toggleLike: secondo click rimuove like (ottimistico 0 → -1)', async () => {
+  it('toggleLike: secondo click rimuove like (clampato a >= 0 su likesBy.length)', async () => {
     clearServices();
     window.SB.db = { collection: () => ({ doc: () => ({ update: vi.fn().mockResolvedValue({}) }) }) };
     var myLikes = { current: new Set(['c1']) };
@@ -226,7 +226,7 @@ describe('updateCard: routing (via toggleLike)', () => {
     const handlers = createAppHandlers(likeCtx({ myLikes: myLikes, onOptimistic: onOpt }));
     await handlers.toggleLike('c1');
     expect(onOpt).toHaveBeenCalledTimes(1);
-    expect(onOpt.mock.calls[0][1].likes).toBe(-1); // ottimistico: 0 - 1
+    expect(onOpt.mock.calls[0][1].likes).toBe(0); // mai negativo: derivato da likesBy.length
     expect(onOpt.mock.calls[0][1].likesBy).toEqual([]);
   });
 });

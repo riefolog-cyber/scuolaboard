@@ -130,3 +130,10 @@ describe('rinominaClasseCommenti', function () {
     expect(rinominaClasseCommenti(commenti, '3A', '')).toBe(commenti);
   });
 });
+
+describe('commentiVisibili — elementi nullish senza contesto', function () {
+  it('scarta null e undefined quando manca il contesto classe', function () {
+    const out = commentiVisibili([null, undefined, { id: 'ok', testo: 'ciao' }, { id: 'c3a', classe: '3A' }], null);
+    expect(out).toEqual([{ id: 'ok', testo: 'ciao' }]);
+  });
+});

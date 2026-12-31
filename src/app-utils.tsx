@@ -2,7 +2,7 @@
 // Import solo dei nomi usati internamente: fmt/fmtDT/timeAgo/badgeBg/tipoIcon e
 // buildWordCloud/collectCloudStats sono solo re-export (vedi fondo file, Wave 2).
 import { Component } from 'react';
-import { CLASSI_DEFAULT, classeColor, sbSafeUrl, safeDocId, normalizeLinks, escapeForPrompt } from './utils/format.ts';
+import { CLASSI_DEFAULT, classeColor, sbSafeUrl, safeDocId, escapeForPrompt } from './utils/format.ts';
 import BadgeAi from './BadgeAi.tsx';
 import { eliminaTuttiAllegati } from './allegati-card-servizio.ts';
 import type { AuthErrorLike, CardFormState } from './types.ts';
@@ -255,13 +255,18 @@ export function quizListenRisposte(cardId: any, cb: (_arr: any[]) => void, stude
   // da zero). Il prof (isProf, senza vincoli sul doc) continua a leggere tutto.
   var q: any = db.collection('quiz_risposte').where('cardId', '==', String(cardId));
   if (studenteNome) q = q.where('studente', '==', studenteNome);
-  return q.onSnapshot(function (s: any) {
-    var arr: any[] = [];
-    s.forEach(function (d: any) {
-      arr.push(d.data());
-    });
-    cb(arr);
-  });
+  return q.onSnapshot(
+    function (s: any) {
+      var arr: any[] = [];
+      s.forEach(function (d: any) {
+        arr.push(d.data());
+      });
+      cb(arr);
+    },
+    function (err: any) {
+      if (window.SB_DEBUG) console.warn('[ScuolaBoard] quizListenRisposte:', err && err.code);
+    }
+  );
 }
 
 export var S = {
@@ -279,125 +284,7 @@ export var S = {
 SB.sbSafeUrl = sbSafeUrl;
 
 SB.safeDocId = safeDocId;
-// ── myName helper: ora definito in app-state.js ──
-export function renderLinks(card: any, setShowCard: any) {
-  // Aggiunto setShowCard come parametro
-  var links = normalizeLinks(card);
-  if (!links.length) return null;
-
-  // Lazily initialize Firebase save function if not already available
-  var saveCardToFirebase = typeof SB !== 'undefined' && SB.fbSave ? SB.fbSave : null;
-
-  function move(i: number, delta: number) {
-    var newIdx = i + delta;
-    if (newIdx < 0 || newIdx >= links.length) return;
-    var currentLinks = normalizeLinks(card);
-    var newLinks = [...currentLinks];
-    var tmp = newLinks[i];
-    newLinks[i] = newLinks[newIdx];
-    newLinks[newIdx] = tmp;
-
-    // Aggiorna l'oggetto card con il nuovo array di links
-    var updatedCard = Object.assign({}, card, { links: newLinks });
-
-    // Salva su Firebase se la funzione è disponibile
-    if (saveCardToFirebase) {
-      var resSave = saveCardToFirebase(updatedCard);
-      // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
-      if (resSave && typeof resSave.catch === 'function') resSave.catch(function () {});
-      if (setShowCard) {
-        // Aggiorna lo stato locale della card aperta
-        setShowCard(updatedCard);
-      }
-    } else {
-      console.warn('SB.fbSave not available. Links reordering will not be persisted.');
-    }
-  }
-  return (
-    <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 5 }}>
-      {links.map(function (l: any, i: number) {
-        if (!l.url || !sbSafeUrl(l.url)) return null;
-        return (
-          <div key={l.url + '-' + i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <a
-              href={l.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                flex: 1,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: 'var(--sb-primary-soft-bg)',
-                color: 'var(--sb-primary-fg)',
-                padding: '5px 10px',
-                borderRadius: 10,
-                textDecoration: 'none',
-                fontSize: 11,
-                fontWeight: 600,
-                border: '1px solid var(--sb-primary-soft-border)',
-              }}
-            >
-              {'🔗 ' + (l.label || 'Approfondisci')}
-            </a>
-            {links.length > 1 && (
-              <button
-                type="button"
-                aria-label="Sposta link su"
-                title="Sposta su"
-                onClick={function (e: any) {
-                  e.stopPropagation();
-                  move(i, -1);
-                }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--sb-text-3)',
-                  fontSize: 16,
-                  padding: 0,
-                  width: 24,
-                  height: 24,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                ⬆️
-              </button>
-            )}
-            {links.length > 1 && (
-              <button
-                type="button"
-                aria-label="Sposta link giù"
-                title="Sposta giù"
-                onClick={function (e: any) {
-                  e.stopPropagation();
-                  move(i, 1);
-                }}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  color: 'var(--sb-text-3)',
-                  fontSize: 16,
-                  padding: 0,
-                  width: 24,
-                  height: 24,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                ⬇️
-              </button>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+// ── myName helper: ora definito in app-state.ts ──
 
 // ── Componente valutazione AI aperta (riusato da prof e studente) ──
 export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, isProf: boolean) {
@@ -638,191 +525,10 @@ export var ErrorBoundary = (function () {
   return ErrorBoundary;
 })();
 
-// SB.LS — localStorage centralizzato (opt. #6)
-(function () {
-  if (window._SB_LS) {
-    SB.LS = window._SB_LS;
-    return;
-  }
-
-  function _safeGetItem(storage: any, key: string) {
-    try {
-      if (typeof window !== 'undefined' && storage) return storage.getItem(key);
-    } catch (e) {
-      console.warn('[ScuolaBoard] Storage getItem error:', e);
-    }
-    return null;
-  }
-  function _safeSetItem(storage: any, key: string, value: string) {
-    try {
-      if (typeof window !== 'undefined' && storage) storage.setItem(key, value);
-    } catch (e) {
-      console.warn('[ScuolaBoard] Storage setItem error:', e);
-    }
-  }
-  function _safeRemoveItem(storage: any, key: string) {
-    try {
-      if (typeof window !== 'undefined' && storage) storage.removeItem(key);
-    } catch (e) {
-      console.warn('[ScuolaBoard] Storage removeItem error:', e);
-    }
-  }
-
-  // ponytail: LS_KEYS_DRY; Usare CFG.LS_KEYS per tutti i riferimenti, non duplicare stringhe.
-  // Tuttavia, per massima retrocompatibilità e safety, si mantengono alcuni letterali.
-  var CFG_LS_KEYS = (window.SB_CONFIG && window.SB_CONFIG.LS_KEYS) || {};
-
-  SB.LS = {
-    seen: {
-      get: function () {
-        try {
-          var s = _safeGetItem(localStorage, CFG_LS_KEYS.seen || 'seen_cards');
-          return new Set(s ? JSON.parse(s) : []);
-        } catch (e) {
-          console.warn('[ScuolaBoard] LS.seen get error:', e);
-          return new Set();
-        }
-      },
-      set: function (s: Set<any>) {
-        try {
-          _safeSetItem(localStorage, CFG_LS_KEYS.seen || 'seen_cards', JSON.stringify([...s]));
-        } catch (e) {
-          console.warn('[ScuolaBoard] LS.seen set error:', e);
-        }
-      },
-      rm: function () {
-        try {
-          _safeRemoveItem(localStorage, CFG_LS_KEYS.seen || 'seen_cards');
-        } catch (e) {}
-      },
-    },
-    aperti: {
-      // Fallback (usato solo se window._SB_LS non esiste): stessa mappa di
-      // apertura per utente di app-state.ts — { [cardId]: timestamp }.
-      get: function (uid: string) {
-        try {
-          var raw = _safeGetItem(localStorage, (CFG_LS_KEYS.aperti && CFG_LS_KEYS.aperti(uid)) || 'sb_aperti_' + uid);
-          var m = raw ? JSON.parse(raw) : null;
-          return m && typeof m === 'object' ? m : {};
-        } catch (e) {
-          return {};
-        }
-      },
-      set: function (uid: string, m: any) {
-        try {
-          _safeSetItem(
-            localStorage,
-            (CFG_LS_KEYS.aperti && CFG_LS_KEYS.aperti(uid)) || 'sb_aperti_' + uid,
-            JSON.stringify(m)
-          );
-        } catch (e) {}
-      },
-      rm: function (uid: string) {
-        try {
-          _safeRemoveItem(localStorage, (CFG_LS_KEYS.aperti && CFG_LS_KEYS.aperti(uid)) || 'sb_aperti_' + uid);
-        } catch (e) {}
-      },
-    },
-    privacy: {
-      get: function (uid: string) {
-        return _safeGetItem(
-          localStorage,
-          (CFG_LS_KEYS.privacy && CFG_LS_KEYS.privacy(uid)) || 'privacy_accepted_' + uid
-        );
-      },
-      set: function (uid: string) {
-        _safeSetItem(localStorage, (CFG_LS_KEYS.privacy && CFG_LS_KEYS.privacy(uid)) || 'privacy_accepted_' + uid, '1');
-      },
-      rm: function (uid: string) {
-        try {
-          _safeRemoveItem(localStorage, (CFG_LS_KEYS.privacy && CFG_LS_KEYS.privacy(uid)) || 'privacy_accepted_' + uid);
-        } catch (e) {}
-      },
-    },
-    anno: {
-      get: function () {
-        try {
-          return (
-            _safeGetItem(sessionStorage, CFG_LS_KEYS.anno || 'annoScolasticoAttivo') ||
-            (window.SB_CONFIG && window.SB_CONFIG.ANNO_DEFAULT) ||
-            '2026/2027'
-          );
-        } catch (e) {
-          console.warn('[ScuolaBoard] LS.anno get error:', e);
-          return (window.SB_CONFIG && window.SB_CONFIG.ANNO_DEFAULT) || '2026/2027';
-        }
-      },
-      set: function (v: string) {
-        try {
-          _safeSetItem(sessionStorage, CFG_LS_KEYS.anno || 'annoScolasticoAttivo', v);
-        } catch (e) {
-          console.warn('[ScuolaBoard] LS.anno set error:', e);
-        }
-      },
-      rm: function () {
-        try {
-          _safeRemoveItem(sessionStorage, CFG_LS_KEYS.anno || 'annoScolasticoAttivo');
-        } catch (e) {}
-      },
-    },
-    draft: {
-      // Bozza di NUOVA card (autosave): salva i campi di testo mentre si
-      // scrive nella modale e li ripristina alla riapertura (per utente).
-      // Le immagini/allegati base64 NON vengono salvati (limite localStorage).
-      get: function (uid: string) {
-        try {
-          var s = _safeGetItem(localStorage, 'sb_card_draft_' + uid);
-          return s ? JSON.parse(s) : null;
-        } catch (e) {
-          return null;
-        }
-      },
-      set: function (uid: string, v: any) {
-        try {
-          _safeSetItem(localStorage, 'sb_card_draft_' + uid, JSON.stringify(v));
-        } catch (e) {
-          console.warn('[ScuolaBoard] LS.draft set error:', e);
-        }
-      },
-      rm: function (uid: string) {
-        try {
-          _safeRemoveItem(localStorage, 'sb_card_draft_' + uid);
-        } catch (e) {}
-      },
-    },
-    aiCache: {
-      get: function () {
-        return _safeGetItem(sessionStorage, CFG_LS_KEYS.aiCache || 'ai_results_cache');
-      },
-      set: function (v: string) {
-        try {
-          _safeSetItem(sessionStorage, CFG_LS_KEYS.aiCache || 'ai_results_cache', v);
-        } catch (e) {}
-      },
-      rm: function () {
-        try {
-          _safeRemoveItem(sessionStorage, CFG_LS_KEYS.aiCache || 'ai_results_cache');
-        } catch (e) {}
-      },
-    },
-    aiCacheAt: {
-      get: function () {
-        return _safeGetItem(sessionStorage, CFG_LS_KEYS.aiCacheAt || 'ai_results_cache_at');
-      },
-      set: function (v: string) {
-        try {
-          _safeSetItem(sessionStorage, CFG_LS_KEYS.aiCacheAt || 'ai_results_cache_at', v);
-        } catch (e) {}
-      },
-      rm: function () {
-        try {
-          _safeRemoveItem(sessionStorage, CFG_LS_KEYS.aiCacheAt || 'ai_results_cache_at');
-        } catch (e) {}
-      },
-    },
-  };
-  window._SB_LS = SB.LS; // Esporta per evitare reinizializzazione
-})();
+// SB.LS — bridge verso window._SB_LS definito in app-state.ts (unica fonte).
+if (window._SB_LS) {
+  SB.LS = window._SB_LS;
+}
 
 // Utility per sanificare input utente prima di inviarlo a modelli AI (Prompt Injection)
 

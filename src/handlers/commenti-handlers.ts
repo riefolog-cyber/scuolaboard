@@ -337,6 +337,16 @@ export function createCommentiHandlers(core: HandlerCore) {
                 });
           }
         } catch (e) {}
+        if (ctx.setAmmonizioniMap) {
+          ctx.setAmmonizioniMap(function (prev: any) {
+            var next = Object.assign({}, prev || {});
+            var arr = Array.isArray(next[autore]) ? next[autore].slice() : [];
+            arr.push(nuova);
+            next[autore] = arr;
+            return next;
+          });
+        }
+        if (ctx.setShowAmm) ctx.setShowAmm(null);
       };
       if (cardServices.addAmmonizione) {
         cardServices.addAmmonizione(autore, nuova).then(notifyAmm).catch(errAmm);
@@ -356,7 +366,6 @@ export function createCommentiHandlers(core: HandlerCore) {
           errAmm(e);
         }
       }
-      if (ctx.setShowAmm) ctx.setShowAmm(null);
     },
   };
 }

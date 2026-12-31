@@ -90,8 +90,6 @@ describe('memo di CardItem — comportamento del comparatore', () => {
       isLight: false,
       isProf: true,
       simulaSt: false,
-      bulkMode: false,
-      bulkSelected: [],
       likeHoverCard: null,
       likeAnimCard: null,
       myLikes: new Set(),

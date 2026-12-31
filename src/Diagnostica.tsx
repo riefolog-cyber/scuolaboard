@@ -12,6 +12,7 @@ import {
   testoDiagnostica,
 } from './diagnostica.ts';
 import { campioniApertura, durataApertura, mediaApertura, p50Apertura, p95Apertura } from './utils/apertura-card.ts';
+import FocusTrap from './modals/focusTrap.tsx';
 
 export default function Diagnostica(props: any) {
   var [aperto, setAperto] = useState(false);
@@ -133,6 +134,7 @@ export default function Diagnostica(props: any) {
             chiudi();
           }}
         >
+          <FocusTrap>
           <div
             role="dialog"
             aria-modal="true"
@@ -322,6 +324,7 @@ export default function Diagnostica(props: any) {
               </div>
             )}
           </div>
+          </FocusTrap>
         </div>
       )}
     </>

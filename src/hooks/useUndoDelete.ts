@@ -83,7 +83,7 @@ export function useUndoDelete(deps: UseUndoDeleteDeps): UseUndoDeleteResult {
   var delCardWithUndo = useCallback(
     function (id: any) {
       var card = cardsHookRef.current.cards.find(function (c: any) {
-        return c.id === id;
+        return String(c.id) === String(id);
       });
       if (!card) return;
       setShowCard(null);
@@ -100,7 +100,7 @@ export function useUndoDelete(deps: UseUndoDeleteDeps): UseUndoDeleteResult {
         });
       });
     },
-    [deps.cards, undoEliminazioni]
+    [undoEliminazioni]
   );
 
   function chiudiToast(toastId: any) {

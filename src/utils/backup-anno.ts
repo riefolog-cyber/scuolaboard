@@ -1,11 +1,11 @@
 // backup-anno.ts · ScuolaBoard · Esportazione e backup didattico GDPR-safe della bacheca
 // Non include MAI dati personali di studenti (commenti, voti, avvisiMancanti) né blob base64 pesanti.
-import { etichettaClassi, escluseCoerenti } from '../card-classi.ts';
+import { classiDi, escluseCoerenti, escluseDi, etichettaClassi } from '../card-classi.ts';
 import { senzaAnnuncio } from '../avvisi-classe.ts';
-import { sbSafeUrl } from './format.ts';
+import { normalizeLinks, sbSafeUrl } from './format.ts';
 
 function estraiLinkSicuri(c: any): Array<{ label: string; url: string }> {
-  var raw = Array.isArray(c && c.links) ? c.links : c && c.link ? [{ label: c.link, url: c.link }] : [];
+  var raw = normalizeLinks(c);
   var out: Array<{ label: string; url: string }> = [];
   raw.forEach(function (l: any) {
     if (!l || typeof l !== 'object') return;
@@ -113,8 +113,8 @@ export function buildBackupJson(cards: any[], opts?: { anno?: string; ambito?: s
         titolo: String(c.titolo || ''),
         tipo: String(c.tipo || 'nota'),
         testo: String(c.testo || ''),
-        classi: Array.isArray(c.classi) ? c.classi.slice() : [],
-        classiEscluse: Array.isArray(c.classiEscluse) ? c.classiEscluse.slice() : [],
+        classi: classiDi(c),
+        classiEscluse: escluseDi(c),
         scadenza: c.scadenza || null,
         pinned: !!c.pinned,
         links: estraiLinkSicuri(c),

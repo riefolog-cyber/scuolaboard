@@ -30,9 +30,7 @@ export function formatCardAiTesto(cRes: any, titolo?: string): string {
 function AIPanel({ $, c }: any) {
   var aiD = ($.aiMap && $.aiMap[String(c.id)]) || {};
   var cRes = c.aiAnalisi || (aiD && aiD.analisi);
-  var manuallyClosed = $.cardAiOpen === 'closed_' + String(c.id);
-  var manuallyOpen = $.cardAiOpen === String(c.id);
-  var cOpen = manuallyOpen && !manuallyClosed;
+  var cOpen = $.cardAiOpen === String(c.id);
   var cLoad = $.cardAiLoad != null && String($.cardAiLoad) === String(c.id);
   var isStudent = !$.isProf || $.simulaSt;
   var isProfActive = $.isProf && !$.simulaSt;

@@ -186,7 +186,7 @@ function AmmModal(props: any) {
           aria-label="Motivazione"
           maxLength={300}
           rows={3}
-          onInput={function () {
+          onChange={function () {
             if (errore) setErrore('');
           }}
           placeholder="Scrivi la motivazione…"

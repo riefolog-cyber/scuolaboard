@@ -267,7 +267,7 @@ function AnalisiAIPanel({ $ }: any) {
       {$.aiResult &&
         !$.aiRunning &&
         (function () {
-          if ($.aiTarget !== 'suddivisa' || $.aiResult.riepilogo) {
+          if ($.aiResult.riepilogo) {
             var r = $.aiResult;
             return (
               <div
@@ -403,6 +403,23 @@ function AnalisiAIPanel({ $ }: any) {
                           }}
                         >
                           {'🔹 ' + p}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {r.dibattito && (
+                  <div style={{ fontSize: 12.5, color: 'var(--sb-text-2)', marginBottom: 8, lineHeight: 1.55 }}>
+                    <strong style={{ color: 'var(--sb-text-1)' }}>💬 Dibattito: </strong>
+                    {r.dibattito}
+                  </div>
+                )}
+                {Array.isArray(r.spunti_dibattito) && r.spunti_dibattito.length > 0 && (
+                  <div style={{ marginBottom: 8 }}>
+                    {r.spunti_dibattito.map(function (sp: any, si: number) {
+                      return (
+                        <div key={si} style={{ fontSize: 12.5, color: 'var(--sb-text-2)', padding: '2px 0' }}>
+                          {'💡 ' + sp}
                         </div>
                       );
                     })}

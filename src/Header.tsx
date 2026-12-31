@@ -47,6 +47,32 @@ function Header__({ $ }: any) {
     [$.showNotifiche]
   );
 
+  // Chiude il menu notifiche al click esterno e chiude menu notifiche / menu
+  // anno con Escape (capture + stopImmediatePropagation per non chiudere CardDetail).
+  useEffect(
+    function () {
+      if (!$.showNotifiche && !$.showAnnoMenu) return;
+      function onDocClick() {
+        if ($.showNotifiche && $.setShowNotifiche) $.setShowNotifiche(false);
+      }
+      function onKeyDown(e: KeyboardEvent) {
+        if (e.key === 'Escape') {
+          e.stopImmediatePropagation();
+          e.stopPropagation();
+          if ($.showNotifiche && $.setShowNotifiche) $.setShowNotifiche(false);
+          if ($.showAnnoMenu && $.setShowAnnoMenu) $.setShowAnnoMenu(false);
+        }
+      }
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('keydown', onKeyDown, true);
+      return function () {
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onKeyDown, true);
+      };
+    },
+    [$.showNotifiche, $.setShowNotifiche, $.showAnnoMenu, $.setShowAnnoMenu]
+  );
+
   useEffect(
     function () {
       if (!confermaPulisciNotif) return;

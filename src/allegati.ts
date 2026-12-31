@@ -211,13 +211,6 @@ export function ospitiDiRisorse(urls: any): string[] {
 }
 
 /**
- * Host delle librerie online caricate dal file (da risorseEsterneHtml).
- */
-export function ospitiEsterniHtml(htmlTesto: any): string[] {
-  return ospitiDiRisorse(risorseEsterneHtml(htmlTesto));
-}
-
-/**
  * Quali URL NON si caricano da questa rete (fetch no-cors con timeout).
  *
  * A cosa serve: un HTML che disegna grafici con Chart.js dentro la preview

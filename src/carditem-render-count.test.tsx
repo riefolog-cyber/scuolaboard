@@ -62,8 +62,6 @@ function make$(overrides: any) {
       seenRef: { current: new Set() },
       aiMap: {},
       preferiti: [],
-      bulkMode: false,
-      bulkSelected: [],
       setEditMode: function () {},
       setForm: function () {},
       setShowModal: function () {},

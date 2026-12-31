@@ -214,7 +214,7 @@ function FilterBar__({ $: props$ }: any) {
                     <input
                       aria-label="Nuovo nome classe"
                       value={$.rinominaInput || ''}
-                      onInput={function (e: any) {
+                      onChange={function (e: any) {
                         $.setRinominaInput(e.target.value.toUpperCase());
                       }}
                       onKeyDown={function (e: any) {
@@ -406,7 +406,7 @@ function FilterBar__({ $: props$ }: any) {
               <input
                 aria-label="Nome nuova classe"
                 value={$.newClasseInput}
-                onInput={function (e: any) {
+                onChange={function (e: any) {
                   $.setNewClasseInput(e.target.value.toUpperCase());
                 }}
                 onKeyDown={function (e: any) {
@@ -502,6 +502,33 @@ function FilterBar__({ $: props$ }: any) {
   );
 }
 
-var FilterBar = memo(FilterBar__);
+function filterBarEqual(prev: any, next: any): boolean {
+  var a = prev.$;
+  var b = next.$;
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.isLight === b.isLight &&
+    a.isProf === b.isProf &&
+    a.simulaSt === b.simulaSt &&
+    a.cards === b.cards &&
+    a.visibleSorted === b.visibleSorted &&
+    a.visibleSortedAll === b.visibleSortedAll &&
+    a.filterClasse === b.filterClasse &&
+    a.previewClasse === b.previewClasse &&
+    a.CLASSI_LIST === b.CLASSI_LIST &&
+    a.classiCustom === b.classiCustom &&
+    a.classiNascoste === b.classiNascoste &&
+    a.filtroBarOpen === b.filtroBarOpen &&
+    a.addingClasse === b.addingClasse &&
+    a.newClasseInput === b.newClasseInput &&
+    a.rinominaClasse === b.rinominaClasse &&
+    a.rinominaInput === b.rinominaInput &&
+    a.rinominaConferma === b.rinominaConferma &&
+    a.classeCorrente === b.classeCorrente
+  );
+}
+
+var FilterBar = memo(FilterBar__, filterBarEqual);
 
 export default FilterBar;

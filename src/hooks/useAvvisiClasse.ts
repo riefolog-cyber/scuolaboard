@@ -66,11 +66,14 @@ export function useAvvisiClasse(deps: UseAvvisiClasseDeps): UseAvvisiClasseResul
 
   useEffect(
     function () {
+      if (!isProf || !user || !user.uid) {
+        ritentativi.ferma();
+      }
       return function () {
         ritentativi.ferma();
       };
     },
-    [ritentativi]
+    [ritentativi, isProf, user && user.uid]
   );
 
   function mostraEsitoAnnuncio(esito: any) {
@@ -80,7 +83,8 @@ export function useAvvisiClasse(deps: UseAvvisiClasseDeps): UseAvvisiClasseResul
 
   function riprovaAnnuncio(card: any) {
     if (!isProf || !card) return;
-    ritentativi.esegui(card, { forza: true, riparti: true }).then(mostraEsitoAnnuncio);
+    // ritentativi.esegui non rigetta; il catch chiude la catena per regola AGENTS.
+    ritentativi.esegui(card, { forza: true, riparti: true }).then(mostraEsitoAnnuncio).catch(function () {});
   }
 
   function riprovaTuttiAnnunci() {
@@ -91,10 +95,13 @@ export function useAvvisiClasse(deps: UseAvvisiClasseDeps): UseAvvisiClasseResul
       sospesi.map(function (c: any) {
         return ritentativi.esegui(c, { forza: true, riparti: true });
       })
-    ).then(function (esiti: any) {
-      var fb = confermaAnnunci(esiti);
-      if (fb) showToast(fb.msg, fb.type);
-    });
+    )
+      .then(function (esiti: any) {
+        var fb = confermaAnnunci(esiti);
+        if (fb) showToast(fb.msg, fb.type);
+      })
+      // ritentativi.esegui non rigetta; il catch chiude la catena per regola AGENTS.
+      .catch(function () {});
   }
 
   function eseguiAnnuncio(card: any) {

@@ -30,7 +30,7 @@ say_green(){ echo -e "${G}[OK]${N} $*"; }
 say_yellow(){ echo -e "${Y}[INFO]${N} $*"; }
 say_red(){ echo -e "${R}[ERR]${N} $*"; }
 # Wrapper per DRY-RUN: in dry stampa, altrimenti esegue
-run(){ if [ "$DRY_RUN" = "--dry-run" ]; then echo "    DRY: $*"; else eval "$@"; fi; }
+run(){ if [ "$DRY_RUN" = "--dry-run" ]; then echo "    DRY: $*"; else "$@"; fi; }
 step(){ echo -e "\n${Y}────────── $* ──────────${N}"; }
 
 # ── 0. Working directory ──
@@ -96,7 +96,7 @@ step "Stage + commit"
 if git diff --cached --quiet 2>/dev/null && [ -z "$(git status --porcelain)" ]; then
   say_green "Working tree pulito (nessun file modificato)"
 else
-  run git add .
+  run git add -A -- ':!docs' ':!login-monitor*.png'
   if [ "$DRY_RUN" = "--dry-run" ]; then
     say_yellow "DRY-RUN: NON commito"
   else

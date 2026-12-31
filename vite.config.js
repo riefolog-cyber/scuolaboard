@@ -33,7 +33,7 @@ const CSP_META = [
   // connect-src: anche le tre CDN degli allegati, perché la preview MISURA con
   // fetch no-cors se le librerie arrivano (verificaRisorseEsterne): senza, il
   // probe sarebbe bloccato dalla CSP stessa e l'avviso scatterebbe sempre.
-  "connect-src 'self' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://unpkg.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://*.googleusercontent.com https://accounts.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ wss://*.firebaseio.com wss://*.firestore.googleapis.com https://api.groq.com https://openrouter.ai https://*.workers.dev",
+  "connect-src 'self' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://unpkg.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://*.googleusercontent.com https://accounts.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ wss://*.firebaseio.com wss://*.firestore.googleapis.com https://*.workers.dev",
 ].join('; ');
 
 function injectCspMeta() {

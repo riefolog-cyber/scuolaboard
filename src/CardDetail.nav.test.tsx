@@ -63,7 +63,6 @@ function make$(over: any = {}) {
       apriCopiaAnno: vi.fn(),
       editCard: vi.fn(),
       delCard: vi.fn(),
-      renderLinks: () => null,
       ValutazioneApertaAI: () => null,
       setReplyTo: vi.fn(),
       setReplyTesto: vi.fn(),

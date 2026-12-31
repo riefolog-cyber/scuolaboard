@@ -40,6 +40,7 @@ export function useModals() {
     setShowRifiutaModal(null);
     setShowCopiaAnno(null);
     setShowAiQuizGen(false);
+    setShowWordCloud(false);
     setLightbox(null);
     setConfirmDel(null);
     setShowCerca(false);

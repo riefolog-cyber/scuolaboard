@@ -5,7 +5,7 @@ import { sanitizeCsvCell } from '../utils/format.ts';
 import { scaricaFileTesto } from '../utils/backup-anno.ts';
 import { useCopyFeedback } from '../hooks/useCopyFeedback.ts';
 // Unico criterio di "risposta giusta" per punteggio, pannello prof e pannello studente.
-import { rispostaGiusta, testoRisposta, quizTotale } from '../quiz-corretta.ts';
+import { rispostaGiusta, testoCorretta, testoRisposta, quizTotale } from '../quiz-corretta.ts';
 
 // Genera il contenuto CSV sicuro (anti Formula Injection) dei risultati quiz ordinati per %.
 export function buildQuizRisultatiCsv(risProf: any[]): string {
@@ -682,7 +682,7 @@ function QuizPanel({ $, c }: any) {
                           {(d.tipo === 'multipla' || d.tipo === 'verofalso') && (
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 2 }}>
                               {(d.opzioni || []).map(function (opt: any, oi: number) {
-                                var isCorretta = String(d.corretta) === String(oi);
+                                var isCorretta = rispostaGiusta(d, oi);
                                 return (
                                   <span
                                     key={oi}
@@ -727,18 +727,17 @@ function QuizPanel({ $, c }: any) {
               // le Firestore Rules vietano allo studente di scriverlo.
               var miaRisposta: any = null;
               ($.quizRisposte || []).forEach(function (r: any) {
-                if (r.studente === $.myName($.user)) miaRisposta = r;
+                if (String(r.cardId) === String(c.id) && r.studente === $.myName($.user)) miaRisposta = r;
               });
               // Badge di chiusura: mostra "Quiz completato" sia quando il
               // doc dal listener è arrivato (miaRisposta) sia subito dopo
               // l'invio (qInviati per card) — feedback immediato senza aspettare il
               // roundtrip Firestore (che prima falliva per permission-denied).
-              // `qInviati` è per cardId: con il vecchio booleano globale,aprendo un
+              // `qInviati` è per cardId: con il vecchio booleano globale, aprendo un
               // secondo quiz il bottone ricompariva pur avendo già consegnato.
               var giaRisposto =
                 (miaRisposta && miaRisposta.risposte) ||
-                ($.qInviati && $.qInviati[String(c.id)] === true) ||
-                $.qInviato;
+                ($.qInviati && $.qInviati[String(c.id)] === true);
               return giaRisposto ? (
                 <div>
                   <div
@@ -849,10 +848,9 @@ function QuizPanel({ $, c }: any) {
                               </div>
                               <div style={{ fontSize: 11, color: 'var(--sb-text-2)', marginTop: 2 }}>
                                 La tua risposta: <strong style={{ color: 'var(--sb-text-1)' }}>{rispTxt}</strong>
-                                {!corretta && d.corretta != null && d.corretta !== '' && (
+                                {!corretta && testoCorretta(d) !== '' && (
                                   <span style={{ color: 'var(--sb-success-fg)' }}>
-                                    {' — corretta: ' +
-                                      (d.opzioni && d.opzioni[d.corretta] ? d.opzioni[d.corretta] : d.corretta)}
+                                    {' — corretta: ' + testoCorretta(d)}
                                   </span>
                                 )}
                               </div>
@@ -918,7 +916,7 @@ function QuizPanel({ $, c }: any) {
                         {d.tipo === 'aperta' && (
                           <textarea
                             value={typeof rispostaUtente === 'string' ? rispostaUtente : ''}
-                            onInput={function (e: any) {
+                            onChange={function (e: any) {
                               var nuovo = Object.assign({}, risposteUtente);
                               nuovo[di] = e.target.value;
                               $.setQRisposte(function (p: any) {

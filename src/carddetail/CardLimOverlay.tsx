@@ -2,10 +2,10 @@
 // Mostra solo contenuto didattico della card (titolo, testo, immagine, link,
 // scadenza e risultati aggregati dei sondaggi) e nasconde sempre commenti,
 // nomi di studenti, ammonizioni e soluzioni quiz.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { etichettaTipo } from '../card-tipo-tema.ts';
-import { urlImmagineSicura } from '../utils/format.ts';
+import { sbSafeUrl, urlImmagineSicura } from '../utils/format.ts';
 import { totaleVoti, votiDi } from '../sondaggi.ts';
 
 var LS_LIM_SCALE = 'sb_lim_scale';
@@ -25,12 +25,6 @@ function salvaScala(idx: number) {
   try {
     if (typeof localStorage !== 'undefined') localStorage.setItem(LS_LIM_SCALE, String(idx));
   } catch (e) {}
-}
-
-function urlLinkSicuro(raw: any): string {
-  var s = String(raw || '').trim();
-  if (/^https?:\/\//i.test(s)) return s;
-  return '';
 }
 
 export interface CardLimOverlayProps {
@@ -74,51 +68,67 @@ function CardLimOverlay(props: CardLimOverlayProps) {
     });
   }
 
+  // Ref per evitare di smontare/rimontare il listener keydown a ogni render del padre.
+  var callbacksRef = useRef({
+    onClose: props.onClose,
+    onPrev: props.onPrev,
+    onNext: props.onNext,
+    hasNav: props.hasNav,
+    idxCorrente: props.idxCorrente,
+    totNav: props.totNav,
+  });
+  callbacksRef.current = {
+    onClose: props.onClose,
+    onPrev: props.onPrev,
+    onNext: props.onNext,
+    hasNav: props.hasNav,
+    idxCorrente: props.idxCorrente,
+    totNav: props.totNav,
+  };
+
   // Listener in fase capture: Escape chiude solo l'overlay LIM senza chiudere CardDetail.
-  useEffect(
-    function () {
-      function onKey(e: KeyboardEvent) {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          e.stopPropagation();
-          props.onClose();
-          return;
-        }
-        var target = e.target as HTMLElement | null;
-        var tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) {
-          return;
-        }
-        if (e.key === 'ArrowLeft' && props.hasNav) {
-          e.preventDefault();
-          e.stopPropagation();
-          props.onPrev();
-        } else if (e.key === 'ArrowRight' && props.hasNav) {
-          e.preventDefault();
-          e.stopPropagation();
-          props.onNext();
-        } else if (e.key === '+' || e.key === '=') {
-          e.preventDefault();
-          ingrandisciTesto();
-        } else if (e.key === '-') {
-          e.preventDefault();
-          riduciTesto();
-        }
+  useEffect(function () {
+    function onKey(e: KeyboardEvent) {
+      var cb = callbacksRef.current;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        cb.onClose();
+        return;
       }
-      document.addEventListener('keydown', onKey, true);
-      return function () {
-        document.removeEventListener('keydown', onKey, true);
-      };
-    },
-    [props.hasNav, props.onClose, props.onPrev, props.onNext]
-  );
+      var target = e.target as HTMLElement | null;
+      var tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) {
+        return;
+      }
+      if (e.key === 'ArrowLeft' && cb.hasNav && cb.idxCorrente > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        cb.onPrev();
+      } else if (e.key === 'ArrowRight' && cb.hasNav && cb.idxCorrente < cb.totNav - 1) {
+        e.preventDefault();
+        e.stopPropagation();
+        cb.onNext();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        ingrandisciTesto();
+      } else if (e.key === '-') {
+        e.preventDefault();
+        riduciTesto();
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+    return function () {
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, []);
 
   if (!card) return null;
 
-  var copertinaSafe = urlImmagineSicura(card.immagine);
+  var copertinaSafe = urlImmagineSicura(card.copertina || card.immagine);
   var linksSicuri = Array.isArray(props.cardLinks)
     ? props.cardLinks.filter(function (l) {
-        return !!urlLinkSicuro(l && l.url);
+        return !!sbSafeUrl(l && l.url);
       })
     : [];
   var isSondaggio = card.tipo === 'sondaggio' && Array.isArray(card.opzioni) && card.opzioni.length > 0;
@@ -178,6 +188,7 @@ function CardLimOverlay(props: CardLimOverlayProps) {
               type="button"
               className="btn btn-ghost btn-sm"
               aria-label="Card precedente in LIM"
+              disabled={props.idxCorrente <= 0}
               onClick={props.onPrev}
               style={{ borderRadius: 6, minWidth: 34 }}
             >
@@ -200,6 +211,7 @@ function CardLimOverlay(props: CardLimOverlayProps) {
               type="button"
               className="btn btn-ghost btn-sm"
               aria-label="Card successiva in LIM"
+              disabled={props.idxCorrente >= props.totNav - 1}
               onClick={props.onNext}
               style={{ borderRadius: 6, minWidth: 34 }}
             >
@@ -371,7 +383,7 @@ function CardLimOverlay(props: CardLimOverlayProps) {
           {linksSicuri.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 24 }}>
               {linksSicuri.map(function (l, i) {
-                var href = urlLinkSicuro(l.url);
+                var href = String(l.url || '').trim();
                 return (
                   <a
                     key={href + '_' + i}

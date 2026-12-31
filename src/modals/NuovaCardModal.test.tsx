@@ -178,4 +178,112 @@ describe('NuovaCardModal', () => {
     rerender(React.createElement(NuovaCardModal, Object.assign({}, baseProps, { isProf: false })));
     expect(screen.queryByLabelText('Modelli rapidi')).toBeNull();
   });
+
+  it('aggiorna tipo, titolo e testo tramite onChange/click e invoca addCard al submit', () => {
+    render(React.createElement(NuovaCardModal, baseProps));
+
+    fireEvent.click(screen.getByRole('button', { name: /sondaggio/i }));
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).tipo).toBe('sondaggio');
+
+    baseProps.setForm.mockClear();
+    fireEvent.change(screen.getByLabelText('Titolo della card'), { target: { value: 'Nuovo titolo' } });
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).titolo).toBe('Nuovo titolo');
+
+    baseProps.setForm.mockClear();
+    fireEvent.change(screen.getByLabelText('Testo della card'), { target: { value: 'Nuovo testo' } });
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).testo).toBe('Nuovo testo');
+
+    fireEvent.click(screen.getByRole('button', { name: /Crea card/ }));
+    expect(baseProps.addCard).toHaveBeenCalledTimes(1);
+  });
+
+  it('gestisce classi TUTTE, rimozione automatica da classiEscluse, rimozione esplicita ed empty state solo prof', () => {
+    baseProps.form.classi = ['3AO'];
+    baseProps.form.classiEscluse = ['3AI'];
+    const { rerender } = render(React.createElement(NuovaCardModal, baseProps));
+
+    // Toggle TUTTE LE CLASSI
+    fireEvent.click(screen.getByRole('button', { name: /TUTTE LE CLASSI/ }));
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).classi).toEqual(['TUTTE']);
+
+    // Selezionare 3AI rimuove 3AI anche da classiEscluse
+    baseProps.setForm.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: '3AI' }));
+    const afterSelect = baseProps.setForm.mock.calls[0][0](baseProps.form);
+    expect(afterSelect.classi).toEqual(['3AO', '3AI']);
+    expect(afterSelect.classiEscluse).toEqual([]);
+
+    // Rimozione esplicita dell'esclusione 3AI
+    baseProps.setForm.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Rimuovi esclusione 3AI' }));
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).classiEscluse).toEqual([]);
+
+    // Avviso solo prof quando classi è vuoto
+    rerender(
+      React.createElement(
+        NuovaCardModal,
+        Object.assign({}, baseProps, { form: Object.assign({}, baseProps.form, { classi: [] }) })
+      )
+    );
+    expect(screen.getByText(/Nessuna classe: visibile solo al prof/)).toBeInTheDocument();
+  });
+
+  it('gestisce aggiunta, modifica (onChange) e rimozione link', () => {
+    baseProps.form.links = [
+      { url: 'https://a.example', label: 'A' },
+      { url: 'https://b.example', label: 'B' },
+    ];
+    render(React.createElement(NuovaCardModal, baseProps));
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Aggiungi' }));
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).links).toHaveLength(3);
+
+    baseProps.setForm.mockClear();
+    fireEvent.change(screen.getAllByLabelText('URL del link')[0], { target: { value: 'https://aggiornato.example' } });
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).links[0].url).toBe('https://aggiornato.example');
+
+    baseProps.setForm.mockClear();
+    fireEvent.change(screen.getAllByLabelText('Etichetta del link')[0], { target: { value: 'Aggiornato' } });
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).links[0].label).toBe('Aggiornato');
+
+    baseProps.setForm.mockClear();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Rimuovi link' })[0]);
+    expect(baseProps.setForm.mock.calls[0][0](baseProps.form).links).toEqual([
+      { url: 'https://b.example', label: 'B' },
+    ]);
+  });
+
+  it('gestisce rimozione copertina, didascalia immagine via onChange e rimozione immagine', () => {
+    baseProps.form.copertina = 'data:image/jpeg;base64,AAA';
+    baseProps.form.copertinaThumb = 'data:image/jpeg;base64,BBB';
+    baseProps.form.immagini = [{ id: 'img1', url: 'data:image/png;base64,CCC', name: 'foto.png', didascalia: '' }];
+    baseProps.setDidascalia = vi.fn();
+    baseProps.rimuoviImmagine = vi.fn();
+    render(React.createElement(NuovaCardModal, baseProps));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rimuovi copertina' }));
+    const afterCop = baseProps.setForm.mock.calls[0][0](baseProps.form);
+    expect(afterCop.copertina).toBeNull();
+    expect(afterCop.copertinaThumb).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Didascalia immagine'), { target: { value: 'Lavagna' } });
+    expect(baseProps.setDidascalia).toHaveBeenCalledWith('img1', 'Lavagna');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rimuovi immagine' }));
+    expect(baseProps.rimuoviImmagine).toHaveBeenCalledWith('img1');
+  });
+
+  it('chiude la modale con Chiudi modale e con Escape azzerando editMode', () => {
+    baseProps.editMode = { id: 'c1' };
+    render(React.createElement(NuovaCardModal, baseProps));
+    fireEvent.click(screen.getByRole('button', { name: 'Chiudi modale' }));
+    expect(baseProps.setShowModal).toHaveBeenCalledWith(false);
+    expect(baseProps.setEditMode).toHaveBeenCalledWith(null);
+
+    baseProps.setShowModal.mockClear();
+    baseProps.setEditMode.mockClear();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(baseProps.setShowModal).toHaveBeenCalledWith(false);
+    expect(baseProps.setEditMode).toHaveBeenCalledWith(null);
+  });
 });

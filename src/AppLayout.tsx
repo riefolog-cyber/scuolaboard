@@ -267,20 +267,53 @@ function AppLayout(props: any) {
   // Scorciatoia rapida da tastiera: Ctrl/Cmd+K o "/" apre la ricerca, "?" apre la guida tasti.
   useEffect(
     function () {
+      if (qfStato === 'avviso' && $base.simulaSt) {
+        setQfStato('tutti');
+      }
+    },
+    [qfStato, $base.simulaSt]
+  );
+
+  useEffect(
+    function () {
       if (!$base.user) return;
+      var modaleObbligatoria = !!($base.showPrivacy || $base.showClasseModal);
+      var altraModaleAperta = !!(
+        $base.showStampa ||
+        $base.showModal ||
+        $base.confirmDel ||
+        $base.showAmm ||
+        $base.editAmm ||
+        $base.showRifiutaModal ||
+        $base.lightbox ||
+        $base.showGuida ||
+        $base.showProfilo ||
+        $base.showWordCloud ||
+        $base.showQR ||
+        $base.showDuplica ||
+        $base.showCopiaAnno ||
+        $base.showTimerModal ||
+        $base.showAiQuizGen ||
+        $base.showCerca ||
+        showScorciatoie
+      );
       function onShortcut(e: any) {
+        // Su consenso GDPR o scelta classe obbligatoria nessuna scorciatoia deve
+        // aprire modali (es. Ctrl+K / / / ? / N) sopra la barriera.
+        if (modaleObbligatoria) return;
         if (typeof $base.setShowCerca === 'function' && (e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') {
           e.preventDefault();
           $base.setShowCerca(true);
           return;
         }
         if ((e.key === '/' || e.key === '?' || e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (altraModaleAperta) return;
           var tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : '';
           var editabile =
             tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
           if (!editabile) {
             if (e.key === 'n' || e.key === 'N') {
-              if ($base.isProf && !$base.simulaSt && !$base.showModal && !$base.showCard && !$base.showCerca) {
+              if ($base.isProf && !$base.simulaSt && !$base.showCard) {
                 e.preventDefault();
                 if (typeof $base.apriNuovaCard === 'function') $base.apriNuovaCard();
                 else if (typeof $base.setShowModal === 'function') $base.setShowModal(true);
@@ -303,7 +336,34 @@ function AppLayout(props: any) {
         document.removeEventListener('keydown', onShortcut);
       };
     },
-    [$base.user, $base.setShowCerca, $base.isProf, $base.simulaSt, $base.showModal, $base.showCard, $base.showCerca, $base.apriNuovaCard, $base.setShowModal]
+    [
+      $base.user,
+      $base.showPrivacy,
+      $base.showClasseModal,
+      $base.showStampa,
+      $base.showModal,
+      $base.confirmDel,
+      $base.showAmm,
+      $base.editAmm,
+      $base.showRifiutaModal,
+      $base.lightbox,
+      $base.showGuida,
+      $base.showProfilo,
+      $base.showWordCloud,
+      $base.showQR,
+      $base.showDuplica,
+      $base.showCopiaAnno,
+      $base.showTimerModal,
+      $base.showAiQuizGen,
+      $base.showCerca,
+      $base.showCard,
+      showScorciatoie,
+      $base.setShowCerca,
+      $base.isProf,
+      $base.simulaSt,
+      $base.apriNuovaCard,
+      $base.setShowModal,
+    ]
   );
 
   var nonProposteCount = useMemo(
@@ -349,14 +409,14 @@ function AppLayout(props: any) {
           var inScadenza7g = !isNaN(tsDaFare) && tsDaFare >= now && tsDaFare - now <= DA_FARE_FINESTRA_MS;
           if (!nonLetta && !inScadenza7g) return false;
         }
-        if (qfStato === 'avviso' && !($base.isProf && sospesiSet.has(String(c.id)))) return false;
+        if (qfStato === 'avviso' && !($base.isProf && !$base.simulaSt && sospesiSet.has(String(c.id)))) return false;
         if (qfStato === 'salvate' && !salvateSet.has(String(c.id))) return false;
         if (qfExtra === 'allegati' && !(c.allegati && c.allegati.length)) return false;
         if (qfExtra === 'quiz' && !(c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length))) return false;
         return true;
       });
     },
-    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, qfTipo, qfStato, qfExtra, $base.isProf, sospesiSet, salvateSet]
+    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.seenVersion, qfTipo, qfStato, qfExtra, $base.isProf, $base.simulaSt, sospesiSet, salvateSet]
   );
 
   var overview = useMemo(
@@ -404,13 +464,13 @@ function AppLayout(props: any) {
           if (!isNaN(ts) && ts >= now && ts - now <= DA_FARE_FINESTRA_MS) inScadenza7gC = true;
         }
         if (nonLettaC || inScadenza7gC) out.dafare++;
-        if ($base.isProf && sospesiSet.has(String(c.id))) out.avviso++;
+        if ($base.isProf && !$base.simulaSt && sospesiSet.has(String(c.id))) out.avviso++;
         if (c.allegati && c.allegati.length) out.allegati++;
         if (c.tipo === 'quiz' || (c.quizDomande && c.quizDomande.length)) out.quizc++;
       }
       return out;
     },
-    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.isProf, sospesiSet, salvateSet]
+    [$base.visibleSorted, $base.seenRef && $base.seenRef.current, $base.seenVersion, $base.isProf, $base.simulaSt, sospesiSet, salvateSet]
   );
 
   var sortedFiltered = useMemo(
@@ -435,6 +495,11 @@ function AppLayout(props: any) {
     setShowScorciatoie: setShowScorciatoie,
     salvateSet: salvateSet,
     toggleSalvataCard: toggleSalvataCard,
+    aulaMode: !!(proiezione && altoContrasto),
+    setAulaMode: function (on: boolean) {
+      setProiezione(!!on);
+      setAltoContrasto(!!on);
+    },
   });
 
   if (typeof $.authLoad === 'undefined') $.authLoad = true;

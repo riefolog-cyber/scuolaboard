@@ -23,8 +23,6 @@ import ClasseModal from './modals/ClasseModal.tsx';
 import NuovaCardModal from './modals/NuovaCardModal.tsx';
 import RifiutaModal from './modals/RifiutaModal.tsx';
 import ConfirmDelModal from './modals/ConfirmDelModal.tsx';
-// Fase 8b: trappola di focus condivisa per TUTTE le modali (Tab resta dentro).
-import FocusTrap from './modals/focusTrap.tsx';
 
 // ── Modali rare: lazy-loaded ──
 // Il chunk si scarica solo alla prima apertura. Guard sul flag di visibilità
@@ -75,11 +73,8 @@ var LazyScorciatoieModal = lazy(function () {
 function Modals({ $ }: any) {
   var all = Object.assign({}, $, useContext(FormContext));
   return (
-    // Fase 8b: le modali chiuse rendono null → il trap trova solo i focusable
-    // della modale aperta. display:contents non altera il layout.
-    <FocusTrap>
-      <Fragment>
-        <LightboxModal {...all} />
+    <Fragment>
+      <LightboxModal {...all} />
         <PrivacyModal {...all} />
         <ClasseModal {...all} />
         <NuovaCardModal {...all} />
@@ -151,7 +146,6 @@ function Modals({ $ }: any) {
           </Suspense>
         )}
       </Fragment>
-    </FocusTrap>
   );
 }
 

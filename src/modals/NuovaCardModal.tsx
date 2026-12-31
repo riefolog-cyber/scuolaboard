@@ -11,6 +11,7 @@ import { metadati } from '../allegati-card-servizio.ts';
 import { sbSafeUrl } from '../utils/format.ts';
 import AllegatiPanel from './AllegatiPanel.tsx';
 import OpzioniSondaggio from './OpzioniSondaggio.tsx';
+import FocusTrap from './focusTrap.tsx';
 
 var LazyQuizBuilder = lazy(function () {
   return import('./QuizBuilder.tsx');
@@ -36,14 +37,15 @@ function NuovaCardModal(props: any) {
       if (!showModal || showAiQuizGen || typeof setShowModal !== 'function') return;
       function onKeyDown(e: KeyboardEvent) {
         if (e.key === 'Escape') {
+          e.stopImmediatePropagation();
           e.stopPropagation();
           setShowModal(false);
           if (editMode && typeof setEditMode === 'function') setEditMode(null);
         }
       }
-      document.addEventListener('keydown', onKeyDown);
+      document.addEventListener('keydown', onKeyDown, true);
       return function () {
-        document.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('keydown', onKeyDown, true);
       };
     },
     [showModal, showAiQuizGen, setShowModal, editMode, setEditMode]
@@ -64,23 +66,24 @@ function NuovaCardModal(props: any) {
 
   // Memoizza i calcoli pesanti su base64/JSON prima dell'early return (Rules of Hooks):
   // digitare nel titolo o nel testo non ri-serializza più ~900 KB di immagini a ogni tasto.
+  var hasForm = !!form;
   var imgKb = useMemo(
     function () {
-      if (!showModal || !form) return 0;
+      if (!showModal || !hasForm) return 0;
       return Math.round(imgUsageKB(copertina, immagini, copertinaThumb));
     },
-    [showModal, form, copertina, immagini, copertinaThumb]
+    [showModal, hasForm, copertina, immagini, copertinaThumb]
   );
   var mediaBytes = useMemo(
     function () {
-      if (!showModal || !form) return 0;
+      if (!showModal || !hasForm) return 0;
       return cardJsonSize({
         copertina: copertina,
         copertinaThumb: copertinaThumb,
         immagini: immagini,
       });
     },
-    [showModal, form, copertina, copertinaThumb, immagini]
+    [showModal, hasForm, copertina, copertinaThumb, immagini]
   );
   var allegatiMeta = useMemo(
     function () {
@@ -161,7 +164,7 @@ function NuovaCardModal(props: any) {
         if (editMode) setEditMode(null);
       }}
     >
-      {
+      <FocusTrap>
         <div
           className="modal-inner"
           role="dialog"
@@ -429,9 +432,10 @@ function NuovaCardModal(props: any) {
                 <input
                   value={form.titolo}
                   maxLength={250}
-                  onInput={function (e: any) {
+                  onChange={function (e: any) {
+                    var val = e.target.value;
                     setForm(function (p: any) {
-                      return Object.assign({}, p, { titolo: e.target.value });
+                      return Object.assign({}, p, { titolo: val });
                     });
                   }}
                   placeholder="Es. Riflessione su…"
@@ -451,15 +455,16 @@ function NuovaCardModal(props: any) {
               {
                 <textarea
                   value={form.testo}
-                  onInput={function (e: any) {
+                  onChange={function (e: any) {
+                    var val = e.target.value;
                     setForm(function (p: any) {
-                      return Object.assign({}, p, { testo: e.target.value });
+                      return Object.assign({}, p, { testo: val });
                     });
                   }}
                   rows={3}
                   placeholder="Descrizione, spunti…"
                   aria-label="Testo della card"
-                  style={Object.assign({}, S.input, { resize: 'both', minHeight: 74, minWidth: '100%' })}
+                  style={Object.assign({}, S.input, { resize: 'vertical', minHeight: 74, minWidth: '100%' })}
                 />
               }
             </div>
@@ -654,10 +659,11 @@ function NuovaCardModal(props: any) {
                         {
                           <input
                             value={l.url}
-                            onInput={function (e: any) {
+                            onChange={function (e: any) {
+                              var val = e.target.value;
                               setForm(function (p: any) {
                                 var ls = p.links.map(function (x: any, j: number) {
-                                  return j === i ? Object.assign({}, x, { url: e.target.value }) : x;
+                                  return j === i ? Object.assign({}, x, { url: val }) : x;
                                 });
                                 return Object.assign({}, p, { links: ls });
                               });
@@ -690,10 +696,11 @@ function NuovaCardModal(props: any) {
                     {
                       <input
                         value={l.label}
-                        onInput={function (e: any) {
+                        onChange={function (e: any) {
+                          var val = e.target.value;
                           setForm(function (p: any) {
                             var ls = p.links.map(function (x: any, j: number) {
-                              return j === i ? Object.assign({}, x, { label: e.target.value }) : x;
+                              return j === i ? Object.assign({}, x, { label: val }) : x;
                             });
                             return Object.assign({}, p, { links: ls });
                           });
@@ -847,8 +854,8 @@ function NuovaCardModal(props: any) {
                       {
                         <input
                           type="file"
+                          className="sr-only"
                           accept="image/*"
-                          style={{ display: 'none' }}
                           onChange={function (e: any) {
                             handleImgUpload(e, true);
                           }}
@@ -880,7 +887,7 @@ function NuovaCardModal(props: any) {
                         {
                           <input
                             value={img.didascalia || ''}
-                            onInput={function (e: any) {
+                            onChange={function (e: any) {
                               setDidascalia(img.id, e.target.value);
                             }}
                             placeholder="Didascalia"
@@ -959,9 +966,9 @@ function NuovaCardModal(props: any) {
                   {
                     <input
                       type="file"
+                      className="sr-only"
                       accept="image/*"
                       multiple={true}
-                      style={{ display: 'none' }}
                       disabled={imgUploading}
                       onChange={function (e: any) {
                         handleImgUpload(e, false);
@@ -1075,7 +1082,7 @@ function NuovaCardModal(props: any) {
             </button>
           }
         </div>
-      }
+      </FocusTrap>
     </div>
   );
 }

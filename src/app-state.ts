@@ -120,6 +120,11 @@
           if (typeof localStorage !== 'undefined') localStorage.setItem(CFG.LS_KEYS.privacy(uid), '1');
         } catch (e) {}
       },
+      rm: function (uid: string) {
+        try {
+          if (typeof localStorage !== 'undefined') localStorage.removeItem(CFG.LS_KEYS.privacy(uid));
+        } catch (e) {}
+      },
     },
     anno: {
       get: function () {
@@ -135,6 +140,11 @@
       set: function (v: string) {
         try {
           if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(CFG.LS_KEYS.anno, v);
+        } catch (e) {}
+      },
+      rm: function () {
+        try {
+          if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(CFG.LS_KEYS.anno);
         } catch (e) {}
       },
     },
@@ -181,7 +191,11 @@
     },
     aiCacheAt: {
       get: function () {
-        return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(CFG.LS_KEYS.aiCacheAt) : null;
+        try {
+          return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(CFG.LS_KEYS.aiCacheAt) : null;
+        } catch (e) {
+          return null;
+        }
       },
       set: function (v: string) {
         try {

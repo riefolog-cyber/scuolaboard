@@ -77,9 +77,9 @@ function QuizBuilder(props: any) {
             📥 Importa da JSON/HTML
             <input
               type="file"
+              className="sr-only"
               aria-label="Importa quiz da file JSON o HTML"
               accept=".json,.html,.htm,.txt"
-              style={{ display: 'none' }}
               ref={fileRef}
               onChange={function (e: any) {
                 var f = e.target.files && e.target.files[0];
@@ -121,7 +121,7 @@ function QuizBuilder(props: any) {
             max={120}
             aria-label="Minuti del timer quiz"
             value={form.quizTimer || 10}
-            onInput={function (e: any) {
+            onChange={function (e: any) {
               var raw = parseInt(e.target.value, 10);
               var clamped = isNaN(raw) ? 10 : Math.max(1, Math.min(120, raw));
               setForm(function (p: any) {
@@ -274,7 +274,7 @@ function QuizBuilder(props: any) {
             {
               <input
                 value={d.testo || ''}
-                onInput={function (e: any) {
+                onChange={function (e: any) {
                   setForm(function (p: any) {
                     var qs = p.quizDomande.slice();
                     qs[i] = Object.assign({}, qs[i], { testo: e.target.value });
@@ -317,7 +317,7 @@ function QuizBuilder(props: any) {
                       {
                         <input
                           value={op}
-                          onInput={function (e: any) {
+                          onChange={function (e: any) {
                             setForm(function (p: any) {
                               var qs = p.quizDomande.slice();
                               var ops = (qs[i].opzioni || ['', '', '', '']).slice();

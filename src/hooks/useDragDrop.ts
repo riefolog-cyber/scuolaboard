@@ -12,7 +12,7 @@
 //   atterrerà la card (prima/dopo la card più vicina al puntatore);
 // - rilasciare in un vuoto inserisce la card prima/dopo la card più vicina
 //   in base alla posizione del puntatore rispetto al suo centro.
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 
 // Riordinamento PURO e testabile: riordina l'INTERA lista dell'anno (non solo
 // le card visibili) e ricompatta ordine a 1..N. Con un filtro classe attivo le
@@ -108,54 +108,65 @@ function clearDropIndicators() {
 // dopo un trascinamento vince l'ordine manuale (vedi clearAperti in cards.ts).
 export function useDragDrop(cards: any[], fbSave: (_c: any) => any, onReorder?: () => void) {
   var dragId = useRef<any>(null);
+  // Ref live: CardItem elenca gli handler drag in CAMPI_NON_CONFRONTATI (regola 9
+  // AGENTS.md), quindi onDrop/onDragStart/... devono avere identità stabile e
+  // leggere sempre l'ultima lista `cards` (evita stale closure su card aggiunte
+  // o eliminate dopo il mount).
+  var cardsRef = useRef(cards);
+  cardsRef.current = cards;
+  var fbSaveRef = useRef(fbSave);
+  fbSaveRef.current = fbSave;
+  var onReorderRef = useRef(onReorder);
+  onReorderRef.current = onReorder;
 
-  function onDragStart(e: any, id: any) {
+  var onDragStart = useCallback(function (e: any, id: any) {
     dragId.current = id;
     e.dataTransfer.effectAllowed = 'move';
     // Necessario per Firefox: senza setData il drag non parte proprio.
     e.dataTransfer.setData('text/plain', String(id));
-  }
+  }, []);
 
-  function onDragEnd(_e: any, _id: any) {
+  var onDragEnd = useCallback(function (_e: any, _id: any) {
+    dragId.current = null;
     clearDropIndicators();
     document.querySelectorAll('.drag-over').forEach(function (el) {
       el.classList.remove('drag-over');
     });
-  }
+  }, []);
 
-  function onDragOver(e: any, id: any) {
+  var onDragOver = useCallback(function (e: any, id: any) {
     e.preventDefault();
     if (String(dragId.current) === String(id)) return;
     var el = document.getElementById('card-' + id);
     if (el) el.classList.add('drag-over');
-  }
+  }, []);
 
-  function onDragLeave(e: any, id: any) {
+  var onDragLeave = useCallback(function (e: any, id: any) {
     var el = document.getElementById('card-' + id);
     // Il dragleave scatta anche muovendosi tra i figli della stessa card:
     // se il puntatore resta DENTRO la card, non rimuovere l'evidenziazione
     // (evita lo sfarfallio dell'outline durante il passaggio).
     if (el && e.relatedTarget && el.contains(e.relatedTarget)) return;
     if (el) el.classList.remove('drag-over');
-  }
+  }, []);
 
   // Salva il riordino in un unico writeBatch atomico (fallback a fbSave per
   // card se batch non disponibile o se il commit fallisce).
-  function persistReorder(fromId: any, target: { toId: string; after: boolean } | null) {
+  var persistReorder = useCallback(function (fromId: any, target: { toId: string; after: boolean } | null) {
     if (!fromId || !target) return;
-    var reordered = reorderCards(cards, fromId, target.toId, target.after);
+    var reordered = reorderCards(cardsRef.current, fromId, target.toId, target.after);
     if (!reordered.length) return;
     // Il riordino manuale riprende il comando: niente bump delle aperture.
-    if (onReorder) {
+    if (onReorderRef.current) {
       try {
-        onReorder();
+        onReorderRef.current();
       } catch (e) {}
     }
     var db = (window as any).db;
     var saveAll = function () {
       reordered.forEach(function (c: any) {
         // fbSave mostra già il toast d'errore; il catch evita unhandled rejection.
-        var p: any = fbSave(c);
+        var p: any = fbSaveRef.current(c);
         if (p && typeof p.catch === 'function') p.catch(function () {});
       });
     };
@@ -176,18 +187,22 @@ export function useDragDrop(cards: any[], fbSave: (_c: any) => any, onReorder?: 
       saveAll();
     }
     dragId.current = null;
-  }
+  }, []);
 
-  function onDrop(e: any, targetId: any) {
-    e.preventDefault();
-    clearDropIndicators();
-    document.querySelectorAll('.drag-over').forEach(function (el) {
-      el.classList.remove('drag-over');
-    });
-    var fromId = dragId.current;
-    if (!fromId || String(fromId) === String(targetId)) return;
-    persistReorder(fromId, { toId: targetId, after: false });
-  }
+  var onDrop = useCallback(
+    function (e: any, targetId: any) {
+      e.preventDefault();
+      if (typeof e.stopPropagation === 'function') e.stopPropagation();
+      clearDropIndicators();
+      document.querySelectorAll('.drag-over').forEach(function (el) {
+        el.classList.remove('drag-over');
+      });
+      var fromId = dragId.current;
+      if (!fromId || String(fromId) === String(targetId)) return;
+      persistReorder(fromId, { toId: targetId, after: false });
+    },
+    [persistReorder]
+  );
 
   // ── HANDLER DI CONTAINER (vuoti tra le card) ─────────────────────────────
   // Senza questi, rilasciare nel GAP del layout a colonne non faceva nulla e
@@ -195,22 +210,25 @@ export function useDragDrop(cards: any[], fbSave: (_c: any) => any, onReorder?: 
   // - preventDefault su dragover → il browser accetta il drop anche sui vuoti;
   // - durante il drag mostra l'indicatore di inserimento (prima/dopo);
   // - al drop calcola il punto di inserimento dal puntatore e salva.
-  function onGridDragOver(e: any) {
+  var onGridDragOver = useCallback(function (e: any) {
     e.preventDefault();
     var t = computeDropTarget(e);
     clearDropIndicators();
     if (!t) return;
     var el = document.getElementById('card-' + t.toId);
     if (el) el.classList.add(t.after ? 'drop-after' : 'drop-before');
-  }
+  }, []);
 
-  function onGridDrop(e: any) {
-    e.preventDefault();
-    clearDropIndicators();
-    var fromId = dragId.current;
-    if (!fromId) return;
-    persistReorder(fromId, computeDropTarget(e));
-  }
+  var onGridDrop = useCallback(
+    function (e: any) {
+      e.preventDefault();
+      clearDropIndicators();
+      var fromId = dragId.current;
+      if (!fromId) return;
+      persistReorder(fromId, computeDropTarget(e));
+    },
+    [persistReorder]
+  );
 
   return {
     dragId: dragId,

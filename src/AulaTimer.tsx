@@ -1,6 +1,7 @@
 // AulaTimer.tsx · ScuolaBoard · Timer da Aula (Pomodoro / attività in classe + modalità LIM)
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import FocusTrap from './modals/focusTrap.tsx';
 
 var PRESET_MINUTI = [5, 10, 15, 25];
 
@@ -117,6 +118,8 @@ function AulaTimer(props?: { initialOpen?: boolean }) {
       if (!aperto && !limMode) return;
       function onKey(e: KeyboardEvent) {
         if (e.key === 'Escape') {
+          e.stopImmediatePropagation();
+          e.stopPropagation();
           if (limMode) setLimMode(false);
           else setAperto(false);
           return;
@@ -137,10 +140,10 @@ function AulaTimer(props?: { initialOpen?: boolean }) {
       function onDocClick() {
         if (aperto) setAperto(false);
       }
-      document.addEventListener('keydown', onKey);
+      document.addEventListener('keydown', onKey, true);
       document.addEventListener('click', onDocClick);
       return function () {
-        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('keydown', onKey, true);
         document.removeEventListener('click', onDocClick);
       };
     },
@@ -402,6 +405,7 @@ function AulaTimer(props?: { initialOpen?: boolean }) {
       {limMode &&
         typeof document !== 'undefined' &&
         createPortal(
+          <FocusTrap>
           <div
             role="dialog"
             aria-modal="true"
@@ -507,7 +511,8 @@ function AulaTimer(props?: { initialOpen?: boolean }) {
                 ✕ Esci (Esc)
               </button>
             </div>
-          </div>,
+          </div>
+          </FocusTrap>,
           document.body
         )}
     </div>
