@@ -59,7 +59,7 @@ async function closeCardDetail(page) {
 test('PROD 4173: la login carica, la meta CSP cè e non ci sono violazioni', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto(PROD, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText(/SCUOLABOARD|SCUOLA/).first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/SCUOLABOARD|SCUOLA/i).first()).toBeVisible({ timeout: 15000 });
 
   // La meta CSP deve essere presente nella build
   const hasCsp = await page.evaluate(() => !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'));
@@ -121,7 +121,7 @@ test('PROD 4173 mobile (390px): nessun overflow orizzontale sulla login', async 
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = collectErrors(page);
   await page.goto(PROD, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText(/SCUOLABOARD|SCUOLA/).first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/SCUOLABOARD|SCUOLA/i).first()).toBeVisible({ timeout: 15000 });
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
