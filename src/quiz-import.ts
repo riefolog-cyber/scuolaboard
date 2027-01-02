@@ -22,8 +22,10 @@
 // MODULO PURO: nessuna React, nessun DOM, nessun file. Il badge "🤖 Supporto IA" NON
 // viene messo: un quiz importato non è generato dall'IA, e dichiararlo sarebbe falso.
 
+import type { QuizDomanda } from './card-tipo.ts';
+
 export type EsitoImport = {
-  domande: any[];
+  domande: QuizDomanda[];
   // Motivo per cui una domanda è stata scartata. Nessun silenzio: se ne perdono 3 su
   // 12, l'insegnante deve saperlo (l'import è una decisione, non un automatismo).
   scartate: { indice: number; motivo: string }[];

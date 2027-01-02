@@ -104,22 +104,13 @@ import {
   FORM0,
 } from '../app-utils.tsx';
 import '../notifiche-service.ts';
-import { salvaAllegati, eliminaAllegati, metadati } from '../allegati-card-servizio.ts';
-import { salvaImmagini, eliminaImmagini } from '../immagini-card-servizio.ts';
-import { conAnnuncioInCoda } from '../avvisi-classe.ts';
+import { useCardSave } from '../hooks/useCardSave.ts';
 import {
   playAlarm,
   classeCorrenteOf,
   ANNO_LEGACY,
-  buildOpzioni,
-  buildQuizDomande,
-  cleanLinks,
-  cleanImmagini,
-  buildEditCard,
-  buildNewCard,
   countCommenti,
   getProposte,
-  cardJsonSize,
   CARD_SIZE_LIMIT,
 } from '../app-provider-helpers.ts';
 
@@ -671,166 +662,30 @@ function AppProvider({ children }: any) {
   var rifiutaConMot = lifecycleHook.rifiutaConMot;
   var importaBackupCards = lifecycleHook.importaBackupCards;
 
-  function addCard() {
-    if (!form.titolo.trim() || !user) return;
-    var opzioni = buildOpzioni(form);
-    var quizDomande = buildQuizDomande(form);
-    var links = cleanLinks(form);
-    var immagini = cleanImmagini(form);
-
-    // Guard dimensione documento Firestore (1 MiB): ORA riguarda solo ciò che
-    // resta nella card (testo + immagini base64). Gli allegati vivono in
-    // `cards/{id}/allegati` (un documento per file), quindi non consumano il MiB
-    // della card: è il motivo per cui una card con copertina e due PDF adesso
-    // si salva. Blocchiamo prima con un toast chiaro; la modale resta aperta.
-    function guardSize(card: any): boolean {
-      var size = cardJsonSize(card);
-      if (size > CARD_SIZE_LIMIT) {
-        showToast(
-          'Card troppo grande (' +
-            Math.round(size / 1024) +
-            'KB, max ~' +
-            Math.round(CARD_SIZE_LIMIT / 1024) +
-            'KB): riduci le immagini',
-          'err'
-        );
-        return false;
-      }
-      return true;
-    }
-
-    // La card come sarà DOPO il salvataggio: allegati ridotti ai metadati. Serve
-    // al guard, che deve misurare il documento vero e non il base64 in memoria.
-    function soloMetadati(card: any) {
-      return Object.assign({}, card, {
-        allegati: (card.allegati || []).map(function (al: any) {
-          return metadati(al);
-        }),
-      });
-    }
-
-    // Punto unico del salvataggio: scrive allegati (e, per il prof, immagini
-    // full-size) nella sottocollezione e poi la card con i soli metadati. Se i
-    // file non si scrivono, la card NON viene salvata. Per le immagini, se le
-    // nuove rules non sono ancora pubblicate (`permission-denied`) o il client
-    // non espone sottocollezioni, si ripiega in modo sicuro sul formato inline.
-    function salvaConAllegati(card: any, precedenti: any[] | null, immaginiPrecedenti?: any[] | null) {
-      return salvaAllegati(card.id, card.allegati || []).then(function (esito: any) {
-        if (!esito.ok) {
-          var motivo = esito.motivo || 'motivo non noto';
-          console.warn('[ScuolaBoard] allegati non salvati:', motivo);
-          showToast('Allegati non salvati: ' + motivo + '. La card non è stata salvata.', 'err');
-          return null;
-        }
-        var promessaImm = isProf
-          ? salvaImmagini(card.id, { copertina: card.copertina, immagini: card.immagini })
-          : Promise.resolve({ ok: false, copertinaId: null, immaginiMeta: [], codice: 'studente' });
-        return promessaImm.then(function (imgEsito: any) {
-          var cardFinale: any = Object.assign({}, card, { allegati: esito.allegati });
-          var imgRimossi: string[] = [];
-          if (imgEsito && imgEsito.ok && (imgEsito.copertinaId || (imgEsito.immaginiMeta || []).some(function (x: any) { return x && !x.url && x.id; }))) {
-            cardFinale.copertina = null;
-            cardFinale.copertinaId = imgEsito.copertinaId;
-            cardFinale.immagini = imgEsito.immaginiMeta;
-            imgRimossi = (immaginiPrecedenti || [])
-              .filter(function (im: any) {
-                return im && im.id && !imgEsito.immaginiMeta.some(function (n: any) { return String(n.id) === String(im.id); });
-              })
-              .map(function (im: any) { return String(im.id); });
-          } else if (
-            imgEsito &&
-            !imgEsito.ok &&
-            imgEsito.codice &&
-            imgEsito.codice !== 'studente' &&
-            imgEsito.codice !== 'unsupported' &&
-            imgEsito.codice !== 'no-db'
-          ) {
-            console.warn('[ScuolaBoard] immagini in sottocollezione non salvate, uso fallback inline:', imgEsito.motivo || imgEsito.codice);
-          }
-          var rimossi = (precedenti || [])
-            .filter(function (al: any) {
-              return (
-                al &&
-                al.id &&
-                !esito.allegati.some(function (n: any) {
-                  return String(n.id) === String(al.id);
-                })
-              );
-            })
-            .map(function (al: any) {
-              return al.id;
-            });
-          return fbSave(cardFinale).then(function () {
-            if (rimossi.length) eliminaAllegati(card.id, rimossi).catch(function () {});
-            if (imgRimossi.length) eliminaImmagini(card.id, imgRimossi).catch(function () {});
-            return cardFinale;
-          });
-        });
-      });
-    }
-
-    if (editMode) {
-      var c = buildEditCard(editMode, form, links, immagini, opzioni, quizDomande);
-      if (!guardSize(soloMetadati(c))) return;
-      salvaConAllegati(c, editMode.allegati, editMode.immagini)
-        .then(function (finale: any) {
-          if (!finale) return;
-          setEditMode(null);
-          modals.setShowModal(false);
-          showToast('Card aggiornata ✓', 'ok');
-        })
-        // Il `.catch` vuoto è deliberato e NON è un dimenticato: fbSave ha già
-        // mostrato il toast d'errore (app-utils.tsx), quindi qui la promise
-        // derivata va solo marcata come gestita. Senza, una scrittura negata
-        // dalle Rules finiva come unhandled rejection — è così che la CI è
-        // rimasta rossa su questo test per un commit intero.
-        .catch(function () {});
-    } else {
-      // nextOrd.current++ SOLO dopo il guard: un tentativo bloccato per
-      // dimensione non deve bruciare un numero d'ordine (gap innocui, ma pulito).
-      /** @type {any} */
-      var newCard = buildNewCard({
-        form: form,
-        myName: myName,
-        user: user,
-        isProf: isProf,
-        classeCorrente: classeCorrente,
-        annoScolastico: annoScolastico,
-        ordine: cardsHook.nextOrd.current,
-        opzioni: opzioni,
-        quizDomande: quizDomande,
-        links: links,
-        immagini: immagini,
-      });
-      if (!guardSize(soloMetadati(newCard))) return;
-      // Punto unico dell'annuncio: la card del docente entra in coda QUI, prima
-      // del salvataggio. Il fan-out parte subito dopo (o al recupero, se questo
-      // browser si chiude prima). `conAnnuncioInCoda` imposta flag + istante.
-      if (isProf) newCard = conAnnuncioInCoda(newCard);
-      cardsHook.nextOrd.current++;
-      salvaConAllegati(newCard, null)
-        .then(function (finale: any) {
-          if (!finale) return;
-          try {
-            // Card pubblicata: la bozza non serve più.
-            if (user && user.uid && SB.LS && SB.LS.draft) SB.LS.draft.rm(user.uid);
-            setBozzaAttiva(false);
-          } catch (e) {}
-          // Annuncio alla classe: unico punto in avvisi-classe.ts. Il toast di
-          // esito arriva quando il fan-out è concluso (o fallito); se fallisce,
-          // il controllore programma da solo i ritentativi.
-          // ritentativi.esegui non rigetta, ma chiudiamo comunque la catena con .catch
-          // per regola AGENTS (nessun .then scoperto).
-          if (isProf) ritentativi.esegui(finale).then(mostraEsitoAnnuncio).catch(function () {});
-          // La modale si chiude SOLO a salvataggio riuscito: se gli allegati o la
-          // card non si scrivono, il lavoro del docente resta dov'è.
-          modals.setShowModal(false);
-          setForm(Object.assign({}, FORM0));
-          showToast(isProf ? 'Card pubblicata ✓' : 'Proposta inviata al prof ✓', 'ok');
-        })
-        .catch(function () {});
-    }
-  }
+  // Salvataggio/modifica card estratto in hooks/useCardSave.ts.
+  // setBozzaAttiva viene definito subito sotto da useCardDraft: lo passiamo tramite ref.
+  var setBozzaAttivaRef = useRef<(_v: boolean) => void>(function () {});
+  var { addCard } = useCardSave({
+    form: form,
+    setForm: setForm,
+    form0: FORM0,
+    user: user,
+    isProf: isProf,
+    editMode: editMode,
+    setEditMode: setEditMode,
+    classeCorrente: classeCorrente,
+    annoScolastico: annoScolastico,
+    nextOrd: cardsHook.nextOrd,
+    myName: myName,
+    fbSave: fbSave,
+    showToast: showToast,
+    setShowModal: modals.setShowModal,
+    setBozzaAttiva: function (v: boolean) {
+      setBozzaAttivaRef.current(v);
+    },
+    ritentativi: ritentativi,
+    mostraEsitoAnnuncio: mostraEsitoAnnuncio,
+  });
 
   // editCard estratto in hooks/useCardLifecycle.ts
 
@@ -844,6 +699,7 @@ function AppProvider({ children }: any) {
     showToast: showToast,
     draftStorage: SB.LS && SB.LS.draft,
   });
+  setBozzaAttivaRef.current = setBozzaAttiva;
 
   // ── MEDIA CARD (upload, rimozione, didascalia) ───────────────────────────
   var { imgUploading, setImgUploading, handleImgUpload, rimuoviImmagine, setDidascalia } = useCardMedia({

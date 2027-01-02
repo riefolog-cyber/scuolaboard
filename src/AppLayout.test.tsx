@@ -429,7 +429,7 @@ describe('AppLayout', () => {
     );
     render(React.createElement(AppLayout), { wrapper: ProfWrap });
     var btn = screen.getByRole('button', { name: 'Filtra solo card nuove' });
-    expect(btn.textContent).toContain('✨ Nuove');
+    expect(btn.textContent).toContain('Nuove');
     expect(btn.textContent).toContain('2');
     expect(btn.getAttribute('aria-pressed')).toBe('false');
 

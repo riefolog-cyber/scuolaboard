@@ -21,6 +21,15 @@ import ScrollToTop from './ScrollToTop.tsx';
 import { ordinaBacheca, type OrdineBacheca } from './utils/ordina-bacheca.ts';
 import { leggiSalvate, toggleSalvata, unioneSalvate } from './utils/salvate.ts';
 import { ACCENTI_TEMA, ACCENT_KEY, DEFAULT_ACCENT, getInitialAccent, applyAccent } from './utils/theme.ts';
+import {
+  IconNota,
+  IconDomanda,
+  IconSondaggio,
+  IconQuiz,
+  IconSpark,
+  IconCerca,
+  IconSliders,
+} from './ui/HeaderIcons.tsx';
 import FocusTrap from './modals/focusTrap.tsx';
 import Modals from './Modals.tsx';
 
@@ -572,7 +581,7 @@ function AppLayout(props: any) {
                       setQfTipo(qfTipo === 'nota' ? 'tutti' : 'nota');
                     }}
                   >
-                    <span>📝</span>
+                    <IconNota size={14} />
                     <span>Note</span>
                     <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.nota}</span>
                   </button>
@@ -584,7 +593,7 @@ function AppLayout(props: any) {
                       setQfTipo(qfTipo === 'domanda' ? 'tutti' : 'domanda');
                     }}
                   >
-                    <span>💬</span>
+                    <IconDomanda size={14} />
                     <span>Domande</span>
                     <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.domanda}</span>
                   </button>
@@ -596,7 +605,7 @@ function AppLayout(props: any) {
                       setQfTipo(qfTipo === 'sondaggio' ? 'tutti' : 'sondaggio');
                     }}
                   >
-                    <span>📊</span>
+                    <IconSondaggio size={14} />
                     <span>Sondaggi</span>
                     <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.sondaggio}</span>
                   </button>
@@ -609,7 +618,7 @@ function AppLayout(props: any) {
                       setQfTipo(qfTipo === 'quiz' ? 'tutti' : 'quiz');
                     }}
                   >
-                    <span>✅</span>
+                    <IconQuiz size={14} />
                     <span>QCM</span>
                     <span style={{ opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>{counts.tipi.quiz}</span>
                   </button>
@@ -657,7 +666,10 @@ function AppLayout(props: any) {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      <span>✨ Nuove</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <IconSpark size={13} />
+                        <span>Nuove</span>
+                      </span>
                       <span style={{ opacity: 0.72, marginLeft: 5, fontVariantNumeric: 'tabular-nums' }}>
                         {counts.nuove}
                       </span>
@@ -738,7 +750,8 @@ function AppLayout(props: any) {
                         border: '1px solid var(--sb-line)',
                       }}
                     >
-                      <span>🔍 Cerca</span>
+                      <IconCerca size={14} />
+                      <span>Cerca</span>
                       <kbd className="sb-kbd">Ctrl K</kbd>
                     </button>
                   )}
@@ -856,9 +869,18 @@ function AppLayout(props: any) {
                           });
                         }}
                         title="Personalizza vista, modalità Aula e colore accento"
-                        style={{ padding: '4px 11px', fontSize: 11.5, borderRadius: 6, minHeight: 28 }}
+                        style={{
+                          padding: '4px 11px',
+                          fontSize: 11.5,
+                          borderRadius: 6,
+                          minHeight: 28,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                        }}
                       >
-                        ⚙ Aspetto
+                        <IconSliders size={13} />
+                        <span>Aspetto</span>
                       </button>
                       {showAspetto && (
                         <div className="sb-popover" role="region" aria-label="Opzioni aspetto">

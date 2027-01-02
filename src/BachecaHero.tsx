@@ -2,6 +2,7 @@
 import { memo } from 'react';
 import { etichettaSospesi } from './avvisi-classe.ts';
 import { plurale } from './utils/format.ts';
+import { IconGuida, IconScudo } from './ui/HeaderIcons.tsx';
 
 function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: any) {
   return (
@@ -127,7 +128,7 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
                   lineHeight: 1.2,
                 }}
               >
-                <span aria-hidden="true">🗺️</span>
+                <IconGuida size={14} />
                 <span>Cos'è la bacheca</span>
               </button>
 
@@ -156,7 +157,7 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
                   lineHeight: 1.2,
                 }}
               >
-                <span aria-hidden="true">🛡️</span>
+                <IconScudo size={14} />
                 <span>Privacy protetta</span>
               </button>
             </div>

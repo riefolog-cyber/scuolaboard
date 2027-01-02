@@ -30,33 +30,41 @@
 // rimasto offline per giorni). Le card pubblicate PRIMA dell'introduzione del
 // flag non lo hanno, quindi non vengono mai toccate: nessuna data di "attivazione".
 import { classiDi, escluseDi } from './card-classi.ts';
+import type { Card, AvvisoMancante } from './card-tipo.ts';
 
 export var AVVISI_RECUPERO_MS = 72 * 60 * 60 * 1000;
 
-export function conAnnuncioInCoda(card: any, nowMs?: number): any {
+export type CardAvvisiLike = Pick<Card, 'id' | 'proposta' | 'visibile' | 'avvisiPendenti' | 'avvisiDaMs'> & {
+  avvisiMancanti?: ReadonlyArray<AvvisoMancante | string | null | undefined | { uid?: unknown; nome?: unknown }> | null;
+};
+
+export function conAnnuncioInCoda<T extends Card>(card: T, nowMs?: number): T & { avvisiPendenti: true; avvisiDaMs: number } {
   return Object.assign({}, card, {
-    avvisiPendenti: true,
+    avvisiPendenti: true as const,
     // Istante in cui la card è diventata visibile: per una card nuova coincide
     // con l'id, per una PROPOSTA APPROVATA giorni dopo è l'istante dell'approvazione.
     avvisiDaMs: nowMs != null ? nowMs : Date.now(),
   });
 }
 
-export function senzaAnnuncio(card: any): any {
+export function senzaAnnuncio<T extends Card>(card: T): T {
   return Object.assign({}, card, { avvisiPendenti: false, avvisiDaMs: null, avvisiMancanti: null });
 }
 
 // Chi è rimasto senza avviso, secondo la card: `[{ uid, nome }]`. Tollera anche
 // la forma ridotta a soli id, così un documento scritto a mano non rompe nulla.
-export function mancantiDi(card: any): Array<{ uid: string; nome: string }> {
-  var lista = card && card.avvisiMancanti;
+export function mancantiDi(card: Pick<CardAvvisiLike, 'avvisiMancanti'> | null | undefined): AvvisoMancante[] {
+  var lista: unknown = card && card.avvisiMancanti;
   if (!Array.isArray(lista)) return [];
   return lista
-    .map(function (m: any) {
-      if (m && typeof m === 'object') return { uid: String(m.uid), nome: m.nome ? String(m.nome) : '' };
+    .map(function (m: unknown): AvvisoMancante {
+      if (m && typeof m === 'object') {
+        var obj = m as { uid?: unknown; nome?: unknown };
+        return { uid: String(obj.uid), nome: obj.nome ? String(obj.nome) : '' };
+      }
       return { uid: String(m), nome: '' };
     })
-    .filter(function (m: { uid: string }) {
+    .filter(function (m: AvvisoMancante) {
       return !!m.uid && m.uid !== 'undefined' && m.uid !== 'null';
     });
 }
@@ -78,7 +86,7 @@ export var AVVISO_SOSPETTO_MS = 60 * 1000;
 // Scritto una volta sola perché è già successo che una delle due strade lo
 // dimenticasse: la classe riceveva «ha commentato» per una card che non poteva
 // aprire.
-export function annunciabileAllaClasse(card: any): boolean {
+export function annunciabileAllaClasse(card: Pick<Card, 'id' | 'proposta' | 'visibile' | 'classi'> | null | undefined): boolean {
   if (!card) return false;
   if (card.proposta) return false;
   if (card.visibile === false) return false;
@@ -92,7 +100,7 @@ export function annunciabileAllaClasse(card: any): boolean {
 //    `AVVISO_SOSPETTO_MS` dall'istante di annuncio, così il badge non lampeggia
 //    durante la pubblicazione normale.
 // Proposte e card nascoste non si annunciano: nessun badge.
-export function avvisoInSospeso(card: any, nowMs: number): boolean {
+export function avvisoInSospeso(card: CardAvvisiLike | null | undefined, nowMs: number): boolean {
   if (!card || card.avvisiPendenti !== true) return false;
   if (!annunciabileAllaClasse(card)) return false; // proposta o card nascosta: nessun badge
   if (mancantiDi(card).length > 0) return true;
@@ -102,7 +110,7 @@ export function avvisoInSospeso(card: any, nowMs: number): boolean {
 }
 
 // Nomi dei mancanti, nell'ordine in cui sono stati registrati.
-function nomiMancanti(card: any): string[] {
+function nomiMancanti(card: Pick<CardAvvisiLike, 'avvisiMancanti'> | null | undefined): string[] {
   return mancantiDi(card)
     .map(function (m) {
       return m.nome;
@@ -114,7 +122,7 @@ function nomiMancanti(card: any): string[] {
 
 // Testo del badge sulla card. Quando sappiamo CHI manca lo diciamo (è la
 // domanda del docente: "a chi non è arrivato?"); altrimenti resta il solo stato.
-export function etichettaAvviso(card: any): string {
+export function etichettaAvviso(card: Pick<CardAvvisiLike, 'avvisiMancanti'> | null | undefined): string {
   var base = '📣 AVVISO NON INVIATO';
   var mancanti = mancantiDi(card);
   if (!mancanti.length) return base;
@@ -126,7 +134,7 @@ export function etichettaAvviso(card: any): string {
 }
 
 // Elenco completo per il tooltip del badge (oltre 8 nomi si accorcia).
-export function dettaglioMancanti(card: any): string {
+export function dettaglioMancanti(card: Pick<CardAvvisiLike, 'avvisiMancanti'> | null | undefined): string {
   var nomi = nomiMancanti(card);
   if (!nomi.length) {
     var n = mancantiDi(card).length;
@@ -141,16 +149,16 @@ export function dettaglioMancanti(card: any): string {
 // un `[]` nuovo e ri-renderizzava TUTTE le card — il costo del like tornava a
 // 30 render. Il caso con annunci pendenti resta un array nuovo: lì il ri-render
 // è necessario per mostrare il badge derivato dal tempo.
-var NESSUN_ANNUNCIO: any[] = Object.freeze([] as any[]) as any[];
+var NESSUN_ANNUNCIO: Card[] = Object.freeze([] as Card[]) as Card[];
 
 // Le card con un annuncio in sospeso: alimenta l'indicatore in alto, che le
 // riprova TUTTE in una volta ("Riprova tutti").
-export function annunciInSospeso(cards: any[], nowMs: number): any[] {
-  if (!Array.isArray(cards)) return NESSUN_ANNUNCIO;
-  var trovate = cards.filter(function (c: any) {
+export function annunciInSospeso<T extends Card>(cards: T[], nowMs: number): T[] {
+  if (!Array.isArray(cards)) return NESSUN_ANNUNCIO as T[];
+  var trovate = cards.filter(function (c) {
     return avvisoInSospeso(c, nowMs);
   });
-  return trovate.length ? trovate : NESSUN_ANNUNCIO;
+  return trovate.length ? trovate : (NESSUN_ANNUNCIO as T[]);
 }
 
 // Testo dell'indicatore in alto: quante card hanno un annuncio in sospeso.

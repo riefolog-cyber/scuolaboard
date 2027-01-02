@@ -5,21 +5,24 @@
 import { useState, useEffect, useMemo, useRef, useCallback, useSyncExternalStore } from 'react';
 import { classeCorrenteOf, ANNO_LEGACY } from './app-provider-helpers.ts';
 import { visibileAClasse, visibileAlProf } from './card-classi.ts';
+import type { Card } from './card-tipo.ts';
 
 // Confronto STRUTTURALE (per chiavi, non per ordine): JSON.stringify falliva
 // il prune dell'overlay ottimistico quando il server restituiva le chiavi in
 // ordine diverso (patch convergente ma mai riconosciuta → overlay fantasma).
 // Esposta per i test unitari.
-export function deepEq(a: any, b: any): boolean {
+export function deepEq(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
-  var ka = Object.keys(a);
-  var kb = Object.keys(b);
+  var ao = a as Record<string, unknown>;
+  var bo = b as Record<string, unknown>;
+  var ka = Object.keys(ao);
+  var kb = Object.keys(bo);
   if (ka.length !== kb.length) return false;
   for (var i = 0; i < ka.length; i++) {
     var k = ka[i];
-    if (!Object.prototype.hasOwnProperty.call(b, k)) return false;
-    if (!deepEq(a[k], b[k])) return false;
+    if (!Object.prototype.hasOwnProperty.call(bo, k)) return false;
+    if (!deepEq(ao[k], bo[k])) return false;
   }
   return true;
 }
@@ -34,7 +37,11 @@ export var APERTI_MAX = 300;
 //   3) infine le card mai aperte nel loro ordine manuale (drag & drop del prof).
 // `aperti` è la mappa { [cardId]: timestamp } dell'utente corrente (vedi
 // markAperto). Pura e esportata per i test unitari.
-export function compareCards(a: any, b: any, aperti?: Record<string, number>): number {
+export function compareCards(
+  a: Pick<Card, 'id' | 'pinned' | 'ordine'>,
+  b: Pick<Card, 'id' | 'pinned' | 'ordine'>,
+  aperti?: Record<string, number>
+): number {
   var ap = aperti || {};
   var pa = a.pinned ? 0 : 1;
   var pb = b.pinned ? 0 : 1;

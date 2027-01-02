@@ -76,29 +76,29 @@ export var MAX_ALLEGATO_KB = 700;
 export var ACCETTA_ALLEGATI = ESTENSIONI_ALLEGATO.map(function (e) { return '.' + e; }).join(',');
 
 /** Estensione in minuscolo, senza il punto. '' se il nome non ha estensione. */
-export function estensioneDi(nome: any): string {
+export function estensioneDi(nome: string | null | undefined): string {
   var parti = String(nome || '').split('.');
   return parti.length > 1 ? parti[parti.length - 1].toLowerCase() : '';
 }
 
 /** Nome nella forma "base.pippo.pdf" → true (serve al blocco estensione doppia). */
-export function haEstensioneDoppia(nome: any): boolean {
+export function haEstensioneDoppia(nome: string | null | undefined): boolean {
   var n = String(nome || '');
   var est = estensioneDi(n);
   if (!est) return false;
   return n.slice(0, -(est.length + 1)).indexOf('.') >= 0;
 }
 
-export function mimeConsentito(mime: any): boolean {
+export function mimeConsentito(mime: string | null | undefined): boolean {
   return TIPI_ALLEGATO_MIME.indexOf(String(mime || '').toLowerCase()) >= 0;
 }
 
-export function estensioneConsentita(ext: any): boolean {
+export function estensioneConsentita(ext: string | null | undefined): boolean {
   return ESTENSIONI_ALLEGATO.indexOf(String(ext || '').toLowerCase()) >= 0;
 }
 
 /** HTML ammesso, SVG mai: <img>/<object>/<iframe> con data:image/svg+xml eseguono gli script. */
-export function eContenutoPericoloso(nomeFile: any, mime: any): boolean {
+export function eContenutoPericoloso(nomeFile: string | null | undefined, mime: string | null | undefined): boolean {
   return estensioneDi(nomeFile) === 'svg' || String(mime || '').toLowerCase() === 'image/svg+xml';
 }
 
@@ -115,7 +115,7 @@ export function eContenutoPericoloso(nomeFile: any, mime: any): boolean {
 var PROTOCOLLI_ALLEGATO = ['http:', 'https:', 'data:'];
 
 /** true se l'URL è navigabile/scaricabile senza rischi (http, https o data URL). */
-export function urlAllegatoSicuro(url: any): boolean {
+export function urlAllegatoSicuro(url: string | null | undefined): boolean {
   try {
     return PROTOCOLLI_ALLEGATO.indexOf(new URL(String(url || '')).protocol) >= 0;
   } catch (e) {
@@ -140,13 +140,22 @@ function b64ToTesto(b64: string): string {
   }
 }
 
+export type AllegatoLike = {
+  id?: string | number | null;
+  name?: string | null;
+  nome?: string | null;
+  type?: string | null;
+  size?: number | null;
+  url?: string | null;
+};
+
 /** Nome mostrato: `name` è il campo che scrive l'upload, `nome` quello delle card già in archivio. */
-export function allegatoNome(al: any, indice: number): string {
+export function allegatoNome(al: AllegatoLike | null | undefined, indice: number): string {
   return String((al && (al.name || al.nome)) || 'File ' + (indice + 1));
 }
 
 /** true se l'allegato è una pagina web (estensione .html/.htm, MIME text/html, oppure URL data:text/html). */
-export function isHtmlAllegato(al: any): boolean {
+export function isHtmlAllegato(al: AllegatoLike | null | undefined): boolean {
   if (!al) return false;
   var ext = estensioneDi(al.name || al.nome);
   if (ext === 'html' || ext === 'htm') return true;
@@ -162,7 +171,7 @@ export function isHtmlAllegato(al: any): boolean {
  * punta altrove (URL remoto, da un archivio più vecchio) si restituisce l'URL grezzo
  * e l'iframe se la carica da sé — la sabbiatura vale comunque.
  */
-export function htmlSrcDoc(al: any): string {
+export function htmlSrcDoc(al: AllegatoLike | null | undefined): string {
   var url = String((al && al.url) || '');
   var m = url.match(PREFISSO_DATA_HTML);
   if (!m) return url;
@@ -182,7 +191,7 @@ export function htmlSrcDoc(al: any): string {
  * I <link> contano solo se sono stylesheet (un preconnect o un dns-prefetch che
  * manca non rompe la pagina); data: e URL relativi mai.
  */
-export function risorseEsterneHtml(htmlTesto: any): string[] {
+export function risorseEsterneHtml(htmlTesto: string | null | undefined): string[] {
   var viste: string[] = [];
   // Si matcha il TAG intero (fino a `>`): il `rel="stylesheet"` di un <link> sta
   // spesso DOPO l'href, e cercarlo solo nel pezzo fino all'URL lo perderebbe.
@@ -199,9 +208,9 @@ export function risorseEsterneHtml(htmlTesto: any): string[] {
 }
 
 /** Host unici degli URL dati (per l'avviso: l'URL intero è rumore per chi legge). */
-export function ospitiDiRisorse(urls: any): string[] {
+export function ospitiDiRisorse(urls: ReadonlyArray<string | null | undefined> | null | undefined): string[] {
   var visti: string[] = [];
-  (urls || []).forEach(function (u: any) {
+  (urls || []).forEach(function (u) {
     try {
       var host = new URL(String(u)).hostname;
       if (host && visti.indexOf(host) < 0) visti.push(host);
@@ -270,7 +279,7 @@ export function verificaRisorseEsterne(urls: any, fetchFn?: any, attesaMs?: numb
 }
 
 /** Icona nella lista allegati. */
-export function allegatoIcona(al: any): string {
+export function allegatoIcona(al: AllegatoLike | null | undefined): string {
   var t = String((al && al.type) || '');
   var ext = estensioneDi(al && (al.name || al.nome));
   if (t.indexOf('image/') === 0) return '🖼️';

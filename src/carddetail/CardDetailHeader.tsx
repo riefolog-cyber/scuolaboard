@@ -80,8 +80,13 @@ export function CardDetailHeader({
         zIndex: 6,
         display: 'flex',
         justifyContent: 'center',
-        padding: '10px 12px 6px',
-        background: 'var(--sb-handle-grad)',
+        alignItems: 'center',
+        minHeight: 52,
+        padding: '8px 12px',
+        background: 'var(--sb-dialog-bg)',
+        borderBottom: '1px solid var(--sb-line)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
       }}
     >
       {readPct > 0 && (

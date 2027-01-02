@@ -23,8 +23,10 @@ preciso, indicato con il file.
 | P0-1 (resto) — immagini delle card in sottocollezione (come allegati) | ✅ fatto (fallback inline pre-pubblicazione rules) | in questo commit |
 | P0-2 — nomi in `avvisiMancanti` | ❌ won't fix | — (trade-off accettato: i nomi servono al badge e `loadStudenti` non è sempre caricato; già esposti nei commenti) |
 | P1-5 — misura del bundle Firebase | ✅ fatto (sola misura, nessun taglio) | — |
-| P1-2 — finestratura della griglia | ✅ fatto (`CARD_PAGE_SIZE = 30` + `IntersectionObserver`) | in questo commit |
-| P2-3, P3-* | ⏳ da fare | — |
+| P1-2 — finestratura della griglia | ✅ fatto (`CARD_PAGE_SIZE = 30` + `IntersectionObserver`) | `830062a` |
+| P2-3 — passata `npm run test:budget` | ✅ eseguito | in questo commit |
+| P3-1 — tipizzazione dei 5 moduli puri | ✅ fatto (`allegati.ts`, `quiz-corretta.ts`, `avvisi-classe.ts`, `cards.ts`, `quiz-import.ts`) | in questo commit |
+| P3-2 (parziale) — estrazione `useCardSave` da `AppProvider.tsx` | ✅ fatto (−144 righe in `AppProvider.tsx`) | in questo commit |
 
 Le priorità sono quattro, non cinque:
 

@@ -21,8 +21,19 @@
 // Modulo PURO: nessuna React, nessun DOM, nessun hook. Se serve correggerlo, si
 // corregge qui e in un posto solo.
 
+import type { QuizDomanda } from './card-tipo.ts';
+
+export type DomandaValutabile = {
+  tipo?: QuizDomanda['tipo'] | string | null;
+  testo?: string | null;
+  opzioni?: ReadonlyArray<unknown> | null;
+  corretta?: string | number | boolean | null;
+};
+export type RispostaQuiz = string | number | boolean | null | undefined;
+export type MappaRisposte = Record<number | string, RispostaQuiz> | null | undefined;
+
 /** L'indice dell'opzione che lo studente ha scelto, o -1 se non è un indice. */
-export function indiceDi(risposta: any): number {
+export function indiceDi(risposta: RispostaQuiz): number {
   if (risposta === null || risposta === undefined) return -1;
   // Una stringa vuota (o fatta di soli spazi) NON è l'opzione 0: `Number(' ')` fa 0,
   // quindi una risposta vuota diventerebbe "ha scelto la prima opzione" — cioè giusta
@@ -37,7 +48,7 @@ export function indiceDi(risposta: any): number {
 }
 
 /** Il testo dell'opzione indicata dalla risposta (per mostrarla all'insegnante). */
-export function testoRisposta(d: any, risposta: any): string {
+export function testoRisposta(d: DomandaValutabile | null | undefined, risposta: RispostaQuiz): string {
   if (risposta === null || risposta === undefined || risposta === '') return '-';
   var opzioni = (d && d.opzioni) || [];
   var n = indiceDi(risposta);
@@ -50,7 +61,7 @@ export function testoRisposta(d: any, risposta: any): string {
  * Il testo della RISPOSTA GIUSTA, qualunque sia il formato di `corretta`:
  * per `multipla` è l'indice → si risolve sull'opzione; per `verofalso` è già il testo.
  */
-export function testoCorretta(d: any): string {
+export function testoCorretta(d: DomandaValutabile | null | undefined): string {
   var c = d && d.corretta;
   if (c === null || c === undefined || c === '') return '';
   var opzioni = (d && d.opzioni) || [];
@@ -63,7 +74,7 @@ export function testoCorretta(d: any): string {
  * TRUE se la risposta dello studente è quella giusta. Unico criterio per punteggio,
  * pannello docente e pannello studente.
  */
-export function rispostaGiusta(d: any, risposta: any): boolean {
+export function rispostaGiusta(d: DomandaValutabile | null | undefined, risposta: RispostaQuiz): boolean {
   if (!d) return false;
   var corretta = d.corretta;
   if (risposta === null || risposta === undefined || risposta === '') return false;
@@ -98,7 +109,7 @@ export function rispostaGiusta(d: any, risposta: any): boolean {
  * ("il testo coincide"), il punteggio poteva superare il totale: lo studente leggeva
  * «1/0» con la percentuale a 0, cioè un punteggio che si contraddice da solo.
  */
-function rispostaRaggiungibile(d: any): boolean {
+function rispostaRaggiungibile(d: DomandaValutabile | null | undefined): boolean {
   var c = d && d.corretta;
   if (c === null || c === undefined || c === '') return false;
   var opzioni = (d && d.opzioni) || [];
@@ -126,16 +137,19 @@ function rispostaRaggiungibile(d: any): boolean {
  * Prima ognuno dei quattro punti contava per conto suo: lo studente vedeva "3/4" mentre
  * il docente leggeva "3/3" sulla stessa card.
  */
-export function quizTotale(domande: any[]): number {
-  return (domande || []).filter(function (d: any) {
+export function quizTotale(domande: ReadonlyArray<DomandaValutabile | null | undefined> | null | undefined): number {
+  return (domande || []).filter(function (d) {
     if (!d || d.tipo === 'aperta') return false;
     return rispostaRaggiungibile(d);
   }).length;
 }
 
 /** Quante domande aperte hanno una risposta non vuota (cioè valutabili dall'IA). */
-export function aperteConRisposta(domande: any[], risposte: any): number {
-  return (domande || []).filter(function (d: any, i: number) {
+export function aperteConRisposta(
+  domande: ReadonlyArray<DomandaValutabile | null | undefined> | null | undefined,
+  risposte: MappaRisposte
+): number {
+  return (domande || []).filter(function (d, i: number) {
     if (!d || d.tipo !== 'aperta') return false;
     return String((risposte || {})[i] || '').trim() !== '';
   }).length;
