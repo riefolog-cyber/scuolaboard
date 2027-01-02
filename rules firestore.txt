@@ -207,6 +207,38 @@ service cloud.firestore {
           && request.resource.data.url.matches('^data:.*');
         allow delete: if isProf();
       }
+
+      // ── IMMAGINI DELLA CARD (sottocollezione) ──
+      // Il CONTENUTO delle immagini (data URL base64) sta qui, fuori dal
+      // documento della card: evita di superare il limite di 1 MiB di Firestore
+      // quando una card contiene più immagini (ogni immagine ha il proprio doc).
+      //
+      // Lettura: la stessa visibilità della card. Il get() sul padre costa una
+      // lettura in più, ma impedisce la lettura delle immagini di una card
+      // NASCOSTA tramite id indovinabile.
+      //
+      // Scrittura: solo il docente, con schema ristretto a ['url', 'caption']
+      // e url vincolata a data:image/*.
+      match /immagini/{imgId} {
+        allow read: if isAuth() && (
+          isProf()
+          || get(/databases/$(database)/documents/cards/$(cardId)).data.visibile == true
+        );
+        // create e update separati: su create `resource` è null, quindi
+        // `resource.data` farebbe scattare l'errore di valutazione e la regola
+        // diventerebbe false in silenzio (vedi AGENTS.md).
+        allow create: if isProf()
+          && request.resource.data.keys().hasOnly(['url', 'caption'])
+          && request.resource.data.url is string
+          && request.resource.data.url.matches('^data:image/.*')
+          && request.resource.data.caption is string;
+        allow update: if isProf()
+          && request.resource.data.keys().hasOnly(['url', 'caption'])
+          && request.resource.data.url is string
+          && request.resource.data.url.matches('^data:image/.*')
+          && request.resource.data.caption is string;
+        allow delete: if isProf();
+      }
     }
 
     // ── QUIZ RISPOSTE ──

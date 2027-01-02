@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { renderApp } from './harness';
 import { PROF, PROF_DOC, mkCard, setupTestEnv, teardownTestEnv } from './fixtures';
+import { caricaImmagini } from '../immagini-card-servizio.ts';
 
 beforeEach(setupTestEnv);
 afterEach(teardownTestEnv);
@@ -34,13 +35,76 @@ describe('Upload immagini (prof)', () => {
       expect(compressMock).toHaveBeenCalledTimes(1);
     });
 
-    // La card viene creata e contiene l'immagine con l'url restituito dal mock
+    // La card viene creata leggera (solo metadati immagini); il base64 sta in cards/{id}/immagini.
+    fireEvent.click(screen.getByText('✅ Crea card'));
+    let foundCard: any = null;
+    await waitFor(() => {
+      foundCard = db._all('cards').find(([, c]) => c.titolo === 'Card con foto');
+      expect(foundCard).toBeTruthy();
+      expect(foundCard[1].immagini.length).toBe(1);
+      expect(foundCard[1].immagini[0].url).toBeUndefined();
+      expect(foundCard[1].immagini[0].id).toBeTruthy();
+    });
+    const lette = await caricaImmagini(foundCard[0]);
+    expect(lette.mappa[String(foundCard[1].immagini[0].id)]).toBe('data:image/png;base64,FAKEIMG');
+  });
+
+  it('salva le immagini full-size in sottocollezione lasciando solo metadati nella card (P0-1)', async () => {
+    const compressMock = vi.fn().mockResolvedValue('data:image/png;base64,SUBCOLLIMG');
+    const { db } = await renderApp({ seed: { users: { prof1: PROF_DOC }, cards: {} }, user: PROF });
+    window.compressImage = compressMock;
+    const savedSub: Record<string, any> = {};
+    const origCollection = db.collection.bind(db);
+    db.collection = (name: string) => {
+      const col = origCollection(name);
+      if (name !== 'cards') return col;
+      const origDoc = col.doc.bind(col);
+      col.doc = (id: string) => {
+        const ref = origDoc(id);
+        ref.collection = (sub: string) => {
+          if (sub !== 'immagini') return { doc: () => ({ set: () => Promise.resolve(), delete: () => Promise.resolve() }), get: () => Promise.resolve({ forEach: () => {} }) };
+          return {
+            doc: (imgId: string) => ({
+              set: (doc: any) => {
+                savedSub[id + '/' + imgId] = doc;
+                return Promise.resolve();
+              },
+              delete: () => Promise.resolve(),
+            }),
+            get: () =>
+              Promise.resolve({
+                forEach: (cb: any) => {
+                  Object.keys(savedSub)
+                    .filter((k) => k.startsWith(id + '/'))
+                    .forEach((k) => cb({ id: k.slice(id.length + 1), data: () => savedSub[k] }));
+                },
+              }),
+          };
+        };
+        return ref;
+      };
+      return col;
+    };
+
+    fireEvent.click(await screen.findByTitle('Nuova card', {}));
+    fireEvent.input(screen.getByPlaceholderText('Es. Riflessione su…'), {
+      target: { value: 'Card foto sottocollezione' },
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    const galleryInput = Array.from(inputs).find((i) => i.accept.indexOf('image/*') >= 0 && i.multiple);
+    fireEvent.change(galleryInput, { target: { files: [new File(['x'], 'foto.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(compressMock).toHaveBeenCalledTimes(1));
+
     fireEvent.click(screen.getByText('✅ Crea card'));
     await waitFor(() => {
-      const found = db._all('cards').find(([, c]) => c.titolo === 'Card con foto');
+      const found = db._all('cards').find(([, c]) => c.titolo === 'Card foto sottocollezione');
       expect(found).toBeTruthy();
       expect(found[1].immagini.length).toBe(1);
-      expect(found[1].immagini[0].url).toBe('data:image/png;base64,FAKEIMG');
+      // Il documento card NON contiene il base64 inline
+      expect(found[1].immagini[0].url).toBeUndefined();
+      expect(found[1].immagini[0].id).toBeTruthy();
+      const subKey = found[0] + '/' + found[1].immagini[0].id;
+      expect(savedSub[subKey]?.url).toBe('data:image/png;base64,SUBCOLLIMG');
     });
   });
 
@@ -162,12 +226,16 @@ describe('Upload immagini (prof)', () => {
     expect(thumbMock.mock.calls[0][2]).toBe(320);
 
     fireEvent.click(screen.getByText('✅ Crea card'));
+    let foundCover: any = null;
     await waitFor(() => {
-      const found = db._all('cards').find(([, c]) => c.titolo === 'Card con copertina');
-      expect(found).toBeTruthy();
-      expect(found[1].copertina).toBe('data:image/png;base64,ORIGINALE');
-      expect(found[1].copertinaThumb).toBe('data:image/jpeg;base64,MINI');
+      foundCover = db._all('cards').find(([, c]) => c.titolo === 'Card con copertina');
+      expect(foundCover).toBeTruthy();
+      expect(foundCover[1].copertina).toBeNull();
+      expect(foundCover[1].copertinaId).toBe('cover');
+      expect(foundCover[1].copertinaThumb).toBe('data:image/jpeg;base64,MINI');
     });
+    const coverLette = await caricaImmagini(foundCover[0]);
+    expect(coverLette.copertina).toBe('data:image/png;base64,ORIGINALE');
   });
 
   // Regressione: in CardDetail la galleria usava `src={img}` con img = oggetto

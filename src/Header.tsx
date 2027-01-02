@@ -1,6 +1,20 @@
 // Header.tsx · ScuolaBoard
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { urlImmagineSicura } from './utils/format.ts';
+import {
+  IconBrand,
+  IconBacheca,
+  IconAI,
+  IconStudenti,
+  IconCerca,
+  IconNotifiche,
+  IconLuna,
+  IconSole,
+  IconTimer,
+  IconAmmonizioni,
+  IconStampa,
+  IconQR,
+} from './ui/HeaderIcons.tsx';
 var SB = window.SB || {};
 var LazyAulaTimer = lazy(function () {
   return import('./AulaTimer.tsx');
@@ -26,7 +40,7 @@ function TimerTriggerBtn({ onClick }: { onClick?: (_e: any) => void }) {
         padding: '0 8px',
       }}
     >
-      <span>⏱️</span>
+      <IconTimer />
     </button>
   );
 }
@@ -99,33 +113,32 @@ function Header__({ $ }: any) {
           borderRadius: 0,
           maxWidth: 1500,
           margin: '0 auto',
-          padding: '8px 18px',
+          padding: '6px 14px',
           display: 'flex',
           alignItems: 'center',
-          gap: 6,
-          flexWrap: 'wrap',
+          gap: 5,
+          flexWrap: 'nowrap',
         }}
       >
         {/* 1. Identità: Brand + Ruolo + Anno */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
           <span
             className="sb-brand-icon"
             aria-hidden="true"
             style={{
-              width: 32,
-              height: 32,
-              borderRadius: 10,
+              width: 30,
+              height: 30,
+              borderRadius: 9,
               background: 'var(--sb-accent-grad)',
               border: 'none',
               boxShadow: '0 4px 14px var(--sb-accent-glow)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: 15,
               flexShrink: 0,
             }}
           >
-            🎓
+            <IconBrand size={16} />
           </span>
         <div
           style={{
@@ -371,9 +384,9 @@ function Header__({ $ }: any) {
           }}
         >
           {[
-            { k: 'bacheca', i: '📌', t: 'Bacheca' },
-            { k: 'analisi', i: '🤖', t: 'Analisi AI' },
-            { k: '$.studenti', i: '👥', t: 'Studenti' },
+            { k: 'bacheca', icon: <IconBacheca />, t: 'Bacheca' },
+            { k: 'analisi', icon: <IconAI />, t: 'Analisi AI' },
+            { k: '$.studenti', icon: <IconStudenti />, t: 'Studenti' },
           ].map(function (t) {
             return (
               <button
@@ -390,7 +403,7 @@ function Header__({ $ }: any) {
                   $.setViewStudenti(t.k === '$.studenti');
                 }}
                 style={{
-                  padding: '5px 11px',
+                  padding: '5px 10px',
                   borderRadius: 4,
                   border: 'none',
                   background: $.view === t.k ? 'var(--sb-primary-solid)' : 'transparent',
@@ -400,11 +413,11 @@ function Header__({ $ }: any) {
                   fontSize: 12,
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 4,
+                  gap: 5,
                   whiteSpace: 'nowrap',
                 }}
               >
-                <span>{t.i}</span>
+                {t.icon}
                 <span className="sb-nav-label">{t.t}</span>
               </button>
             );
@@ -440,7 +453,7 @@ function Header__({ $ }: any) {
           whiteSpace: 'nowrap',
         }}
       >
-        <span>🔍</span>
+        <IconCerca />
         <span className="sb-nav-label">Cerca</span>
         <kbd className="sb-kbd">Ctrl K</kbd>
       </button>
@@ -469,7 +482,7 @@ function Header__({ $ }: any) {
               color: ($.nonLette || 0) > 0 ? 'var(--sb-primary-fg)' : 'var(--sb-text-2)',
             }}
           >
-            🔔
+            <IconNotifiche />
             {($.nonLette || 0) > 0 && (
               <span
                 style={{
@@ -735,7 +748,7 @@ function Header__({ $ }: any) {
           }}
           style={{ background: 'transparent', border: 'none', color: 'var(--sb-text-1)' }}
         >
-          {prossimoTema === 'scuro' ? '🌙' : '☀️'}
+          {prossimoTema === 'scuro' ? <IconLuna /> : <IconSole />}
         </button>
 
         {$.isProf && !$.simulaSt &&
@@ -764,7 +777,7 @@ function Header__({ $ }: any) {
             }}
             style={{ background: 'transparent', border: 'none', color: 'var(--sb-warn-fg)' }}
           >
-            ⚠️
+            <IconAmmonizioni />
           </button>
         )}
 
@@ -779,7 +792,7 @@ function Header__({ $ }: any) {
           }}
           style={{ background: 'transparent', border: 'none', color: 'var(--sb-text-2)' }}
         >
-          🖨️
+          <IconStampa />
         </button>
 
         <button
@@ -793,7 +806,7 @@ function Header__({ $ }: any) {
           }}
           style={{ background: 'transparent', border: 'none', color: 'var(--sb-text-2)' }}
         >
-          📱
+          <IconQR />
         </button>
       </div>
 

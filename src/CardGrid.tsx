@@ -1,5 +1,5 @@
 // CardGrid.tsx · ScuolaBoard
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import CardItem from './CardItem.tsx';
 import { FORM0 } from './app-utils.tsx';
 import { temaTipo, etichettaTipo } from './card-tipo-tema.ts';
@@ -17,7 +17,7 @@ import {
 } from './commenti-classe.ts';
 import { badgeStato } from './stato-card.ts';
 
-export const CARD_PAGE_SIZE = 60;
+export const CARD_PAGE_SIZE = 30;
 
 // Griglia ROW-MAJOR (riga per riga, da sinistra a destra).
 export const GRID_STYLE = {
@@ -372,6 +372,7 @@ function TimelineView({ $, cards }: any) {
 function CardGrid__({ $ }: any) {
   var [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   var [limiteCard, setLimiteCard] = useState(CARD_PAGE_SIZE);
+  var sentinelRef = useRef<HTMLDivElement | null>(null);
   var raggruppa = !!$.bachecaRaggruppa && $.bachecaVista !== 'timeline';
   var groups = useMemo(
     function () {
@@ -384,6 +385,29 @@ function CardGrid__({ $ }: any) {
       setLimiteCard(CARD_PAGE_SIZE);
     },
     [$.filterClasse, $.bachecaVista, $.quickFilterActive]
+  );
+  var haAltre = !raggruppa && $.bachecaVista !== 'timeline' && $.visibleSorted.length > limiteCard;
+  useEffect(
+    function () {
+      if (!haAltre || typeof IntersectionObserver === 'undefined') return;
+      var el = sentinelRef.current;
+      if (!el) return;
+      var observer = new IntersectionObserver(
+        function (entries) {
+          if (entries && entries.some(function (en) { return en.isIntersecting; })) {
+            setLimiteCard(function (n) {
+              return n + CARD_PAGE_SIZE;
+            });
+          }
+        },
+        { rootMargin: '320px' }
+      );
+      observer.observe(el);
+      return function () {
+        observer.disconnect();
+      };
+    },
+    [haAltre, limiteCard]
   );
   if ($.cards.length === 0 && $.cardsLoaded !== true) {
     return (
@@ -590,6 +614,7 @@ function CardGrid__({ $ }: any) {
     <>
       {renderList(visibiliPagina)}
       <div
+        ref={sentinelRef}
         style={{
           display: 'flex',
           alignItems: 'center',

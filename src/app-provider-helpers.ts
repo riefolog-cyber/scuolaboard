@@ -132,6 +132,7 @@ export function buildEditCard(
     classiEscluse: escluseCoerenti(form.classi, form.classiEscluse),
     immagini: immagini,
     copertina: form.copertina || null,
+    copertinaId: form.copertinaId || null,
     copertinaThumb: form.copertinaThumb || null,
     allegati: form.allegati || [],
   });
@@ -236,6 +237,7 @@ export function buildEditForm(card: any, normalizeLinks: (_c: any) => any[]): an
     immagini: card.immagini || [],
     allegati: card.allegati || [],
     copertina: card.copertina || null,
+    copertinaId: card.copertinaId || null,
     copertinaThumb: card.copertinaThumb || null,
   };
 }

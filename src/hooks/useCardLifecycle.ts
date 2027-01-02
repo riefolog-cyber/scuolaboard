@@ -1,6 +1,7 @@
 // useCardLifecycle.ts · ScuolaBoard · Hook estratto da AppProvider per ciclo di vita card e import backup JSON.
 import type { MutableRefObject } from 'react';
 import { copiaAllegati } from '../allegati-card-servizio.ts';
+import { caricaImmagini, copiaImmagini } from '../immagini-card-servizio.ts';
 import { conAnnuncioInCoda } from '../avvisi-classe.ts';
 import { senzaClasse } from '../card-classi.ts';
 import {
@@ -81,9 +82,18 @@ export function useCardLifecycle(deps: UseCardLifecycleDeps): UseCardLifecycleRe
     duplicaClassi.forEach(function (cl) {
       var newId = Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       var copia = buildDuplicaCopia(sorgente, cl, newId, nextOrd.current++);
-      copiaAllegati(sorgente.id, newId, sorgente.allegati)
-        .then(function (esito: any) {
-          var finale = Object.assign({}, copia, { allegati: esito.ok ? esito.allegati : [] });
+      Promise.all([
+        copiaAllegati(sorgente.id, newId, sorgente.allegati),
+        copiaImmagini(sorgente.id, newId, sorgente),
+      ])
+        .then(function (ris: any[]) {
+          var esito = ris[0];
+          var imgEsito = ris[1];
+          var extraImg =
+            imgEsito && imgEsito.ok && (imgEsito.copertinaId || (imgEsito.immaginiMeta || []).length)
+              ? { copertina: null, copertinaId: imgEsito.copertinaId, immagini: imgEsito.immaginiMeta }
+              : {};
+          var finale = Object.assign({}, copia, extraImg, { allegati: esito.ok ? esito.allegati : [] });
           if (!esito.ok && (sorgente.allegati || []).length) {
             showToast(
               'Copia salvata senza allegati: ' + (esito.motivo || 'non è stato possibile copiare i file'),
@@ -104,9 +114,18 @@ export function useCardLifecycle(deps: UseCardLifecycleDeps): UseCardLifecycleRe
     var sorgente = modals.showCopiaAnno;
     var newId = Date.now() + '_ca_' + Math.random().toString(36).slice(2, 5);
     var copia = buildCopiaAnno(sorgente, newId, nextOrd.current++, copiaAnnoTarget);
-    copiaAllegati(sorgente.id, newId, sorgente.allegati)
-      .then(function (esito: any) {
-        var finale = Object.assign({}, copia, { allegati: esito.ok ? esito.allegati : [] });
+    Promise.all([
+      copiaAllegati(sorgente.id, newId, sorgente.allegati),
+      copiaImmagini(sorgente.id, newId, sorgente),
+    ])
+      .then(function (ris: any[]) {
+        var esito = ris[0];
+        var imgEsito = ris[1];
+        var extraImg =
+          imgEsito && imgEsito.ok && (imgEsito.copertinaId || (imgEsito.immaginiMeta || []).length)
+            ? { copertina: null, copertinaId: imgEsito.copertinaId, immagini: imgEsito.immaginiMeta }
+            : {};
+        var finale = Object.assign({}, copia, extraImg, { allegati: esito.ok ? esito.allegati : [] });
         if (!esito.ok && (sorgente.allegati || []).length) {
           showToast(
             'Card copiata senza allegati: ' + (esito.motivo || 'non è stato possibile copiare i file'),
@@ -126,6 +145,30 @@ export function useCardLifecycle(deps: UseCardLifecycleDeps): UseCardLifecycleRe
     setShowCard(null);
     setEditMode(card);
     setForm(buildEditForm(card, normalizeLinks));
+    var mancaCover = !!(card && card.copertinaId && !card.copertina);
+    var mancaGalleria = !!((card && card.immagini) || []).some(function (x: any) {
+      return x && !x.url && x.id;
+    });
+    if (card && card.id != null && (mancaCover || mancaGalleria)) {
+      caricaImmagini(card.id)
+        .then(function (lette) {
+          if (!lette.copertina && !Object.keys(lette.mappa || {}).length) return;
+          setForm(function (prev: any) {
+            if (!prev) return prev;
+            var nextImm = (prev.immagini || []).map(function (x: any) {
+              if (!x || x.url || !x.id) return x;
+              var u = lette.mappa[String(x.id)];
+              return u ? Object.assign({}, x, { url: u }) : x;
+            });
+            return Object.assign({}, prev, {
+              copertina: prev.copertina || lette.copertina || null,
+              immagini: nextImm,
+            });
+          });
+        })
+        // caricaImmagini non rigetta mai: il catch marca la catena come gestita.
+        .catch(function () {});
+    }
     modals.setShowModal(true);
   }
 

@@ -5,25 +5,28 @@ import { plurale } from './utils/format.ts';
 
 function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: any) {
   return (
-    <div style={{ padding: '12px 18px 0' }}>
+    <div style={{ padding: '8px 18px 0' }}>
       <div style={{ maxWidth: 1500, margin: '0 auto' }}>
         <div className="sb-bento-hero">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flex: '1 1 280px' }}>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                color: 'var(--sb-primary-fg)',
-                textTransform: 'uppercase',
-              }}
-            >
-              {'Anno scolastico ' + $.annoScolastico}
-            </span>
-            <h1 className="sb-hero-title">
-              {$.filterClasse && $.filterClasse !== 'tutte' ? 'Classe ' + $.filterClasse : 'Bacheca della classe'}
-            </h1>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, flex: '1 1 260px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+              <h1 className="sb-hero-title">
+                {$.filterClasse && $.filterClasse !== 'tutte' ? 'Classe ' + $.filterClasse : 'Bacheca della classe'}
+              </h1>
+              <span
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  color: 'var(--sb-primary-fg)',
+                  textTransform: 'uppercase',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {'A.S. ' + $.annoScolastico}
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
               <div className="sb-live-pill">
                 <span
                   className="pulse"
@@ -99,9 +102,6 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
                   </button>
                 </span>
               )}
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
               <button
                 type="button"
                 className="guida-badge"
@@ -113,14 +113,14 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 5,
                   background: 'var(--sb-guida-grad)',
                   border: '1px solid var(--sb-guida-border)',
                   borderRadius: 10,
-                  padding: '6px 12px',
-                  minHeight: 30,
+                  padding: '4px 10px',
+                  minHeight: 28,
                   cursor: 'pointer',
-                  fontSize: 12,
+                  fontSize: 11.5,
                   fontWeight: 700,
                   color: 'var(--sb-guida-fg)',
                   fontFamily: 'inherit',
@@ -142,14 +142,14 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 5,
                   background: 'var(--sb-privacy-grad)',
                   border: '1px solid var(--sb-privacy-border)',
                   borderRadius: 10,
-                  padding: '6px 12px',
-                  minHeight: 30,
+                  padding: '4px 10px',
+                  minHeight: 28,
                   cursor: 'pointer',
-                  fontSize: 12,
+                  fontSize: 11.5,
                   fontWeight: 700,
                   color: 'var(--sb-privacy-fg)',
                   fontFamily: 'inherit',

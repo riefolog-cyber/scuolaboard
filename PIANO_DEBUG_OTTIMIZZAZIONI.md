@@ -20,10 +20,10 @@ preciso, indicato con il file.
 | P1-3 — un solo ticker condiviso per i countdown | ✅ fatto | `82657f8` |
 | P2-1 — helper condiviso `apriCardDetail` per il lazy-load | ✅ fatto | `cf79806` |
 | P2-4 — dead-code in CI come report non bloccante | ✅ fatto | `99298f3` |
-| P0-1 (resto) — immagini delle card in sottocollezione (come allegati) | ⏳ condizionato | — (nessuna misura ha scatto finora: va rieseguita su una classe da 30 card) |
+| P0-1 (resto) — immagini delle card in sottocollezione (come allegati) | ✅ fatto (fallback inline pre-pubblicazione rules) | in questo commit |
 | P0-2 — nomi in `avvisiMancanti` | ❌ won't fix | — (trade-off accettato: i nomi servono al badge e `loadStudenti` non è sempre caricato; già esposti nei commenti) |
 | P1-5 — misura del bundle Firebase | ✅ fatto (sola misura, nessun taglio) | — |
-| P1-2 — finestratura della griglia | ⏸ valutata e rinviata (vedi §4) | — |
+| P1-2 — finestratura della griglia | ✅ fatto (`CARD_PAGE_SIZE = 30` + `IntersectionObserver`) | in questo commit |
 | P2-3, P3-* | ⏳ da fare | — |
 
 Le priorità sono quattro, non cinque:

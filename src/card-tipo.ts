@@ -144,8 +144,10 @@ export type Card = {
   /** Legacy: letto come fallback, più non scritto. */
   linkEsterno?: string;
   immagini?: CardImmagine[];
-  /** Data URL base64, o `null`. */
+  /** Data URL base64, o `null` (spostata in cards/{id}/immagini/cover). */
   copertina?: string | null;
+  /** Id del doc in cards/{id}/immagini (di norma `'cover'`), o `null`. */
+  copertinaId?: string | null;
   /** Miniatura (≈320 px) della copertina per la griglia. */
   copertinaThumb?: string | null;
   /** Vietato allo studente dalle rules (non possono guardare dentro un

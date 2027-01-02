@@ -129,9 +129,9 @@ describe('Header', () => {
 
   it('shows tabs for prof (bacheca/analisi/studenti)', () => {
     renderHeader({ isProf: true, view: 'bacheca' });
-    expect(screen.getByText('📌')).toBeInTheDocument();
-    expect(screen.getByText('🤖')).toBeInTheDocument();
-    expect(screen.getByText('👥')).toBeInTheDocument();
+    expect(screen.getByLabelText('Vai alla bacheca')).toBeInTheDocument();
+    expect(screen.getByLabelText('Analisi AI')).toBeInTheDocument();
+    expect(screen.getByLabelText('Gestione studenti')).toBeInTheDocument();
   });
 
   it('shows profilo button for students', () => {
@@ -147,7 +147,7 @@ describe('Header', () => {
       isProf: false,
       user: { nome: 'Mario', photoURL: null, classiPerAnno: { '2026/2027': '3A' }, classe: '3A' },
     });
-    expect(screen.queryByText('📌')).toBeNull();
+    expect(screen.queryByLabelText('Vai alla bacheca')).toBeNull();
   });
 
   it('switches year from the menu and persists it in LS', () => {

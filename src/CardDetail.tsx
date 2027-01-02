@@ -7,9 +7,11 @@ import { testoSecondario } from './grafica-testi.ts';
 import { segnaCardPronta } from './utils/apertura-card.ts';
 import { urlImmagineSicura, cssUrlSicura } from './utils/format.ts';
 import { caricaAllegati } from './allegati-card-servizio.ts';
+import { caricaImmagini } from './immagini-card-servizio.ts';
 import BadgeAi from './BadgeAi.tsx';
 import FormContext from './contexts/FormContext.tsx';
-import { useCountdown, countdownStr } from './Countdown.tsx';
+import { countdownStr } from './Countdown.tsx';
+import { ScadenzaDetail, CardDetailHeader } from './carddetail/CardDetailHeader.tsx';
 import { temaTipo, etichettaTipo } from './card-tipo-tema.ts';
 import { classiDi, etichettaEsclusioni } from './card-classi.ts';
 import {
@@ -37,58 +39,7 @@ import DomandeLiberePanel from './carddetail/DomandeLiberePanel.tsx';
 import CommentsSection from './carddetail/CommentsSection.tsx';
 import { leggiConsegne } from './allegato-consegna-servizio.ts';
 
-// Il tick del countdown sta in una FOGLIA, non in CardDetail__: qui lo stato
-// `now` cambia ogni secondo e, se stesse nel genitore, ri-renderizzerebbe l'intera
-// modale (quiz, AI, partecipazione, commenti…), nessuno dei quali è memoizzato.
-// La guardia carddetail-hook-order.test.ts resta valida: il hook è incondizionato
-// dentro questa foglia, che viene montata solo quando c'è una scadenza.
-function ScadenzaDetail({ scadenza, id, isProf, simulaSt, setCardTimer, isLight }: any) {
-  var now = useCountdown(scadenza);
-  var fmt = countdownStr(scadenza, now);
-  var expired = fmt.expired;
-  return (
-    <div
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 4,
-        background: expired ? 'rgba(239,68,68,.15)' : 'rgba(245,158,11,.12)',
-        border: '1px solid ' + (expired ? 'rgba(239,68,68,.3)' : 'rgba(245,158,11,.25)'),
-        borderRadius: 20,
-        padding: '3px 10px',
-        fontSize: 11,
-        // --c-danger/--c-warn sono già theme-aware (chiari nello scuro, scuri
-        // nel chiaro): il colore fisso di prima era invisibile in un tema solo.
-        color: expired ? 'var(--c-danger, #f87171)' : 'var(--c-warn, #fbbf24)',
-        fontWeight: 700,
-        marginBottom: 12,
-      }}
-    >
-      <span>{'⏰ ' + fmt.str}</span>
-      {isProf && !simulaSt && (
-        <button
-          type="button"
-          onClick={function (e: any) {
-            e.stopPropagation();
-            setCardTimer(id, null);
-          }}
-          title="Rimuovi scadenza"
-          aria-label="Rimuovi scadenza"
-          style={{
-            background: 'none',
-            border: 'none',
-            color: testoSecondario(isLight),
-            fontSize: 14,
-            cursor: 'pointer',
-            padding: '0 2px',
-          }}
-        >
-          ×
-        </button>
-      )}
-    </div>
-  );
-}
+// `ScadenzaDetail` e `CardDetailHeader` vivono in ./carddetail/CardDetailHeader.tsx.
 
 var DETAIL_TIPO_CLASS: Record<string, string> = {
   nota: 'card-detail-nota',
@@ -134,12 +85,25 @@ function CardDetail__({ $: props$ }: any) {
   // precedente resterebbe nella mappa e una riga della card nuova potrebbe
   // mostrare il file sbagliato (le dupliche conservano gli stessi id dei file).
   var [allegatiFile, setAllegatiFile] = useState<any>({ cardId: null, mappa: {} });
+  var [immaginiFile, setImmaginiFile] = useState<{ cardId: any; copertina: string | null; mappa: Record<string, string> }>({
+    cardId: null,
+    copertina: null,
+    mappa: {},
+  });
   // Blur-up leggero della copertina nel dettaglio (immagine piena).
   var [copertinaLoadedSrc, setCopertinaLoadedSrc] = useState<string | null>(null);
   var allegatiCard = (c && c.allegati) || [];
   // Mappa dei contenuti SOLO se è stata letta per la card aperta adesso: `null`
   // significa "non lo so ancora", che è diverso da "il file non c'è".
   var contenutiAllegati = c && String(allegatiFile.cardId) === String(c.id) ? allegatiFile.mappa : null;
+  var copertinaSottocoll = c && String(immaginiFile.cardId) === String(c.id) ? immaginiFile.copertina : null;
+  var immaginiMappa = c && String(immaginiFile.cardId) === String(c.id) ? immaginiFile.mappa : {};
+  var immaginiCard = (c && c.immagini) || [];
+  var firmaImmagini = immaginiCard
+    .map(function (im: any) {
+      return String((im && im.id) || '');
+    })
+    .join('|');
   // Firma stabile degli id: `allegati` è un array nuovo a ogni render, quindi non
   // può stare nelle dipendenze dell'effetto (rileggerebbe Firestore a ogni render).
   var firmaAllegati = allegatiCard
@@ -191,6 +155,30 @@ function CardDetail__({ $: props$ }: any) {
       };
     },
     [c && c.id, firmaAllegati]
+  );
+
+  // Carica copertina/galleria full-size dalla sottocollezione SOLO se non inline (P0-1).
+  useEffect(
+    function () {
+      var cardId = c && c.id;
+      var mancaCover = !!(c && c.copertinaId && !c.copertina);
+      var mancaGalleria = immaginiCard.some(function (im: any) {
+        return im && !im.url && im.id;
+      });
+      if (!cardId || (!mancaCover && !mancaGalleria)) return;
+      var vivo = true;
+      caricaImmagini(cardId)
+        .then(function (lette) {
+          if (!vivo) return;
+          setImmaginiFile({ cardId: cardId, copertina: lette.copertina, mappa: lette.mappa });
+        })
+        // caricaImmagini non rigetta mai: il catch marca la catena come gestita.
+        .catch(function () {});
+      return function () {
+        vivo = false;
+      };
+    },
+    [c && c.id, c && c.copertinaId, firmaImmagini]
   );
 
   // Carica le consegne ALL'APERTURA della card. Non si rilegge a ogni render:
@@ -401,141 +389,22 @@ function CardDetail__({ $: props$ }: any) {
           e.stopPropagation();
         }}
       >
-        {/* Header sticky: handle trascinamento + navigazione ←/→ + X per chiudere */}
-        <div
-          style={{
-            position: 'sticky',
-            top: 0,
-            zIndex: 6,
-            display: 'flex',
-            justifyContent: 'center',
-            padding: '10px 12px 6px',
-            background: 'var(--sb-handle-grad)',
-          }}
-        >
-          {readPct > 0 && (
-            <div className="cd-read-progress" aria-hidden="true">
-              <span style={{ width: readPct + '%' }} />
-            </div>
-          )}
-          {(prevCard || nextCard) && typeof $.openCard === 'function' && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 12,
-                top: 10,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <button
-                type="button"
-                disabled={!prevCard}
-                aria-label="Card precedente"
-                title="Card precedente (←)"
-                onClick={function (e: any) {
-                  e.stopPropagation();
-                  if (!prevCard) return;
-                  $.openCard(prevCard);
-                  if (scrollRef.current) scrollInCima(scrollRef.current);
-                }}
-                style={{
-                  height: 30,
-                  minWidth: 30,
-                  padding: '0 8px',
-                  borderRadius: 6,
-                  border: '1.5px solid var(--sb-line-strong)',
-                  background: 'var(--sb-surface)',
-                  color: 'var(--sb-text-1)',
-                  fontWeight: 800,
-                  fontSize: 13,
-                  cursor: prevCard ? 'pointer' : 'not-allowed',
-                }}
-              >
-                ←
-              </button>
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 800,
-                  color: 'var(--sb-text-3)',
-                  fontVariantNumeric: 'tabular-nums',
-                  padding: '0 4px',
-                }}
-              >
-                {idxCorrente + 1 + '/' + listaNav.length}
-              </span>
-              <button
-                type="button"
-                disabled={!nextCard}
-                aria-label="Card successiva"
-                title="Card successiva (→)"
-                onClick={function (e: any) {
-                  e.stopPropagation();
-                  if (!nextCard) return;
-                  $.openCard(nextCard);
-                  if (scrollRef.current) scrollInCima(scrollRef.current);
-                }}
-                style={{
-                  height: 30,
-                  minWidth: 30,
-                  padding: '0 8px',
-                  borderRadius: 6,
-                  border: '1.5px solid var(--sb-line-strong)',
-                  background: 'var(--sb-surface)',
-                  color: 'var(--sb-text-1)',
-                  fontWeight: 800,
-                  fontSize: 13,
-                  cursor: nextCard ? 'pointer' : 'not-allowed',
-                }}
-              >
-                →
-              </button>
-            </div>
-          )}
-          <div
-            className="sb-mobile-handle"
-            style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--sb-line-strong)', marginTop: 6 }}
-          />
-          <button
-            type="button"
-            onClick={function (e: any) {
-              e.stopPropagation();
-              $.closeCard();
-            }}
-            aria-label="Chiudi card"
-            title="Chiudi"
-            className="cd-close"
-            style={{
-              position: 'absolute',
-              right: 12,
-              top: 10,
-              width: 38,
-              height: 38,
-              borderRadius: 6,
-              border: '1px solid var(--sb-line-strong)',
-              background: 'var(--sb-btn-bg)',
-              color: 'var(--sb-text-1)',
-              fontSize: 17,
-              fontWeight: 700,
-              lineHeight: 1,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              // Target touch minimo consigliato (44px) per il cellulare
-              boxSizing: 'content-box',
-              padding: 3,
-            }}
-          >
-            ✕
-          </button>
-        </div>
+        <CardDetailHeader
+          readPct={readPct}
+          prevCard={prevCard}
+          nextCard={nextCard}
+          idxCorrente={idxCorrente}
+          totaleNav={listaNav.length}
+          openCard={$.openCard}
+          closeCard={$.closeCard}
+          scrollRef={scrollRef}
+        />
 
-        {/* Cover image */}
-        {c.copertina && urlImmagineSicura(c.copertina) && (function () {
-          var copertinaSafe = urlImmagineSicura(c.copertina);
+        {/* Cover image (preferisce full-size inline o da sottocollezione, fallback miniatura) */}
+        {(c.copertina || copertinaSottocoll || c.copertinaThumb) &&
+          urlImmagineSicura(c.copertina || copertinaSottocoll || c.copertinaThumb) &&
+          (function () {
+          var copertinaSafe = urlImmagineSicura(c.copertina || copertinaSottocoll || c.copertinaThumb);
           var copertinaCaricata = copertinaLoadedSrc === copertinaSafe;
           return (
             <div
@@ -713,8 +582,9 @@ function CardDetail__({ $: props$ }: any) {
           {c.immagini && c.immagini.length > 0 && (function () {
             var tutteValide: Array<{ url: string; didascalia: string }> = [];
             (c.immagini || []).forEach(function (x: any) {
-              var u = urlImmagineSicura(x && x.url ? x.url : x);
-              if (u) tutteValide.push({ url: u, didascalia: (x && x.didascalia) || '' });
+              var rawUrl = x && x.url ? x.url : x && x.id ? immaginiMappa[String(x.id)] : x;
+              var u = urlImmagineSicura(rawUrl);
+              if (u) tutteValide.push({ url: u, didascalia: (x && (x.didascalia || x.caption)) || '' });
             });
             if (!tutteValide.length) return null;
             return (

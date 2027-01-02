@@ -1,6 +1,6 @@
 // CardGrid.test.tsx — Tests for CardGrid component
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 
 // Mock window globals needed by CardGrid and CardItem
@@ -192,8 +192,8 @@ describe('CardGrid', () => {
     expect(screen.getByText('Verifica di fine modulo')).toBeTruthy();
   });
 
-  it('pagina progressivamente oltre 60 card ed espande con Mostra altre', () => {
-    var molte = Array.from({ length: 70 }, function (_, i) {
+  it('pagina progressivamente oltre 30 card ed espande con Mostra altre', () => {
+    var molte = Array.from({ length: 40 }, function (_, i) {
       return {
         id: 'p' + i,
         titolo: 'Card Pagina ' + i,
@@ -210,12 +210,50 @@ describe('CardGrid', () => {
     });
     var $ = make$({ cards: molte, visible: molte, visibleSorted: molte });
     render(React.createElement(CardGrid, { $ }));
-    expect(screen.getByText('Mostrate 60 di 70 card')).toBeTruthy();
-    expect(screen.queryByText('Card Pagina 69')).toBeNull();
+    expect(screen.getByText('Mostrate 30 di 40 card')).toBeTruthy();
+    expect(screen.queryByText('Card Pagina 39')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostra altre 10' }));
-    expect(screen.getByText('Card Pagina 69')).toBeTruthy();
-    expect(screen.queryByText(/Mostrate .* di 70 card/)).toBeNull();
+    expect(screen.getByText('Card Pagina 39')).toBeTruthy();
+    expect(screen.queryByText(/Mostrate .* di 40 card/)).toBeNull();
+  });
+
+  it('espande automaticamente le card via IntersectionObserver quando la sentinella entra in vista', () => {
+    var prevIO = (window as any).IntersectionObserver;
+    var trigger: ((entries: any[]) => void) | null = null;
+    (window as any).IntersectionObserver = function (cb: any) {
+      trigger = cb;
+      this.observe = function () {};
+      this.disconnect = function () {};
+    };
+    try {
+      var molte = Array.from({ length: 40 }, function (_, i) {
+        return {
+          id: 'io' + i,
+          titolo: 'Card IO ' + i,
+          tipo: 'nota',
+          classi: ['TUTTE'],
+          commenti: [],
+          likes: 0,
+          likesBy: [],
+          reazioni: {},
+          visibile: true,
+          data: new Date().toISOString(),
+          autore: 'Prof',
+        };
+      });
+      var $ = make$({ cards: molte, visible: molte, visibleSorted: molte });
+      render(React.createElement(CardGrid, { $ }));
+      expect(screen.getByText('Mostrate 30 di 40 card')).toBeTruthy();
+      expect(trigger).toBeTruthy();
+      act(function () {
+        trigger!([{ isIntersecting: true }]);
+      });
+      expect(screen.queryByText(/Mostrate .* di 40 card/)).toBeNull();
+    } finally {
+      if (prevIO === undefined) delete (window as any).IntersectionObserver;
+      else (window as any).IntersectionObserver = prevIO;
+    }
   });
 
   it('vista timeline ordina cronologicamente e separa card senza scadenza o con data invalida', () => {

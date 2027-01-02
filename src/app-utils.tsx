@@ -5,6 +5,7 @@ import { Component } from 'react';
 import { CLASSI_DEFAULT, classeColor, sbSafeUrl, safeDocId, escapeForPrompt } from './utils/format.ts';
 import BadgeAi from './BadgeAi.tsx';
 import { eliminaTuttiAllegati } from './allegati-card-servizio.ts';
+import { eliminaTutteImmagini } from './immagini-card-servizio.ts';
 import type { AuthErrorLike, CardFormState } from './types.ts';
 
 var SB = window.SB || {};
@@ -115,6 +116,7 @@ export function fbDel(id: string | number): Promise<any> {
   p.then(
     function () {
       eliminaTuttiAllegati(id).catch(function () {});
+      eliminaTutteImmagini(id).catch(function () {});
     },
     function () {}
   );

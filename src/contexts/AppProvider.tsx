@@ -105,6 +105,7 @@ import {
 } from '../app-utils.tsx';
 import '../notifiche-service.ts';
 import { salvaAllegati, eliminaAllegati, metadati } from '../allegati-card-servizio.ts';
+import { salvaImmagini, eliminaImmagini } from '../immagini-card-servizio.ts';
 import { conAnnuncioInCoda } from '../avvisi-classe.ts';
 import {
   playAlarm,
@@ -708,42 +709,62 @@ function AppProvider({ children }: any) {
       });
     }
 
-    // Punto unico del salvataggio: scrive i file nella sottocollezione e poi la
-    // card con i soli metadati. Se i file non si scrivono, la card NON viene
-    // salvata: una card che elenca allegati inesistenti è peggio di un errore.
-    function salvaConAllegati(card: any, precedenti: any[] | null) {
+    // Punto unico del salvataggio: scrive allegati (e, per il prof, immagini
+    // full-size) nella sottocollezione e poi la card con i soli metadati. Se i
+    // file non si scrivono, la card NON viene salvata. Per le immagini, se le
+    // nuove rules non sono ancora pubblicate (`permission-denied`) o il client
+    // non espone sottocollezioni, si ripiega in modo sicuro sul formato inline.
+    function salvaConAllegati(card: any, precedenti: any[] | null, immaginiPrecedenti?: any[] | null) {
       return salvaAllegati(card.id, card.allegati || []).then(function (esito: any) {
         if (!esito.ok) {
-          // Il motivo è la differenza fra un "Riprova" e una diagnosi: client
-          // senza sottocollezioni, regole che negano la scrittura, rete o quota.
-          // Senza, il docente non può sapere se riprovare serve a qualcosa.
           var motivo = esito.motivo || 'motivo non noto';
           console.warn('[ScuolaBoard] allegati non salvati:', motivo);
           showToast('Allegati non salvati: ' + motivo + '. La card non è stata salvata.', 'err');
           return null;
         }
-        var finale = Object.assign({}, card, { allegati: esito.allegati });
-        // Allegati tolti in modifica: i loro documenti vanno cancellati, altrimenti
-        // restano per sempre nella sottocollezione (Firestore non fa cascade).
-        var rimossi = (precedenti || [])
-          .filter(function (al: any) {
-            return (
-              al &&
-              al.id &&
-              !esito.allegati.some(function (n: any) {
-                return String(n.id) === String(al.id);
+        var promessaImm = isProf
+          ? salvaImmagini(card.id, { copertina: card.copertina, immagini: card.immagini })
+          : Promise.resolve({ ok: false, copertinaId: null, immaginiMeta: [], codice: 'studente' });
+        return promessaImm.then(function (imgEsito: any) {
+          var cardFinale: any = Object.assign({}, card, { allegati: esito.allegati });
+          var imgRimossi: string[] = [];
+          if (imgEsito && imgEsito.ok && (imgEsito.copertinaId || (imgEsito.immaginiMeta || []).some(function (x: any) { return x && !x.url && x.id; }))) {
+            cardFinale.copertina = null;
+            cardFinale.copertinaId = imgEsito.copertinaId;
+            cardFinale.immagini = imgEsito.immaginiMeta;
+            imgRimossi = (immaginiPrecedenti || [])
+              .filter(function (im: any) {
+                return im && im.id && !imgEsito.immaginiMeta.some(function (n: any) { return String(n.id) === String(im.id); });
               })
-            );
-          })
-          .map(function (al: any) {
-            return al.id;
+              .map(function (im: any) { return String(im.id); });
+          } else if (
+            imgEsito &&
+            !imgEsito.ok &&
+            imgEsito.codice &&
+            imgEsito.codice !== 'studente' &&
+            imgEsito.codice !== 'unsupported' &&
+            imgEsito.codice !== 'no-db'
+          ) {
+            console.warn('[ScuolaBoard] immagini in sottocollezione non salvate, uso fallback inline:', imgEsito.motivo || imgEsito.codice);
+          }
+          var rimossi = (precedenti || [])
+            .filter(function (al: any) {
+              return (
+                al &&
+                al.id &&
+                !esito.allegati.some(function (n: any) {
+                  return String(n.id) === String(al.id);
+                })
+              );
+            })
+            .map(function (al: any) {
+              return al.id;
+            });
+          return fbSave(cardFinale).then(function () {
+            if (rimossi.length) eliminaAllegati(card.id, rimossi).catch(function () {});
+            if (imgRimossi.length) eliminaImmagini(card.id, imgRimossi).catch(function () {});
+            return cardFinale;
           });
-        return fbSave(finale).then(function () {
-          // Best-effort: un allegato rimosso che resta è spazio sprecato, non un
-          // motivo per far fallire il salvataggio della card. Il catch vuoto
-          // marca la promise come gestita (il servizio ha già i suoi try/catch).
-          if (rimossi.length) eliminaAllegati(card.id, rimossi).catch(function () {});
-          return finale;
         });
       });
     }
@@ -751,14 +772,7 @@ function AppProvider({ children }: any) {
     if (editMode) {
       var c = buildEditCard(editMode, form, links, immagini, opzioni, quizDomande);
       if (!guardSize(soloMetadati(c))) return;
-      // Il toast di successo aspetta la PROMESSA. Prima partiva subito e la modale si
-      // chiudeva a prescindere dall'esito: con una scrittura negata dalle Rules si
-      // leggeva "Card aggiornata ✓" e le modifiche sparivano senza lasciare traccia. È
-      // così che è passato inosservato che lo studente non può modificare una card.
-      // L'errore non lo annunciamo qui: fbSave ha già una rete di sicurezza che mostra
-      // il toast su ogni percorso di scrittura, e due messaggi insieme farebbero
-      // doppio.
-      salvaConAllegati(c, editMode.allegati)
+      salvaConAllegati(c, editMode.allegati, editMode.immagini)
         .then(function (finale: any) {
           if (!finale) return;
           setEditMode(null);

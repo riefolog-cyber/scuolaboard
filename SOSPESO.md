@@ -1,13 +1,13 @@
 # COSE IN SOSPESO
 
-Aggiornato al **23/11/2026**. **Nessuna azione immediata rimasta in questo file**:
-le Rules di `allegati_consegne`, `classiEscluse`, `consensi/{uid}`,
-`classiPerAnnoSoloAggiunte()` e della sottocollezione allegati sono state tutte
-pubblicate in Firebase Console (11/10 e 25/10/2026). Resta il promemoria operativo
-in calce: **ogni futura modifica a `rules firestore.txt` va pubblicata a mano**.
-Stato del repository: `main` in sync con `origin/main`, working tree pulito,
-**987 test verdi (exit 0)** + **8 E2E su WebKit verdi**, `tsc --noEmit` pulito,
-eslint senza warning.
+Aggiornato al **02/01/2027**. **Promemoria pubblicazione Rules**: la nuova
+sottocollezione `cards/{cardId}/immagini/{imgId}` (`P0-1`, immagini full-size
+fuori dal documento card) è stata aggiunta a `rules firestore.txt` e **va
+pubblicata manualmente** in Firebase Console → Firestore → Rules. Fino ad
+allora l'app continua a funzionare in sicurezza grazie al fallback inline
+su `permission-denied`.
+Stato del repository: **175 file / 1939 test verdi (exit 0)**, `tsc --noEmit`
+pulito, eslint senza warning, WebKit locale installato.
 
 Questo file elenca ciò che è **noto e non fatto**. Non è un piano di lavoro: è
 l'elenco delle cose che si sanno e che si è deciso di non fare subito, con la
@@ -134,15 +134,12 @@ bloccare la build.
 
 ## 4. Cose che NON saprei fare senza di te
 
-- **Ripubblicare le rules**: serve l'accesso alla Console. Ultima pubblicazione
-  il 25/10/2026 (`consensi/{uid}`, `classiPerAnnoSoloAggiunte()`, sottocollezione
-  allegati). Al 23/11/2026 non ci sono rules modificate e non pubblicate: i tre
-  cicli di review successivi non hanno toccato `rules firestore.txt`.
-  La prossima sarà ogni volta che si tocca `rules firestore.txt`.
-- **Il bundle da 1083 KB** (vendor-firebase 606 KB): si può valutare un import
+- **Ripubblicare le rules**: serve l'accesso alla Console. Aggiunta il
+  02/01/2027 la regola `match /immagini/{imgId}` dentro `match /cards/{cardId}`
+  (`P0-1`). **Da pubblicare a mano** in Firebase Console → Firestore → Rules.
+- **Il bundle da ~1083 KB** (vendor-firebase ~606 KB): si può valutare un import
   selettivo di Firebase, ma è un intervento che tocca l'inizializzazione
   dell'app — da fare con calma, non di corsa.
-- **E2E su WebKit in locale**: serve `npx playwright install webkit`.
 
 ---
 

@@ -10,23 +10,7 @@ import { commentiVisibili } from '../commenti-classe.ts';
 import { scaricaScadenzeIcs } from '../utils/ical.ts';
 import { FORM0 } from '../app-utils.tsx';
 import FocusTrap from './focusTrap.tsx';
-
-var FILTRI_TIPO_PALETTE: Array<{ k: 'nota' | 'domanda' | 'sondaggio' | 'quiz' | 'scadenza'; label: string }> = [
-  { k: 'nota', label: '#nota' },
-  { k: 'domanda', label: '#domanda' },
-  { k: 'sondaggio', label: '#sondaggio' },
-  { k: 'quiz', label: '#quiz' },
-  { k: 'scadenza', label: '#scadenza' },
-];
-
-interface AzioneRapida {
-  id: string;
-  icona: string;
-  titolo: string;
-  sottotitolo: string;
-  chiavi: string;
-  esegui: () => void;
-}
+import { FILTRI_TIPO_PALETTE, type AzioneRapida, type FiltroTipoPalette } from './cerca-utils.ts';
 
 function CercaModal(props: any) {
   if (!props.showCerca) return null;
@@ -42,7 +26,7 @@ function CercaModalInner(props: any) {
   var isStudentView = !props.isProf || !!props.simulaSt;
   var stClasse = props.simulaSt ? props.previewClasse : props.classeCorrente;
   var [q, setQ] = useState('');
-  var [filtroTipo, setFiltroTipo] = useState<'' | 'nota' | 'domanda' | 'sondaggio' | 'quiz' | 'scadenza'>('');
+  var [filtroTipo, setFiltroTipo] = useState<FiltroTipoPalette>('');
   // Ricerca debounced: si batte Firestore/memoria solo dopo una pausa di
   // digitazione (300ms), non a ogni tasto. Il campo input resta istantaneo.
   // `debounceMs` è configurabile per i test (0 = immediato).
