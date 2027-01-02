@@ -1,12 +1,11 @@
 # COSE IN SOSPESO
 
-Aggiornato al **02/01/2027**. **Promemoria pubblicazione Rules**: la nuova
-sottocollezione `cards/{cardId}/immagini/{imgId}` (`P0-1`, immagini full-size
-fuori dal documento card) è stata aggiunta a `rules firestore.txt` e **va
-pubblicata manualmente** in Firebase Console → Firestore → Rules. Fino ad
-allora l'app continua a funzionare in sicurezza grazie al fallback inline
-su `permission-denied`.
-Stato del repository: **175 file / 1939 test verdi (exit 0)**, `tsc --noEmit`
+Aggiornato al **02/01/2027**. **Nessuna azione immediata rimasta in questo file**:
+tutte le Rules — inclusa la nuova sottocollezione `cards/{cardId}/immagini/{imgId}`
+(`P0-1`, immagini full-size fuori dal documento card) — sono state **pubblicate**
+in Firebase Console → Firestore → Rules (02/01/2027). Resta il promemoria operativo
+in calce: **ogni futura modifica a `rules firestore.txt` va pubblicata a mano**.
+Stato del repository: **175 file / 1940 test verdi (exit 0)**, `tsc --noEmit`
 pulito, eslint senza warning, WebKit locale installato.
 
 Questo file elenca ciò che è **noto e non fatto**. Non è un piano di lavoro: è
@@ -134,9 +133,9 @@ bloccare la build.
 
 ## 4. Cose che NON saprei fare senza di te
 
-- **Ripubblicare le rules**: serve l'accesso alla Console. Aggiunta il
-  02/01/2027 la regola `match /immagini/{imgId}` dentro `match /cards/{cardId}`
-  (`P0-1`). **Da pubblicare a mano** in Firebase Console → Firestore → Rules.
+- **Ripubblicare le rules**: serve l'accesso alla Console. Ultima pubblicazione
+  il **02/01/2027** (`match /immagini/{imgId}` dentro `match /cards/{cardId}`,
+  `P0-1`). Nessuna regola modificata e non pubblicata al momento.
 - **Il bundle da ~1083 KB** (vendor-firebase ~606 KB): si può valutare un import
   selettivo di Firebase, ma è un intervento che tocca l'inizializzazione
   dell'app — da fare con calma, non di corsa.
