@@ -48,10 +48,10 @@ describe('Header', () => {
     expect(screen.getByLabelText('Gestione studenti')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('renders SCUOLA BOARD branding', () => {
+  it('renders ScuolaBoard branding', () => {
     renderHeader();
-    expect(screen.getByText('SCUOLA')).toBeInTheDocument();
-    expect(screen.getByText('BOARD')).toBeInTheDocument();
+    expect(screen.getByText('Scuola')).toBeInTheDocument();
+    expect(screen.getByText('Board')).toBeInTheDocument();
   });
 
   it('shows Prof badge for prof users', () => {

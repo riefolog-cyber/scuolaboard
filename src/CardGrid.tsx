@@ -80,9 +80,9 @@ var ListRow = memo(
       style={{
         width: '100%',
         border: '1px solid var(--sb-line)',
-        borderLeft: '4px solid ' + (nascosta ? 'var(--sb-line-strong)' : tema.color),
-        borderRadius: 10,
-        padding: '13px 16px',
+        borderLeft: '3px solid ' + (nascosta ? 'var(--sb-line-strong)' : tema.color),
+        borderRadius: 12,
+        padding: '14px 16px',
         background: 'var(--sb-surface)',
         display: 'flex',
         gap: 14,
@@ -115,7 +115,7 @@ var ListRow = memo(
           style={{
             width: 42,
             height: 42,
-            borderRadius: 8,
+            borderRadius: 10,
             background: tema.soft,
             border: '1px solid ' + tema.border,
             display: 'flex',

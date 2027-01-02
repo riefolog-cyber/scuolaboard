@@ -114,10 +114,10 @@ function Header__({ $ }: any) {
             style={{
               width: 32,
               height: 32,
-              borderRadius: 6,
-              background: 'var(--sb-accent-solid)',
-              border: '2px solid var(--sb-line-strong)',
-              boxShadow: '2px 2px 0 rgba(0, 0, 0, .35)',
+              borderRadius: 10,
+              background: 'var(--sb-accent-grad)',
+              border: 'none',
+              boxShadow: '0 4px 14px var(--sb-accent-glow)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -134,11 +134,11 @@ function Header__({ $ }: any) {
             gap: 0,
           }}
         >
-          <span style={{ fontWeight: 900, fontSize: 15, color: 'var(--sb-text-1)', letterSpacing: '0.04em' }}>
-            SCUOLA
+          <span style={{ fontWeight: 800, fontSize: 16, color: 'var(--sb-text-1)', letterSpacing: '-0.025em' }}>
+            Scuola
           </span>
-          <span style={{ fontWeight: 900, fontSize: 15, color: 'var(--sb-primary-fg)', letterSpacing: '0.04em' }}>
-            BOARD
+          <span style={{ fontWeight: 800, fontSize: 16, color: 'var(--sb-primary-fg)', letterSpacing: '-0.025em' }}>
+            Board
           </span>
         </div>
       </div>
@@ -712,7 +712,7 @@ function Header__({ $ }: any) {
                             width: 7,
                             height: 7,
                             borderRadius: '50%',
-                            background: 'var(--c-primary, #38bdf8)',
+                            background: 'var(--c-primary, #60a5fa)',
                             flexShrink: 0,
                             marginTop: 6,
                           }}

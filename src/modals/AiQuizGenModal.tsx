@@ -356,7 +356,7 @@ function AiQuizGenModal(props: any) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8 }}>
                       <span
                         style={{
-                          background: 'var(--c-primary, #38bdf8)',
+                          background: 'var(--c-primary, #60a5fa)',
                           color: '#fff',
                           borderRadius: '50%',
                           width: 20,

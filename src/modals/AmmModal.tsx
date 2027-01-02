@@ -191,7 +191,7 @@ function AmmModal(props: any) {
           }}
           placeholder="Scrivi la motivazione…"
           style={Object.assign({}, S.input, {
-            resize: 'none',
+            resize: 'vertical',
             fontSize: 12,
             background: 'var(--sb-input-bg)',
             color: 'var(--sb-text-1)',

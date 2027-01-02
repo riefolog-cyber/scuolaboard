@@ -11,15 +11,14 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flex: '1 1 280px' }}>
             <span
               style={{
-                fontFamily: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
-                fontSize: 10.5,
-                fontWeight: 800,
-                letterSpacing: 1.5,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.06em',
                 color: 'var(--sb-primary-fg)',
                 textTransform: 'uppercase',
               }}
             >
-              {'SCUOLABOARD // ANNO ' + $.annoScolastico}
+              {'Anno scolastico ' + $.annoScolastico}
             </span>
             <h1 className="sb-hero-title">
               {$.filterClasse && $.filterClasse !== 'tutte' ? 'Classe ' + $.filterClasse : 'Bacheca della classe'}
@@ -28,7 +27,7 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
               <div className="sb-live-pill">
                 <span
                   className="pulse"
-                  style={{ width: 7, height: 7, background: '#10b981', borderRadius: 1, display: 'inline-block' }}
+                  style={{ width: 7, height: 7, background: '#10b981', borderRadius: '50%', display: 'inline-block' }}
                 />
                 <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.6, color: 'var(--sb-live-fg)' }}>
                   LIVE
@@ -116,13 +115,13 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
                   alignItems: 'center',
                   gap: 6,
                   background: 'var(--sb-guida-grad)',
-                  border: '2px solid var(--sb-guida-border)',
-                  borderRadius: 6,
-                  padding: '5px 12px',
-                  minHeight: 28,
+                  border: '1px solid var(--sb-guida-border)',
+                  borderRadius: 10,
+                  padding: '6px 12px',
+                  minHeight: 30,
                   cursor: 'pointer',
                   fontSize: 12,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   color: 'var(--sb-guida-fg)',
                   fontFamily: 'inherit',
                   lineHeight: 1.2,
@@ -145,13 +144,13 @@ function BachecaHeroBase({ $, nonProposteCount, counts, qfStato, setQfStato }: a
                   alignItems: 'center',
                   gap: 6,
                   background: 'var(--sb-privacy-grad)',
-                  border: '2px solid var(--sb-privacy-border)',
-                  borderRadius: 6,
-                  padding: '5px 12px',
-                  minHeight: 28,
+                  border: '1px solid var(--sb-privacy-border)',
+                  borderRadius: 10,
+                  padding: '6px 12px',
+                  minHeight: 30,
                   cursor: 'pointer',
                   fontSize: 12,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   color: 'var(--sb-privacy-fg)',
                   fontFamily: 'inherit',
                   lineHeight: 1.2,

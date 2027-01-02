@@ -76,7 +76,7 @@ function PrivacyModal(props: any) {
           <div style={infoStepStyle}>
             <span
               style={{
-                background: 'var(--c-primary, #38bdf8)',
+                background: 'var(--c-primary, #60a5fa)',
                 color: '#fff',
                 borderRadius: 6,
                 padding: '2px 8px',

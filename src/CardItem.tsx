@@ -77,10 +77,10 @@ function CardItem__({ $, c, idx }: any) {
   );
   var cardWrapStyle = {
     background: nascosta ? 'var(--sb-bubble)' : undefined,
-    border: '2px solid var(--sb-line-strong)',
-    borderRadius: 8,
+    border: '1px solid var(--sb-line)',
+    borderRadius: 14,
     overflow: 'hidden',
-    opacity: nascosta ? 0.52 : 1,
+    opacity: nascosta ? 0.56 : 1,
     '--card-accent': nascosta ? 'var(--sb-line)' : tipoCol,
     animationDelay: Math.min(idx || 0, 12) * 22 + 'ms',
   } as any;
@@ -506,9 +506,9 @@ function CardItem__({ $, c, idx }: any) {
       {/* Barra azioni separata da una linea tratteggiata editoriale */}
       <div
         style={{
-          padding: '9px 16px 11px',
+          padding: '10px 16px 12px',
           background: 'var(--sb-bubble)',
-          borderTop: '2px solid var(--sb-line)',
+          borderTop: '1px solid var(--sb-line)',
           display: 'flex',
           alignItems: 'center',
           gap: 7,
@@ -590,7 +590,7 @@ function CardItem__({ $, c, idx }: any) {
                         width: 6,
                         height: 6,
                         borderRadius: '50%',
-                        background: 'var(--c-primary, #38bdf8)',
+                        background: 'var(--c-primary, #60a5fa)',
                         display: 'inline-block',
                         flexShrink: 0,
                       }}

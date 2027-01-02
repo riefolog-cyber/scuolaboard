@@ -1020,7 +1020,7 @@ function CercaModalInner(props: any) {
                   <span
                     className="badge-chip"
                     style={{
-                      background: props.badgeBg ? props.badgeBg(c.tipo) : 'var(--c-primary, #38bdf8)',
+                      background: props.badgeBg ? props.badgeBg(c.tipo) : 'var(--c-primary, #60a5fa)',
                       color: '#fff',
                       padding: '2px 8px',
                       fontSize: 10,

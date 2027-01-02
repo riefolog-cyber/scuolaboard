@@ -62,7 +62,7 @@ function EditAmmModal(props: any) {
           }
         }}
         placeholder="Scrivi la motivazione… (Ctrl+Invio per salvare)"
-        style={Object.assign({}, S.input, { resize: 'none', fontSize: 12, marginBottom: errore ? 8 : 12, borderRadius: 8 })}
+        style={Object.assign({}, S.input, { resize: 'vertical', fontSize: 12, marginBottom: errore ? 8 : 12, borderRadius: 8 })}
       />
       {errore && (
         <div

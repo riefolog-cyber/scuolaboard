@@ -296,7 +296,7 @@ export function ValutazioneApertaAI(s: any, risposta: any, di: number, d: any, i
     : votoNum! >= 0.75
       ? 'var(--c-success, #4ade80)'
       : votoNum! >= 0.5
-        ? 'var(--c-warn, #facc15)'
+        ? 'var(--c-warn, #fbbf24)'
         : 'var(--c-danger, #f87171)';
   var etichetta = !haVoto
     ? 'Riscontro qualitativo'

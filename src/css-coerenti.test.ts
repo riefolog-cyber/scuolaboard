@@ -202,7 +202,7 @@ function elencaSorgentiNonTest(dir: string): string[] {
   return out;
 }
 
-describe('geometria Bauhaus: nessun residuo borderRadius: 999 nei sorgenti TSX/TS', () => {
+describe('geometria Atelier Editoriale: nessun residuo borderRadius: 999 nei sorgenti TSX/TS', () => {
   it('nessun file non-test in src/ usa borderRadius: 999 (sono ammessi i cerchi 50%)', () => {
     const trovati: string[] = [];
     for (const file of elencaSorgentiNonTest(__dirname)) {
@@ -214,8 +214,8 @@ describe('geometria Bauhaus: nessun residuo borderRadius: 999 nei sorgenti TSX/T
     expect(trovati, `file con borderRadius: 999 residuo: ${trovati.join(', ')}`).toEqual([]);
   });
 
-  it('.sb-modal-card e .sb-modal-close usano geometria Bauhaus in styles.css', () => {
-    expect(corpoDi('.sb-modal-card', CSS)).toMatch(/border-radius:\s*10px\b/);
+  it('.sb-modal-card e .sb-modal-close usano geometria Atelier Editoriale in styles.css', () => {
+    expect(corpoDi('.sb-modal-card', CSS)).toMatch(/border-radius:\s*16px\b/);
     expect(corpoDi('.sb-modal-close', CSS)).not.toMatch(/border-radius:\s*999px\b/);
   });
 });

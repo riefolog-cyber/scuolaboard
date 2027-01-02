@@ -71,7 +71,7 @@ describe('CardDetail — stato APERTO', () => {
   it('il prof rimuove la scadenza dalla card aperta', async () => {
     const seed = {
       users: { prof1: PROF_DOC },
-      cards: { c1: mkCard('c1', { titolo: 'Card scadenza', scadenza: '2026-12-31T23:59' }) },
+      cards: { c1: mkCard('c1', { titolo: 'Card scadenza', scadenza: '2028-12-31T23:59' }) },
     };
     const { db } = await renderApp({ seed, user: PROF });
 

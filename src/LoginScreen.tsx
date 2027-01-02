@@ -52,11 +52,11 @@ function LoginScreen__({ $ }: any) {
         className="login-card"
         style={{
           background: 'var(--sb-dialog-bg)',
-          border: '2px solid var(--sb-line-strong)',
-          borderRadius: 10,
-          padding: '32px',
+          border: '1px solid var(--sb-line-strong)',
+          borderRadius: 20,
+          padding: '34px',
           width: '100%',
-          maxWidth: 840,
+          maxWidth: 860,
           position: 'relative',
           overflow: 'hidden',
         }}
@@ -68,8 +68,8 @@ function LoginScreen__({ $ }: any) {
             top: 0,
             left: 0,
             right: 0,
-            height: 6,
-            background: 'linear-gradient(90deg, #1d4ed8 0 25%, #facc15 25% 50%, #dc2626 50% 75%, #059669 75% 100%)',
+            height: 3,
+            background: 'var(--sb-accent-grad)',
           }}
         />
 
@@ -107,35 +107,35 @@ function LoginScreen__({ $ }: any) {
                 style={{
                   width: 56,
                   height: 56,
-                  borderRadius: 8,
-                  background: 'var(--sb-accent-solid)',
-                  border: '2px solid var(--sb-line-strong)',
+                  borderRadius: 14,
+                  background: 'var(--sb-accent-grad)',
+                  border: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: 30,
                   flexShrink: 0,
-                  boxShadow: '4px 4px 0 rgba(0, 0, 0, .45)',
+                  boxShadow: '0 10px 24px -6px var(--sb-accent-glow)',
                 }}
               >
                 🎓
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 0, lineHeight: 1.1 }}>
-                  <span style={{ fontWeight: 900, fontSize: 25, color: 'var(--sb-text-1)', letterSpacing: 1.5 }}>
-                    SCUOLA
+                  <span style={{ fontWeight: 800, fontSize: 27, color: 'var(--sb-text-1)', letterSpacing: '-0.03em' }}>
+                    Scuola
                   </span>
                   <span
                     style={{
-                      fontWeight: 900,
-                      fontSize: 25,
+                      fontWeight: 800,
+                      fontSize: 27,
                       background: 'var(--sb-accent-grad)',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',
-                      letterSpacing: 1.5,
+                      letterSpacing: '-0.03em',
                     }}
                   >
-                    BOARD
+                    Board
                   </span>
                 </div>
                 <p style={{ margin: '4px 0 0', color: 'var(--sb-text-3)', fontSize: 13.5, fontWeight: 500 }}>
@@ -176,8 +176,8 @@ function LoginScreen__({ $ }: any) {
                     key={i}
                     className={'sb-login-feat ' + f.cls}
                     style={{
-                      borderRadius: 6,
-                      padding: '12px 13px',
+                      borderRadius: 12,
+                      padding: '13px 14px',
                     }}
                   >
                     <div style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--sb-primary-fg)', marginBottom: 4 }}>
@@ -194,9 +194,9 @@ function LoginScreen__({ $ }: any) {
           <div
             style={{
               background: 'var(--sb-bubble)',
-              border: '2px solid var(--sb-line-strong)',
-              borderRadius: 8,
-              padding: 24,
+              border: '1px solid var(--sb-line)',
+              borderRadius: 16,
+              padding: 26,
             }}
           >
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--sb-text-1)', marginBottom: 14 }}>
@@ -210,18 +210,18 @@ function LoginScreen__({ $ }: any) {
               style={{
                 padding: '13px 20px',
                 background: '#ffffff',
-                border: '2px solid #111111',
-                borderRadius: 8,
+                border: '1px solid rgba(15, 23, 42, .16)',
+                borderRadius: 12,
                 cursor: 'pointer',
                 fontSize: 15,
-                fontWeight: 800,
+                fontWeight: 700,
                 color: '#0f172a',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 10,
                 width: '100%',
-                boxShadow: '4px 4px 0 #111111',
+                boxShadow: '0 4px 12px -4px rgba(15, 23, 42, .14)',
                 transition: 'transform var(--t-fast), box-shadow var(--t-fast)',
               }}
             >

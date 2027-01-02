@@ -183,8 +183,8 @@ describe('AppLayout', () => {
       authLoad: false,
     });
     render(React.createElement(AppLayout), { wrapper: Wrapper });
-    expect(screen.getByText('SCUOLA')).toBeTruthy();
-    expect(screen.getByText('BOARD')).toBeTruthy();
+    expect(screen.getByText('Scuola')).toBeTruthy();
+    expect(screen.getByText('Board')).toBeTruthy();
   });
 
   it('shows live indicator in main layout', () => {

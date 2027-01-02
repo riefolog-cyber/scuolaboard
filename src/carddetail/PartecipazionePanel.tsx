@@ -285,7 +285,7 @@ function PartecipazionePanel({ $, c }: any) {
         >
           {/* `--c-warn`, non l'ambra con alpha: #b45309 nel tema chiaro, #fbbf24
               nello scuro. L'alpha su un fondo panna dava 1,66:1 (axe). */}
-          <div style={{ fontWeight: 700, color: 'var(--c-warn, #facc15)', fontSize: 11, marginBottom: 4 }}>
+          <div style={{ fontWeight: 700, color: 'var(--c-warn, #fbbf24)', fontSize: 11, marginBottom: 4 }}>
             ⚠️ Ammoniti in questa card:
           </div>
           {ammCard.map(function (a: any) {
@@ -300,7 +300,7 @@ function PartecipazionePanel({ $, c }: any) {
                   marginBottom: 2,
                 }}
               >
-                <span style={{ fontSize: 11, color: 'var(--c-warn, #facc15)', flex: 1 }}>
+                <span style={{ fontSize: 11, color: 'var(--c-warn, #fbbf24)', flex: 1 }}>
                   {a.nome + ' — ' + a.motivazione + (a.modificata ? ' ✎' : '')}
                 </span>
                 {$.isProf && !$.simulaSt && (
@@ -318,7 +318,7 @@ function PartecipazionePanel({ $, c }: any) {
                         padding: '2px 7px',
                         cursor: 'pointer',
                         fontSize: 11,
-                        color: 'var(--c-warn, #facc15)',
+                        color: 'var(--c-warn, #fbbf24)',
                       }}
                     >
                       ✏️

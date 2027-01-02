@@ -20,21 +20,9 @@ import Toasts from './Toasts.tsx';
 import ScrollToTop from './ScrollToTop.tsx';
 import { ordinaBacheca, type OrdineBacheca } from './utils/ordina-bacheca.ts';
 import { leggiSalvate, toggleSalvata, unioneSalvate } from './utils/salvate.ts';
+import { ACCENTI_TEMA, ACCENT_KEY, DEFAULT_ACCENT, getInitialAccent, applyAccent } from './utils/theme.ts';
 import FocusTrap from './modals/focusTrap.tsx';
 import Modals from './Modals.tsx';
-
-// Tavolozza accenti: ogni voce ha un colore solido AA (≥4.5:1 con testo bianco).
-// 'bauhaus' è il default e lascia i token «Neo-Brutalist Bauhaus Atelier» nativi di styles.css.
-var ACCENTI_TEMA: Record<string, { rgb: string; solid: string; grad: string }> = {
-  bauhaus: { rgb: '56, 189, 248', solid: '#1d4ed8', grad: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%)' },
-  terracotta: { rgb: '234, 88, 12', solid: '#c2410c', grad: 'linear-gradient(125deg, #c2410c 0%, #ea580c 52%, #d97706 100%)' },
-  oceano: { rgb: '37, 99, 235', solid: '#2563eb', grad: 'linear-gradient(125deg, #2563eb 0%, #0ea5e9 52%, #10b981 100%)' },
-  indaco: { rgb: '99, 102, 241', solid: '#4f46e5', grad: 'linear-gradient(135deg, #3b82f6 0%, #4f46e5 100%)' },
-  smeraldo: { rgb: '20, 184, 166', solid: '#0f766e', grad: 'linear-gradient(135deg, #0d9488 0%, #115e59 100%)' },
-  ametista: { rgb: '124, 58, 237', solid: '#6d28d9', grad: 'linear-gradient(135deg, #7c3aed 0%, #2563eb 52%, #06b6d4 100%)' },
-  rubino: { rgb: '244, 63, 94', solid: '#be123c', grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)' },
-  ambra: { rgb: '245, 158, 11', solid: '#b45309', grad: 'linear-gradient(135deg, #d97706 0%, #92400e 100%)' },
-};
 
 // Chip dei filtri rapidi a livello di modulo: evita perdita focus al click.
 function Chip(props: any) {
@@ -123,14 +111,7 @@ function AppLayout(props: any) {
       return false;
     }
   });
-  var [accento, setAccento] = useState(function () {
-    try {
-      var v = typeof window !== 'undefined' ? window.localStorage.getItem('sb_accento_v3') : null;
-      return v && v in ACCENTI_TEMA ? v : 'bauhaus';
-    } catch (e) {
-      return 'bauhaus';
-    }
-  });
+  var [accento, setAccento] = useState(getInitialAccent);
   var [qfTipo, setQfTipo] = useState('tutti');
   var [qfStato, setQfStato] = useState('tutti');
   var [qfExtra, setQfExtra] = useState('tutti');
@@ -216,7 +197,7 @@ function AppLayout(props: any) {
   useEffect(
     function () {
       try {
-        if (typeof window !== 'undefined') window.localStorage.setItem('sb_accento_v3', accento || 'bauhaus');
+        if (typeof window !== 'undefined') window.localStorage.setItem(ACCENT_KEY, accento || DEFAULT_ACCENT);
       } catch (e) {}
     },
     [accento]
@@ -227,18 +208,7 @@ function AppLayout(props: any) {
         if (typeof document === 'undefined') return;
         document.documentElement.classList.toggle('projection', !!proiezione);
         document.documentElement.classList.toggle('high-contrast', !!altoContrasto);
-        if (accento && accento !== 'bauhaus' && ACCENTI_TEMA[accento]) {
-          var pal = ACCENTI_TEMA[accento];
-          document.documentElement.style.setProperty('--c-primary-rgb', pal.rgb);
-          document.documentElement.style.setProperty('--sb-accent-solid', pal.solid);
-          document.documentElement.style.setProperty('--sb-accent-grad', pal.grad);
-          document.documentElement.style.setProperty('--sb-primary-solid', pal.solid);
-        } else {
-          document.documentElement.style.removeProperty('--c-primary-rgb');
-          document.documentElement.style.removeProperty('--sb-accent-solid');
-          document.documentElement.style.removeProperty('--sb-accent-grad');
-          document.documentElement.style.removeProperty('--sb-primary-solid');
-        }
+        applyAccent(accento);
       } catch (e) {}
     },
     [proiezione, altoContrasto, accento]
@@ -536,7 +506,7 @@ function AppLayout(props: any) {
   if (!$.user) return <LoginScreen $={$} />;
 
   var aula = !!(proiezione && altoContrasto);
-  var aspettoAttivo = bachecaRaggruppa || proiezione || altoContrasto || accento !== 'bauhaus';
+  var aspettoAttivo = bachecaRaggruppa || proiezione || altoContrasto || accento !== DEFAULT_ACCENT;
 
   return (
     <div
@@ -950,12 +920,12 @@ function AppLayout(props: any) {
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                             <div className="sb-popover-title" style={{ marginBottom: 0 }}>COLORE ACCENTO</div>
-                            {accento !== 'bauhaus' && (
+                            {accento !== DEFAULT_ACCENT && (
                               <button
                                 type="button"
                                 aria-label="Ripristina accento predefinito"
                                 onClick={function () {
-                                  setAccento('bauhaus');
+                                  setAccento(DEFAULT_ACCENT);
                                 }}
                                 style={{
                                   background: 'transparent',

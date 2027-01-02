@@ -33,7 +33,7 @@ export default function ScrollToTop() {
         zIndex: 890,
         width: 44,
         height: 44,
-        borderRadius: 6,
+        borderRadius: 12,
         border: '1px solid var(--sb-line-strong)',
         background: 'var(--sb-dialog-bg)',
         backdropFilter: 'blur(12px)',
@@ -41,7 +41,7 @@ export default function ScrollToTop() {
         fontSize: 17,
         fontWeight: 800,
         cursor: 'pointer',
-        boxShadow: 'var(--sb-card-shadow)',
+        boxShadow: 'var(--sb-menu-shadow)',
         transition: 'transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast)',
       }}
     >

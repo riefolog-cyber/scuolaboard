@@ -226,7 +226,7 @@ function FilterBar__({ $: props$ }: any) {
                       style={{
                         width: 68,
                         padding: '1px 7px',
-                        border: '1px solid var(--c-primary, #38bdf8)',
+                        border: '1px solid var(--c-primary, #60a5fa)',
                         borderRadius: 6,
                         fontSize: 11,
                         background: 'var(--sb-input-bg)',
@@ -422,7 +422,7 @@ function FilterBar__({ $: props$ }: any) {
                 style={{
                   width: 92,
                   padding: '2px 9px',
-                  border: '1px solid var(--c-primary, #38bdf8)',
+                  border: '1px solid var(--c-primary, #60a5fa)',
                   borderRadius: 6,
                   fontSize: 11,
                   background: 'var(--sb-input-bg)',

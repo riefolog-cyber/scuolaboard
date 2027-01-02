@@ -13,9 +13,9 @@ test("l'app carica e mostra la schermata di login senza errori console", async (
   // + attese esplicite sugli elementi. Il base di Vite è /scuolaboard/.
   await page.goto('/scuolaboard/', { waitUntil: 'domcontentloaded' });
 
-  // Brand visibile (loading o login). Regex robusta: matcha sia "SCUOLABOARD"
-  // (splash, stringa unica) sia "SCUOLA" se il brand è spezzato in span.
-  await expect(page.getByText(/SCUOLABOARD|SCUOLA/).first()).toBeVisible({ timeout: 10000 });
+  // Brand visibile (loading o login). Regex case-insensitive: matcha "SCUOLABOARD"
+  // (splash, stringa unica), "Scuola" o "SCUOLA" se il brand è spezzato in span.
+  await expect(page.getByText(/SCUOLABOARD|SCUOLA/i).first()).toBeVisible({ timeout: 10000 });
 
   // Nessun errore console fatale: gli unici accettabili sono warning (React DevTools)
   const fatal = consoleErrors.filter((e) => !e.includes('Download the React DevTools') && !e.includes('favicon'));

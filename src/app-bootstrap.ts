@@ -14,7 +14,7 @@
 // - diagnostica delle dipendenze + log di boot (in produzione tutto è bundle).
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getInitialTheme, applyTheme, type Theme } from './utils/theme.ts';
+import { getInitialTheme, applyTheme, getInitialAccent, applyAccent, type Theme } from './utils/theme.ts';
 import App from './app.tsx';
 import { ErrorBoundary } from './app-utils.tsx';
 import { segna } from './diagnostica.ts';
@@ -27,6 +27,7 @@ import { segna } from './diagnostica.ts';
   try {
     const theme: Theme = getInitialTheme();
     applyTheme(theme);
+    applyAccent(getInitialAccent());
     // Se il body non esiste ancora (script nel <head>), applica data-theme
     // anche al body appena il DOM è pronto.
     try {

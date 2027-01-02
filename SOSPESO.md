@@ -41,25 +41,18 @@ verdi con le Rules in produzione diverse da quelle del repository.
 
 ## 1b. Decisioni prese (non da riproporre)
 
-### ⛔ La grafica si lascia com'è — deciso l'11/10/2026
+### ✅ Restyling grafico «Atelier Editoriale» — richiesto il 02/01/2027
 
-Il tema scuro attuale è **confermato**: è quello che l'utente preferisce. Sono
-state presentate e scartate, nell'ordine, tre proposte grafiche:
+Su richiesta esplicita dell'utente («Fai un completo e totale restyling grafico»),
+l'estetica precedente è stata sostituita dal design system **«Atelier Editoriale»**
+(superfici pulite ed elevate con bordi da `1px`, palette blu-ardesia con 6 accenti
+conformi AA, `color-scheme` e sincronizzazione live con `prefers-color-scheme`,
+pre-paint dell'accento in `app-bootstrap.ts`, barra di avanzamento lettura nel
+dettaglio card e rifinitura di header, hero, card, lista, login, modali e FAB).
 
-1. tre direzioni di stile (aria e gerarchia / denso e compatto / caldo e scuola);
-2. un «tocco moderno» sopra il tema attuale (elevazione, grigi più presenti,
-   anello di fuoco);
-3. una proposta a piena libertà (meno colori, gerarchia neutra).
-
-Tutte e tre rifiutate a favore del tema di adesso. **Non riproporre varianti
-grafiche senza un motivo nuovo**: non un rafforzamento estetico, non una
-palette "più moderna", non l'occasione di un commit. Se un giorno il tema
-cambia, cambia perché è successo qualcosa (una lamentanza precisa, un
-accessibilità, una prova che non si legge), non perché è ora di ridisegnare.
-
-Il lavoro sui token (`--c-*`) resta comunque valido e va tenuto: è ciò che
-rende un eventuale cambiamento futuro economico, e senza non costerebbe un
-rifacimento. Tenere i token non è un impegno a cambiare i colori.
+I vincoli di accessibilità restano confermati: contrasto WCAG AA ≥ 4.5:1 su tutti
+i token nei temi scuro e chiaro, zero `rgba(255,255,255,…)` hardcoded in TSX,
+nessun `borderRadius: 999`, e gradienti opachi sui toast con testo bianco.
 
 ---
 

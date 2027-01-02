@@ -19,10 +19,10 @@ describe('LoginScreen', () => {
     return render(React.createElement(LoginScreen, { $: merged }));
   }
 
-  it('renders the SCUOLA BOARD branding', () => {
+  it('renders the ScuolaBoard branding', () => {
     renderLogin();
-    expect(screen.getByText('SCUOLA')).toBeInTheDocument();
-    expect(screen.getByText('BOARD')).toBeInTheDocument();
+    expect(screen.getByText('Scuola')).toBeInTheDocument();
+    expect(screen.getByText('Board')).toBeInTheDocument();
   });
 
   it('renders the tagline', () => {

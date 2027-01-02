@@ -59,7 +59,7 @@ function ScadenzaDetail({ scadenza, id, isProf, simulaSt, setCardTimer, isLight 
         fontSize: 11,
         // --c-danger/--c-warn sono già theme-aware (chiari nello scuro, scuri
         // nel chiaro): il colore fisso di prima era invisibile in un tema solo.
-        color: expired ? 'var(--c-danger, #f87171)' : 'var(--c-warn, #facc15)',
+        color: expired ? 'var(--c-danger, #f87171)' : 'var(--c-warn, #fbbf24)',
         fontWeight: 700,
         marginBottom: 12,
       }}
@@ -111,6 +111,7 @@ function CardDetail__({ $: props$ }: any) {
   var c = $.showCard;
   var [activeSection, setActiveSection] = useState('cd-testo');
   var [limOpen, setLimOpen] = useState(false);
+  var [readPct, setReadPct] = useState(0);
   var scrollRef = useRef<any>(null);
   var scrollRafRef = useRef<number | null>(null);
   useEffect(function () {
@@ -227,6 +228,7 @@ function CardDetail__({ $: props$ }: any) {
   useEffect(
     function () {
       if (c) segnaCardPronta();
+      setReadPct(0);
     },
     [c && c.id]
   );
@@ -390,6 +392,9 @@ function CardDetail__({ $: props$ }: any) {
               if (el && (el as any).offsetTop <= top) current = ids[i];
             }
             if (current !== activeSection) setActiveSection(current);
+            var maxScroll = root.scrollHeight - root.clientHeight;
+            var pct = maxScroll > 0 ? Math.min(100, Math.max(0, Math.round((root.scrollTop / maxScroll) * 100))) : 0;
+            setReadPct(pct);
           });
         }}
         onClick={function (e: any) {
@@ -408,6 +413,11 @@ function CardDetail__({ $: props$ }: any) {
             background: 'var(--sb-handle-grad)',
           }}
         >
+          {readPct > 0 && (
+            <div className="cd-read-progress" aria-hidden="true">
+              <span style={{ width: readPct + '%' }} />
+            </div>
+          )}
           {(prevCard || nextCard) && typeof $.openCard === 'function' && (
             <div
               style={{

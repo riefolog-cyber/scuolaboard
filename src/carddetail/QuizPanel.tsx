@@ -395,7 +395,7 @@ function QuizPanel({ $, c }: any) {
                             item.pct >= 75
                               ? 'var(--c-success, #4ade80)'
                               : item.pct >= 50
-                                ? 'var(--c-warn, #facc15)'
+                                ? 'var(--c-warn, #fbbf24)'
                                 : 'var(--c-danger, #f87171)';
                           return (
                             <div key={item.indice}>

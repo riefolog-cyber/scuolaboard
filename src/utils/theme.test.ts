@@ -3,7 +3,17 @@
 // data-theme su html/body + colorScheme, e toggle. Nessuna dipendenza da
 // jsdom: getInitialTheme accetta storage/matchMedia come parametri.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { THEME_KEY, THEME_LIGHT, THEME_DARK, getInitialTheme, applyTheme, nextTheme, type Theme } from './theme.ts';
+import {
+  THEME_KEY,
+  ACCENT_KEY,
+  DEFAULT_ACCENT,
+  getInitialTheme,
+  applyTheme,
+  nextTheme,
+  getInitialAccent,
+  applyAccent,
+  type Theme,
+} from './theme.ts';
 
 function fakeStorage(initial: Record<string, string>): Pick<Storage, 'getItem'> {
   return { getItem: (k: string) => (k in initial ? initial[k] : null) };
@@ -79,5 +89,52 @@ describe('nextTheme', () => {
   it('alterna dark ↔ light', () => {
     expect(nextTheme('dark' as Theme)).toBe('light');
     expect(nextTheme('light' as Theme)).toBe('dark');
+  });
+});
+
+describe('getInitialAccent', () => {
+  it('restituisce atelier di default senza valori salvati', () => {
+    expect(getInitialAccent({ localStorage: fakeStorage({}) })).toBe(DEFAULT_ACCENT);
+  });
+
+  it('usa il valore salvato in sb_accento_v4 se valido', () => {
+    expect(getInitialAccent({ localStorage: fakeStorage({ [ACCENT_KEY]: 'smeraldo' }) })).toBe('smeraldo');
+    expect(getInitialAccent({ localStorage: fakeStorage({ [ACCENT_KEY]: 'rubino' }) })).toBe('rubino');
+  });
+
+  it('migra il vecchio bauhaus salvato in sb_accento_v3 ad atelier', () => {
+    expect(getInitialAccent({ localStorage: fakeStorage({ sb_accento_v3: 'bauhaus' }) })).toBe('atelier');
+    expect(getInitialAccent({ localStorage: fakeStorage({ sb_accento_v3: 'indaco' }) })).toBe('indaco');
+  });
+
+  it('ignora valori sconosciuti e ripiega su atelier', () => {
+    expect(getInitialAccent({ localStorage: fakeStorage({ [ACCENT_KEY]: 'neon-che-non-esiste' }) })).toBe('atelier');
+  });
+
+  it('non crasha se localStorage lancia (privacy mode)', () => {
+    const throwing = {
+      getItem: () => {
+        throw new Error('denied');
+      },
+    };
+    expect(getInitialAccent({ localStorage: throwing })).toBe('atelier');
+  });
+});
+
+describe('applyAccent', () => {
+  afterEach(() => {
+    applyAccent(DEFAULT_ACCENT);
+  });
+
+  it('imposta le custom property dell’accento e le rimuove per default/sconosciuto', () => {
+    const s = document.documentElement.style;
+    applyAccent('terracotta');
+    expect(s.getPropertyValue('--sb-accent-solid')).toBe('#c2410c');
+    expect(s.getPropertyValue('--sb-primary-solid')).toBe('#c2410c');
+    expect(s.getPropertyValue('--c-primary-rgb')).toBe('251, 146, 60');
+    applyAccent('inesistente');
+    expect(s.getPropertyValue('--sb-accent-solid')).toBe('');
+    expect(s.getPropertyValue('--sb-primary-solid')).toBe('');
+    expect(s.getPropertyValue('--c-primary-rgb')).toBe('');
   });
 });

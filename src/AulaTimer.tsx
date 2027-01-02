@@ -316,7 +316,7 @@ function AulaTimer(props?: { initialOpen?: boolean }) {
                 background: finito
                   ? 'var(--c-danger, #f87171)'
                   : quasiFinito
-                    ? 'var(--c-warn, #facc15)'
+                    ? 'var(--c-warn, #fbbf24)'
                     : 'var(--sb-accent-grad)',
                 transition: 'width .4s linear',
               }}
@@ -476,7 +476,7 @@ function AulaTimer(props?: { initialOpen?: boolean }) {
                   background: finito
                     ? 'var(--c-danger, #f87171)'
                     : quasiFinito
-                      ? 'var(--c-warn, #facc15)'
+                      ? 'var(--c-warn, #fbbf24)'
                       : 'var(--sb-accent-grad)',
                   transition: 'width .4s linear',
                 }}
